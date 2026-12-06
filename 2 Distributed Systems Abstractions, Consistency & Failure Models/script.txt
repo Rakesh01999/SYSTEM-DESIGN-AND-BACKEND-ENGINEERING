@@ -1,0 +1,2798 @@
+Transcript
+
+0:03
+
+Instructor
+হ্যালো,
+0:08
+
+Speaker 2
+আমার
+0:08
+
+Speaker 3
+ভয়েস শোনা
+0:10
+
+Instructor
+যাচ্ছে? জি, জি ভাই শুনতে পাচ্ছি।
+0:30
+
+Instructor
+আচ্ছা, স্ক্রিনটা শেয়ার দিই। পাঁচ মিনিটের মধ্যে আমি শুরু করছি।
+1:07
+
+Instructor
+So,
+1:39
+
+Instructor
+আমরা এক ক্লাসে basically এটা বোঝার চেষ্টা করব, basic level এ যে network কিভাবে build হয়, and আমাদের যে data আছে সেটা কিভাবে
+1:52
+
+Instructor
+Uh, travel করে, behind the scene। যে একটা আমরা যে একটা, let's say, আমি Facebook এর সাথে আমার server connect হচ্ছে। আমার Facebook আমি request করতেছি, Facebook থেকে আমার response আসতেছে। So, এই communication টা কিভাবে হয়? Packet traveling টা কিভাবে হয়? So, মাঝখানে তো অনেকগুলো device আছে। একটা device থেকে আরেকটা device এর data কিভাবে jump করে করে, Facebook এর server এ পৌঁছায় এবং vice versa, যে Facebook থেকে কিভাবে jump করে করে আমার
+2:21
+
+Instructor
+device এ আসে। ঠিক আছে? এই জিনিসটা বুঝার চেষ্টা করব। So, last class আমরা OSI model নিয়ে কিছুটা বুঝছিলাম। So, এই class এ আমরা ওইটা একটু recap করে, তারপর কারণ এটা খুবই দরকারি একটা জিনিস যে, data কিভাবে travel করতেছে, এটা বুঝার জন্য আমার OSI model টা packet কে কিভাবে encapsulate করতেছে, সেটা বুঝারটা জরুরি। Okay?
+3:04
+
+Instructor
+সো, আমরা লাস্ট পার্সেন যাচ্ছিলাম যে ওএসআই মডেলে চারটা লেয়ার আছে, ওকে?
+3:12
+
+Instructor
+এটা হচ্ছে একদম লোয়েস্ট লেয়ার, এটা হচ্ছে একদম হাইস্ট লেয়ার। লোয়েস্ট লেয়ার এটা হচ্ছে যে একদম রো ডেটা, ঠিক আছে? আর যেটা সেভেন নাম্বার লেয়ার, এটা হচ্ছে একদম সবচেয়ে অ্যাবস্ট্রাকশনের লাস্ট
+3:26
+
+Instructor
+প্রসেসর কি। সো, আমরা
+3:30
+
+Instructor
+লোয়েস্ট লেয়ার বলতে যেটা বলছে যে এই লেয়ারে এটা হচ্ছে এই দুইটা লাস্ট দুইটা লেয়ার হচ্ছে আলাদা একদম ফিজিকাল লেয়ার বলতে গেলে। যে এইটুকু পর্যন্ত হচ্ছে ওএসআই কন্ট্রোলে থাকে। প্রথম উপরের টপ তিন, চার, পাঁচ, ছয়, এইক লেয়ারের, এইট, এইটিন থেকে সাত পর্যন্ত লেয়ারের হচ্ছে পাকেটটা, ওএসআই কন্ট্রোলার থাকে, ওকে, এবং রেমে থাকে। বাট, এটা লিংক লেয়ার থেকে জিনিসটা কি হয়ে যায়, আমার নেটওয়ার্ক কার্ডের কাছে চলে যায়, নেটওয়ার্ক কার্ড, এইপর ডেটা থাকে, নেটওয়ার্ক কার্ডের কাছে
+4:00
+
+Instructor
+নিরা থাকে ফরওয়ার্ড করা। আচ্ছা, আমরা আস্তে আস্তে ধাপে ধাপে জিনিসটা চিন্তা করি, ট্রাই করি। সো ফার্স্ট অফ অল, আরেকটা লেয়ার আছে, আরেকটা মডেল আছে, ঠিক আছে, যেটাকে টিসিপি আইটি মডেল বলে, ওএসআই মডেলের মতো দেখতে, বাট ওই মডেলটা যেটা করে, এটা হচ্ছে কিছু জিনিসকে ওরা
+4:18
+
+Instructor
+কিয়ে করে ফেলে,
+4:20
+
+Instructor
+মার্জ করে ফেলে, যেমন টিসিপি আইটি মডেলে যেটা হয়, যে ওরা সাতটা, ইনস্টেড অফ টপ সেভেন লেয়ার, ওরা জাস্ট উপরে একটাই লেয়ার রাখে, কারণ এই পাছটা, পাছ, ছয়, সাত, যে তিনটা লেয়ার আছে, এই তিনটা লেয়ার বেসিকলি অপ্লিকেশন লেভেলে কাজ করে। So, just যদি আমরা communication এর ব্যাপারে চিন্তা করি, unless আমি deep dive করতেছি session, presentation অথবা application এ, but এই
+4:50
+
+Instructor
+পাসটাল, এই তিনটা layer কে আমরা merge করে একটা layer হিসেবে incorporate করতে পারি, যদি আমি data package এর দিক দিই, চিন্তা করি। Okay, so এটা হচ্ছে আমার একদম top layer, TCP IP level, যেটা করে এটাকে merge করে ফেলে। আচ্ছা,
+5:06
+
+Instructor
+আর এরপর হচ্ছে transport layer, transport layer এ কি হয়? আমরা জানছি যে আমার stores এবং destination এর এই layer এ আমার,
+5:18
+
+Instructor
+এটা এত ছোট গাঙা কেছে আছে।
+5:50
+
+Instructor
+আসলে transport layer কি হয়? আমার sports port টা add হয় and destination port টা add হয়, কোথায়? package এর উপর। So আমার এই application layer এ যে data packet টা generate হয়, okay? Let's say আমি request পাঠাচ্ছি, it's a chunk, right? chunk of, let's say JSON। So ওইটা যখন transport layer আসে, তখন করছি যে ওই পুরা বড়
+6:20
+
+Instructor
+chunk টা ছোট ছোট segment এ ভাগ হয়ে যায়। কেছু ছোট ছোট part এ ভাগ হয়ে যায়, একটা particular size এ এবং কি হয়ে যায়? ছোট ছোট segment create করে, okay? And প্রত্যেকটা segment আমার
+6:35
+
+Instructor
+Encapsulate হয় একটা এই যে transport level এর header দিয়ে যেটা হচ্ছে যে
+6:40
+
+Instructor
+আমার source port আর destination port, source port আর destination port
+6:48
+
+Instructor
+এরপর যখন এই layer এ আসে আমার network layer এর অর্থাৎ data কি হচ্ছে উপর থেকে নিচের দিকে আস্তে আস্তে একটা একটা layer ওকে একটা abstraction দিচ্ছে একটা header দিচ্ছে এবং আস্তে আস্তে data packet টা বড় হচ্ছে তো এখানে হচ্ছে IP address, source IP
+7:10
+
+Instructor
+and destination IP
+7:22
+
+Instructor
+এবং এরপরে যখন জিনিসটা data link layer এর কাছে যায় তাকে আরেকটা color দিয়ে represent করি
+7:36
+
+Instructor
+তখন হচ্ছে, এখানে,
+7:40
+
+Instructor
+readily clear এ কাউছে MAC address add করা। MAC address কি সেটা আমরা জানবে একটু পরে বা physical address add করা। ঠিক আছে? So, এও কি করে source address add করে বা যদি বলি source physical address add করে
+7:56
+
+Instructor
+আর হচ্ছে destination physical address add করে।
+8:03
+
+Instructor
+Okay, so এগুলো কেন দরকার add করা সেটা আমরা দেখবো যখন আমরা একটা device আর্কা ডিভাইস সাথে communication কিভাবে করতেছে সেটা বুঝবো। এবং finally যখন physical layer এ যায়, physical layer এর কাজ হচ্ছে যে ওই যে জিনিসটাকে transfer ইয়ে করে দেওয়া, আমার medium এর মধ্যে pass করে দেওয়া। Okay? তো
+8:23
+
+Instructor
+একটা বড় চাক, বড় data চাক, এখান থেকে ভেঙে টুকরা টুকরা হবে, আমাদের এখন transport layer আসবে, এবং transport layer ওই প্রত্যেকটা টুকরা, let's say দশটা, আমার একটা request গেল, ওই request টা দশটা টুকরায় ভাগ হলো, প্রত্যেকটা টুকরার মধ্যে সে transport layer একা হচ্ছে source port আর destination port add করা, network layer একা হচ্ছে source IP আর destination IP add করা, এবং data link layer একা হচ্ছে source physical address এবং destination physical address add করা। এখন এই physical address জিনিসটা কী,
+8:53
+
+Instructor
+সেটা তো আমরা দেখি। আমরা তো IP port জানি, port হচ্ছে কী, last আমরা discuss করছি, যে let's say আমার একটা machine এর মধ্যে অনেকগুলো application চলতেছে, যেগুলো হচ্ছে অনেকগুলো process চলতেছে, এখানে process টা বেশি accurate, কারণ application বলতে অনেক কিছু বোঝা যায়, so process চলতেছে যেগুলো internet সাথে communicate করবে। So প্রত্যেকটা process machine এর ভিতর identify করার জন্য আমার কী দরকার? পোর্ট দরকার। ওকে, IP দিয়ে তো আমি মেশিনটা কাইডিটিফাই করতে পারবো। বা ফিজিক্যাল অ্যাড্রেস দিয়ে আমি মেশিনটা কাইডিটিফাই
+9:23
+
+Instructor
+করতে পারবো। বাট ওই মেশিনের মধ্যে কোন পোর্টটা,
+9:30
+
+Instructor
+আ, সরি কোন অ্যাপ্লিকেশনটাকে আমাকে রিচার্জ করতে হবে, সেটা আমাকে কাইডিটিফাই করতে হবে পোর্ট দিয়ে। তো পোর্ট অ্যাপ্লিকেশনকে অ্যাসাইন পাওয়ার পরে ওই পোর্ট দিয়ে ওই অ্যাপ্লিকেশন বা প্রসেসটাকে আইডেন্টিফাই করা যায়। আচ্ছা। সো
+9:48
+
+Instructor
+এই পোশনটা যে সোর্স ফিজিক্যাল অ্যাড্রেস আন্ড ডিস্টনেশন ফিজিক্যাল অ্যাড্রেস এখানে ডেটা লিংক লেয়ার বা ফিজিক্যাল লেয়ার এই দুইটা লেয়ারের কাজ করে হচ্ছে নেটওয়ার্ক ইন্টারফেস কার্ড বা NIC বা Wi-Fi অ্যাক্সেস কার্ড এখন যোগাযোগ যেহেতু Wi-Fi আসে, ওই Wi-Fi অ্যাক্সেস কার্ড বলে। এটা একটা ফিজিক্যাল
+10:08
+
+Instructor
+কম্পোনেন্ট। প্রত্যেকটা ডিভাইসে যেগুলো নেটওয়ার্কের সাথে কমিউনিকেট করবে, দেট সে এটা আমার একটা ডিভাইস।
+10:19
+
+Instructor
+জেটা, that's it, এটা আমার Mac. আচ্ছা আমার, Mac. So, আচ্ছা, এখানে একটা confusion হয়, Mac আর Mac address বলে ফেলে আমরা, but আমরা তাহলে এটাকে PC বলি, আমাকে একটা device বলি।
+10:42
+
+Instructor
+So, device কি হতে পারে? device আপনার PC হতে পারে, আপনার ঘড়ি হতে পারে, আপনার iPad হতে পারে, আপনার mobile হতে পারে, ঠিক আছে? যেকোনো device এ
+10:53
+
+Instructor
+অনেকগুলো component থাকে। So, এখানে একটা processor থাকে, RAM থাকে, ঠিক আছে? আমার hard disk থাকে, SSD থাকে বা HDD থাকে। তো প্রত্যেকটার component এর কাজ, একটা component এর কাজ এক এক রকম।
+11:09
+
+Instructor
+ঠিক তেমনি যেকোনো device যাতে internet এর সাথে communicate হতে পারে। সেজন্য সেখানে আরেকটা component থাকে, যেটাকে বলা হয়
+11:20
+
+Instructor
+network access card
+11:28
+
+Instructor
+বা NIC। তো এই component-র নাম দেবে আমি এটাও।
+11:36
+
+Instructor
+network
+11:39
+
+Instructor
+interface card, sorry, access না, interface card।
+11:46
+
+Instructor
+shortcut-এ যদি বলি, বলেছি NIC, NIC বলো।
+11:55
+
+Instructor
+So NIC ছাড়া দুইটা device বা যেকোনো একটা device বাইরে তার data send করতে পারবে না বা বাইরে থেকে আসার data receive করতে পারবে না। So আমাদের যেকোনো device internet এর সাথে connected হয় এই NIC দিয়ে। এবং
+12:12
+
+Instructor
+প্রত্যেকটা NIC-এ আমি যদি এটাকে বাইরে নিয়ে আসি,
+12:18
+
+Instructor
+একটা unique address থাকে,
+12:22
+
+Instructor
+physical address, যেটা কখনো change করা যাবে না। IP তো change হতে পারে, যেমন আমার device এর IP change হতে পারে, কারণ এটা logical address, নাহলে physical address। Yes, sir?
+12:36
+
+Instructor
+Depending on the network I'm being connected, আমার device এর IP change হতে পারে। But, NIC এর IP, NIC এর address কখনো physical, যেটা physical address সেটা কখনো change হবে না। এবং একটা hexadecimal address।
+12:51
+
+Instructor
+Okay? এই address তো important, দুইটা device নিজেদের মধ্যে communicate করার জন্য। And, একটা device এর multiple, যতটা network card থাকবে, device এর ততটা। নিক, দততা, অ্যাড্রেস থাকবে। দততা, নিক থাকবে, দততা, ফিজিক্যাল অ্যাড্রেস থাকবে। Let's say, আপনার PC ইথারনেট দিয়েও কানেক্টেড হয়, আবার Wi-Fi ও কানেক্টেড হয়। যদি দুইটা নেটওয়ার্ক কার্ড থাকে, যেহেতু ইথারনেটে
+13:22
+
+Instructor
+কানেক্টেড করার জন্য একটা নেটওয়ার্ক কার্ড, বা Wi-Fi কানেক্ট করার জন্য আরেকটা নেটওয়ার্ক কার্ড, তার মানে আপনার PC ফিজিক্যাল অ্যাড্রেস দুইটা হবে। তো মনে রাখবেন, ফিজিক্যাল অ্যাড্রেসটা ডিভাইসের হয় না, ফিজিক্যাল অ্যাড্রেসটা হয় নিকের, বা নেটওয়ার্ক ইন্টারফেস কার্ডে। আপনার যদি পাঁচটা নেটওয়ার্ক ইন্টারফেস কার্ড থাকে, একটা ডিভাইসের ভিতর, তাহলে ওই ডিভাইসের পাঁচটা
+13:42
+
+Instructor
+ফিজিক্যাল অ্যাড্রেস থাকবে। So, ক, ঠিক আছে? But, ইন্টারনেটে কমিউনিকেট করার জন্য, at least একটা নেটওয়ার্ক ইন্টারফেস কার্ড থাকতে হবে। ঠিক আছে? আর এর বাইরে, usually one, more than one থাকেন। ঠিক আছে? যেমন আপনি যদি আপনার একটা ল্যাপটপ থাকে, যেটাতে দেখবেন একটা ইথারনেট কার্ড থাক, ইথারনেট পোর্ট থাকতে পারে, LAN পোর্ট। So, ওইটা একটা network card, যদি আর Wi-Fi জনের যদি separate network card থাকে, তাহলে দুইটা,
+14:13
+
+Instructor
+ইয়ে, দুইটা আপনার physical address থাকবে দুইটার জন্য। অথবা let's আপনার PC, যেখানে কোনো internet নাই, আপনি বাইরে থেকে একটা adapter কিনে আনবেন। So, ওই adapter টা আপনার PC কে internet ফাতে communicate করবে। তখন physical address হবে, ওই external যে adapter cancel, ওইটারটা। তো device এর কোনো physical address থাকে না, physical address থাকে নিখে, network interface card এর, যেটা আপনাকে internet ফাতে connect করতেছে। আর device এর তো দরকার নাই, কারণ physical address টা mainly লাগে হচ্ছে network communication এর জন্য।
+14:44
+
+Instructor
+So, এটাই জন্য
+14:47
+
+Instructor
+NIC, নিখ বা network interface card এর মধ্যে এটা anchor ছিল এটা। এবং এটা change করা যায়। এখন ধরেন আপনি আপনার NIC, network interface card change করলেন, তখন কিন্তু আপনার physical address ও change হবে, অর্থাৎ নতুনটার সাথে যে physical address আছে সেটা হবে। তো আমি ছোট্ট একটা জিনিস দেখাই, that's আমার PC হচ্ছে Wi-Fi সাথে connected এখন।
+15:10
+
+Instructor
+So এখানে
+15:12
+
+Instructor
+আমি যদি এই যে এখানে connected আমার network এর সাথে connected, Wi-Fi সাথে connected, আমি details এ যদি যাই,
+15:21
+
+Instructor
+এই যে hardware এ যদি আমি click করি, তাহলে দেখবেন এখানে একটা hexadecimal address দেখাচ্ছে। 84 colon 2F colon 57 colon 26 colon 48 colon 98। ঠিক আছে? এটা হচ্ছে আমার আমার এই
+15:42
+
+Instructor
+device এর যে device এ আপনার সাথে আমি connect করতেছি, ওই device এর যে নিট, ওইটা physical address। তো এখানে যতগুলো packet আদান প্রদান হচ্ছে,
+15:51
+
+Instructor
+সবগুলো এই নিটটা দিয়ে আদান প্রদান হচ্ছে, যেটার address আপনারা দেখতেছেন। তো এটাকে আরেকটা ভাষায় MAC address ও বলে। So ওইজন্য MacBook আর এটা different জিনিস, Mac address মানে যে physical address এটা MacBook networking version, Mac address বলা।
+16:07
+
+Instructor
+এবং এটা আপনার phone এরও আছে, আপনার ঘড়ি রও আছে যদি আপনার ঘড়ি internet সেথে connect এটায়। তো যেকোনো device যেটা internet সেথে connect করত্থেকে যে network card টা আছে ওই card এর একটা physical address থাকে। তো আমার কালকে যদি ধরেন আমার internet এর card টা নষ্ট হয়ে গেল, এটাকে replace করা দরকার পলো, নতুন একটা network card এখানে add করলো, তখন
+16:33
+
+Instructor
+আমার Mac address আবার change হবে, নতুন card টা অনুযায়ী
+16:55
+
+Instructor
+এখানে হবে। এবং এই ID দিয়েও চোখাম নিকেট করতে এর উপর। এবং একবার যদি বের করে আনে, তাহলে পরেই বা যাতে ফাস্টার বাই জনেটা ক্যাশ করে রাখা হয়। ডিভাইজে। আছা, সো এটা আজ এটা এজাম্পল দিলাম, আমরা আবার ফিরে জাই আমাদের গিফ্ট প্রিয়েটা।
+17:18
+
+Instructor
+সো এটার যে অ্যাড্রেস সেটাকে বলা হয় হচ্ছে
+17:23
+
+Instructor
+আ অলেডি তো বলাম, আছা, ফিজিকাল অ্যাড্রেস বা যেটাকে। সো এই যে
+17:31
+
+Instructor
+লাস্টে দুইটা লেয়ার, ডেটা লিংক লেয়ার আর ফিজিকাল লেয়ার, এই দুইটা লেয়ার মেইনলি ফাংশন করা হচ্ছে এই নিকেল ভেতো। আর বাকি উপরের যে টপ লেয়ার গুলো দেখিছেন, ওগুলো মেইনলি ওএস আর রেম হ্যান্ডেল করে। আজখানে কিছু ওবারলেপিং জাইগা আছে, আমি ডিটেল্সে গেলাম না, সেটাও যদি নেটওয়ার্কিং ইনডেপ করা ছতাক তালে করতে পারেন। তো ওই কিছু হলেও যাবে জাগাসা, but সিংকি সিটি জনো হলি যে উপরে তিন থেকে সাথ নম্বা লেয়ারটা মেন্লি হয়
+18:01
+
+Instructor
+ওএস লেবল আর রেম লেবল অথা ডেটাটা তখন ওএস আর রেমের কাসে থাকে ওরাই প্রসেস করে। ফাইনালি ওএস জখন আইপি আসাইন করে দে এরপর ওএস কি করে ওই পাকেট গুলাকে যতো গুলো পাকেট হোইসে নিকের কাসে পাঠে দে নিক কি করে ওর নিজের জে এড্রসটা আসে মেক এড্রস ওইটা এনক্যাপ্সলেট করে পাকেটের সাথে এবং ফাইনালি ফিজিকাল লেয়ারের মানে হচ্ছে লাস্ট লেয়ার জখন হচ্ছে ডেটাটা মিডিযামে চলে জায় অথাত হচ্ছে আমার ওয়াইফাই হলে ওয়াইফাই সিগনালে কন্঵ার্ট হোয়ে জায় ফিজিকাল লেয়ারটা হচ্ছে লাস্ট এই জাগায় এসে ডেটাটা হচ্ছে এক্চুযাল ফিজিকাল
+18:32
+
+Instructor
+এনটিটি হয় এরাক পরিন্তো কিন্তু ডেটাগুলো সবগুলো ছে ডিজিটাল লেটা ফাইনালি জখন এখানে চলে আসে তখন এটা আমার জে ডেটা আসে তার সিগনালে কন্঵ার্ট হোয়ে জায় ভোল্টেজে কন্঵ার্ট হোয়ে জায় সো আমাদের ওয়াইফাই জে আমাদের আশাটা হচ্ছে হোতে সে এটা একা পার্টিকুলার ফ্রিকোয়েন্সিতে চলে আমরা আমাদের human ear বা আমাদের যে কান, এটা এই frequency টা ধরতে পারে না। ঠিক আছে? So কিন্তু আপনি যদি বাদুড়ের কথা চিন্তে করেন, বাদুড় কিন্তু এই frequency টা ধরতে পারে। অর্থাৎ আমাদের যে
+19:02
+
+Instructor
+Wi-Fi signal আশেপাশে চলতেছে, এখানে যদি একটা বাদুড় উড়ে যায়, সে কিন্তু ওই signal গুলো শুনবে। Wi-Fi যে যাচ্ছে, সে catch করতে পারবে। But আমরা এটা ইচ্ছা করি human ear বাইরে রাখা হইছে, range এর বাইরে রাখা হইছে। কারণ নালে তো আমরা continuously আমাদের কানের কাছে জিব্রিশ সুন্দর থাকব। Actual data সমনা কারণ এগুলোতে encrypted। But যে voltage এর আপডাউনটা হচ্ছে এটা আমরা শুনব।
+19:29
+
+Instructor
+So এই কারণে frequency টা আমাদের range এর বাইরে রাখা হইছে। So এটা তাহলে কি হবে? যদি Wi-Fi হয় তাহলে Wi-Fi frequency তে convert হয়ে যায়। আর যদি সেটাও wired medium হয়, physical ইয়েতে wired medium হয় তাহলে wired medium এ যে voltage আছে ওইটাতে convert হয়ে যায়। যদি এটা একটা
+19:46
+
+Instructor
+কি হয়, submarine cable, submarine cable উঠে ওই যে, কি বলে, নামটা তো বলে গেছে, যেটায় আরো বেগে আসা যাওয়া পারে। তো ওই তখন mainly হচ্ছে physically transport করার জন্য যেটা, যেই ভাবে convert করা দাখা ওই অনুযায়ী, zero আনে binary থেকে ওই অনুযায়ী convert হয়ে যায়। এটা হচ্ছে physical layer। আচ্ছা। And আরেকটা জিনিস, যখন আমাদের Wi-Fi, Wi-Fi
+20:16
+
+Instructor
+বলব না, আমাদের internet এর যাত্রা শুরু হয়েছিল। ঠিক আছে? Last class আমি দুইটা ইয়ের কথা বলছিলাম, TCP আর UDP। ঠিক আছে? কেউ কি বলতে পারবেন আগে TCP আসছে নাকি আগে UDP আসছে? আপনি জানা আছে?
+20:34
+
+Speaker 2
+No, UDP।
+20:36
+
+Instructor
+UDP তাও। Anyone? Yes?
+20:44
+
+Speaker 4
+আগে তো ওয়াসা লেয়ার আসার পরে তারপর TCP আসছে।
+20:49
+
+Instructor
+তা মানে আমি বলতে চাছি যে সাইন্টিস্টরা যখন ইন্টারনেট আবিষ্কার করছে, প্রথমে কোন ইয়েটা আবিষ্কার করছে? প্রথমে কোন আপনাদের মাইক্রোবলোগে, TCP আবিষ্কার করছে আগে না কি UDP আগে? TCP
+21:01
+
+Speaker 3
+ভায়া।
+21:03
+
+Instructor
+Yes, TCP। কারণ ইন্টারনেট আ আবিষ্কার করছিল মেইনলি হচ্ছে যে মিলিটারি ইউজ করার জন্য। ঠিক আছে? মিলিটারি যেদের মধ্যে কমিউনিকেট করার জন্য ইন্টারনেট আ আবিষ্কার করছে। So, এ ধরনের কমিউনিকেশন জন্য কি দরকার?
+21:18
+
+Instructor
+Consistency দরকার। এখানে ডেটা মিস যেতে পারবে না। এখানে ডেটা একুরেট হতে হবে। কোনোটি কিছু মিস যেতে পারবে না। এবং So, TCP আর UDP এর পার্থক্য কি? TCP হচ্ছে Consistent but slower, UDP হচ্ছে Faster but inconsistent। UDP মোটটাই হচ্ছে এরকম, spray and pray, pray, মানে আপনি data পাঠায় দেন, এরপর just pray করেন যে যাতে ওইটার পৌঁছায়, এরপর পৌঁছেছে না পৌঁছেছে এতে কোনো guarantee নেই, এটা হচ্ছে UDP. পরে UDP আসছে কেন?
+21:48
+
+Instructor
+First টিসিপি দিয়ে শুরু হয়েছে কারণ প্রথম দিকের communication সবগুলো ছিল textual communication, এবং text এর data আছে খুবই কম, খুবই ছোটো text এর data কে, তো এটা communicate করার জন্য TCP, NH ছিল, TCP IP, NH ছিল, এবং এটা TCP IP দরকার ছিল, কারণ কি? কারণ accurate data পাঠাতে হলে, আমি যদি missile code ভুল পাঠাই, তালে তো disaster হয়ে যাবে। তো military নিজেদের মধ্যে communicate করার জন্য internet যখন আবিষ্কার হচ্ছিল, তখন TCP টাই প্রথমে আবিষ্কার হচ্ছিল। পরে দিয়ে যখন এটা normal মানুষের কাছে গেছে, normal যখন এটা আমরা যখন
+22:18
+
+Instructor
+use করা শুরু করছি, তখন আস্তে আস্তে আমার ভারী ভারী data transport করার প্রয়োজন পড়ছে, video, audio, এগুলো তো text এর চেয়ে heavy, তো এগুলো communicate করার দরকার, এগুলো জন্য large bandwidth প্রয়োজন। তো এখন TCP তে যদি আমি করতে যাই, তাহলে আমার data যে speed, expected speed, ওটা আমরা check করতে পারতেছি না, অথবা limited communication করতে পারতেছি, voice and video, audio, অথবা screening এর জন্য, audio call এর জন্য, video call এর জন্য, ঠিক আছে? এগুলো তো
+22:48
+
+Instructor
+video live এ, live এ communication হচ্ছে, audio live এ communication হচ্ছে, তো এখান জন্য first টা communication দরকার। So, and এগুলোর জন্য আমার accuracy, consistency দরকার নেই, আপনার video থেকে যদি দুইটা frame miss যায়, কোনো সমস্যা নেই, কেউ কিছু, এটা কোন, it's not a problem, এবং এটা হয়ও, আমাদের যে আমরা continuous communicate করি, video call এ কথা বলতেছি, এখানে মাঝখান থেকে অনেকগুলো frame miss চলে যায়, এটাগুলো আমরা বুঝতে পারি না, and এটাও তো, এটা কেউ complain ও করে না। So, পরে গিয়ে এরপর UDP protocol টা আবিষ্কার হচ্ছে,
+23:18
+
+Instructor
+যাতে হচ্ছে মানুষ যেই data গুলো consistency দরকার নেই, but speed দরকার, ওই ধরনের communication যাতে মানুষ করতে পারে।
+23:29
+
+Instructor
+আচ্ছা।
+23:31
+
+Instructor
+So,
+23:33
+
+Instructor
+আমাদের OSI, OSI model এর layer গুলো জানলাম, কোন layer কি করে জানলাম, এরপর আমরা জানলাম যে আমাদের প্রত্যেকটা device এ একটা নিখ আছে, যেটা at least একটা multiple নিখ থাকতে পারে, at least একটা নিখ আছে যেটার ত্রতে communication টা হয় দুইটা device এর মধ্যে। এবার আসি যে network টা আসলে কিভাবে build হয়, এবং network build হওয়ার পরে যেটা কিভাবে দুইটা device এর মধ্যে আদান প্রদান হয়। So, এটা জানার আগে আমরা আগে কয়েকটা device সম্পর্কে জানি।
+24:03
+
+Instructor
+So, let's say এটা আমার একটা device, এটা আরেকটা device। So, দুইটা device যদি communicate করতে হয়, just direct communicate করব। ইন্টারনেট, ইন্টারনেট বাদ, আমরা ইন্টারনেটে চিন্তা বাদ দিলাম। বারন প্রথম প্রথম তো আসলে ইন্টারনেট এভাবে আছে নে। প্রথমত ডিভাইস টু ডিভাইস কমিউনিকেট হন্তো।
+24:32
+
+Instructor
+ল্যাবের মধ্যে বসে একটা ল্যাবের পিসের সাথে আইটা ল্যাব পিস কমিউনিকেট করবে। আজারা নেটওয়ার্কিং ল্যাবটা করছেন বা সেই যদি কেও করে থাকেন তালে এই ধরনে কাসাতে করছেন যে দুইটা ডিভাইস কমিউনিকেট করায়ছেন, রাউটার নিয়ে কাজ করছেন, তাব নিয়ে কাজ করছেন। সো দুইটা ডিভাইস সরাশের কমিউনিকেট করবে। তো কমিউনিকেট করার জন্য কি দরকার? একদম প্রথম জিনিস কি দরকার দুইটা ডিভাইস কমিউনিকেট করার জন্য? ডিভাইস দুটা কানেক্ট হওয়া দরকার। এস কেবল। ডিভাইস দুটা কানেক্ট করতে হবে। সো সিম্পলেস ফর্ম ঵াইফাই তো কমপ্লিকেটেড। একদম সিম্পলেস ফর্ম হচ্ছে কেবল।
+25:02
+
+Instructor
+সামি একটা ইথানেট কেবল দিয়ে আইটা ইথানেট ডিভাইস কে দুইটা ডিভাইস কে আমি কানেক্ট করদিলাম। এটা ডিভাইস এ, এটা ডিভাইস বি।
+25:14
+
+Instructor
+ওকে? ফাইন। কানেক্ষন ফলো। সো আমরা কিভাবে যেতে চাছে এটা আমরা একটু পরে ডিস্কাস করতেছে। আমরা প্রথম নেটওয়ার্কের ডিভাইস গুলো নিচিন্তা করি। সো এখন চিন্তা করেন যে এই দুটা same room এ থাকলে কোনো সমস্যা নাই, একটা cable টান দিলেই হয়ে যাচ্ছে। But চিন্তা করেন একটা device আছে building এর এক মাথায়, আরেকটা device আছে building এর আরেক মাথায়। ঠিক আছে? So তখন যেটা হবে, normally যেকোনো ধরনের transmission এ data loss হয়। ঠিক আছে? যেকোনো ধরনের
+25:44
+
+Instructor
+transmission এ data loss হয়। Channel loss হয়, heat generate হয়, কারণ একটা cable এ বিচার দিয়ে যদি voltage যায়, মানে এলেকট্রিক signal পাস হয়, obviously heat generate হবে। So and অনেকভাবে হতে পারে। So heat generate হয় one of the reason। And তো যখন আমার এখান থেকে আমি signal টা পাঠাবো, building এর এক পান্তা থেকে, আরেক পান্তা যেতে যেতে signal টা weak হয়ে যেতে পারে।
+26:13
+
+Instructor
+Okay? Signal টা weak হয়ে যেতে পারে। সেক্ষেত্রে
+26:18
+
+Instructor
+এক ধরনের device আমরা use করতে পারি।
+26:24
+
+Instructor
+এটাকে বলা হয় রিপিটার। এই ডিভাইসটাকে বলা হয় হচ্ছে রিপিটার। রিপিটারের কাজ কি? রিপিটারের কাজ হচ্ছে জাস্ট সিগনাল স্ট্রেংথটা বাড়ায় নেয়া। হয়তো অনেকে রিপিটার, Wi-Fi রিপিটার এখন খুবই কমন। বাট কেবল কান করে রিপিটার দিয়ে সিগনাল স্ট্রেংথ বাড়ানো যায়। যেমন Wi-Fi রিপিটার টিপিলিংগেরি পাওয়া যায়। যেমন ধরেন আপনার বাসার এক করণারে ইয়ে পাওয়া যায় না। এক করণারে সিগনাল পাওয়া যায় না, এক
+26:54
+
+Instructor
+করণারে সিগনাল পাওয়া যায়। তো রিপিটার লাগায় দিলে রিপিটার কি করে জাস্ট সিগনালের স্ট্রেংথটা বাড়ায় দেয়। তো এটাছে কেবল রিপিটার। যেটা কেবল দিয়ে কেবল দিয়ে পোটে কানেট করতে হয়। আচ্ছা। সো রিপিটারের কাজ হচ্ছে, রিপিটারের কাজ হচ্ছে এই যে সিগনালটা পাঠাচ্ছে এই ডিভাইস রিপিটারের ভিতর দিয়ে ঢুকলে সে রিপিটার সে সে জাস্ট সিগনালের স্ট্রেংথটা বাড়ায় দেবে। যাতে আমার data loss না হয় এবং সেটা কোথায় চলে যাবে? B তে চলে যাবে এবং
+27:23
+
+Instructor
+vice versa। এবার চিন্তা করেন এই কাজটা করতে repeater এর
+27:33
+
+Instructor
+কোন data লাগবে? ধরেন এখানে তো 60 টা layer আছে 1, 2, 3, 4, 5, 6, 7, 8 প্রত্যেকটা layer এরই একটার পরজন্ত data যেমন layer 2 তে গেলে হচ্ছে physical layer আমি just voltage টা পাবো 0, 1 binary একটা layer উপর উঠলে আমি physical address টা পাবো যে device থেকে communicate করতে চাচ্ছে এবং যে device থেকে আসছে আরেকটা layer উপর উঠলে আমি IP গুলা পাবো আরেকটা layer উপর উঠলে আমি port গুলা পাবো এবং আর উপর উঠলে আমি direct application data পেয়ে যাবো। তো repeater এর আসলে
+28:03
+
+Instructor
+কোন layer পরজন্ত data access দরকার? just data signal থেকে pass করার জন্য।
+28:09
+
+Speaker 4
+physical
+28:12
+
+Instructor
+layer exactly physical layer অর্থাৎ তার তো জানার দরকার নেই যে কোন data। কাজ হচ্ছে কোন, বা কি কাজ হচ্ছে, কি message পাঠে? তার just কাজ হচ্ছে যেই signal টা আসছে, 0 1 voltage এর signal টা আসছে, ওই signal এর strength টাকে steady রেখে আবার pass করে দেওয়া। তার মানে তার physical layer এর উপর পর্যন্ত আসলে data তার, আমি একটা নিচে নিয়ে আসি। আমি বারবার back and forth করতে হচ্ছি।
+28:39
+
+Instructor
+ইসেরে নিয়ে আসি। আচ্ছা। So আমার যে repeater আছে, ওই repeater এর আসলে physical layer এর উপরে data দরকার নেই। ঠিক আছে? So, আমারটা নিজ বুঝলে encapsulate and decapsulate. Encapsulate কি যখন data device থেকে বের হয়, তখন উপর থেকে আস্তে আস্তে নিজের দিকে আস্তে আস্তে encapsulate হয়, নতুন নতুন header আয় হয়। এবং যখন device এ গিয়ে পৌঁছায়, B তে গিয়ে যখন পৌঁছাবে, তখন আবার decapsulate হয়। অর্থাৎ physical layer থেকে ও application layer পর্যন্ত আস্তে
+29:09
+
+Instructor
+উল্টার ইয়েটা follow করবে, উল্টা state গুলো follow করবে। আস্তে আস্তে data link layer বাদ দিবে, network layer বাদ দিবে, transport layer বাদ দিবে, বাদ দেয়ার পর finally সে application data টা পাবে। এবং সে আবার পাঠানোর সময় আবার এটা encapsulate করবে, আবার পাঠাবে। যখন যাবে, repeater এর মধ্যে যদি যায়, repeater এর কিন্তু এগুলো কিচ্ছু দরকার নাই। কারণ repeater এর কার হচ্ছে বাই signal আসছে, আমার signal টা just swing করে পাঠাই দিবে। So repeater এর কার হচ্ছে physical layer পর্যন্ত access করার। ও ওর এগুলো কিছু দরকার নাই। এজন্য repeater কে বলা হয় layer one device।
+29:39
+
+Instructor
+আপনারা হয়তো শুনবেন layer one device, layer two device, layer three device। অনেকে হয়তো শুনে থাকবেন। এবং load balancer design করার সময়, you know, L4 load balancer, layer four load balancer, layer seven load balancer এ ধরনের আছে। তো এটা হচ্ছে মেইনলি কোন ডিভাইস কোন লেয়ার পর্যন্ত এক্সেস করা করতে করবে সেটার উপর ডিপেন্ড করে আসলে এই ক্যাটাগরাইজেশন টা করা হয়। তো রিপিটার হচ্ছে কি? লেয়ার ওয়ান। কারণ তার ফিজিকাল লেয়ারের উপর আর কিছু দেখার দরকার নেই।
+30:10
+
+Instructor
+ফাইন।
+30:12
+
+Instructor
+সো এবার আসা যাক আমার লেটস এখন তো ডিভাইস টু ডিভাইস কমিউনিকেশন হচ্ছে। পয়েন্ট টু পয়েন্ট কমিউনিকেশন। এবার ধরেন আমার একটা জায়গায় একটা ল্যাবে অনেকগুলো ল্যাপটপ আছে। অনেকগুলো কি আছে? কম্পিউটার আছে।
+30:33
+
+Instructor
+ওকে।
+30:37
+
+Instructor
+এখন এখানে আমি কেবল টু কেবল কমিউনিকেট করলাম এক ডিভাইস সাথে। এখন এখানে যদি আমি সেন্টটা করতে যাই তাহলে আমাকে অনেকগুলো কানেকশন ক্রিয়েট করতে হবে না। রাইট? আমার ডিভাইস আছে পাঁচটা। আমার
+30:52
+
+Instructor
+প্রত্যেকে যদি প্রত্যেকের সাথে communicate করতে চায়, তারা আমার 5P2,
+31:01
+
+Instructor
+এটা হচ্ছে combination permutation করছিলাম আমরা, ইয়েটা থাকতে, integer থাকতে। তো যদি এতটা, এইদের মধ্যে প্রত্যেকে প্রত্যেকের সাথে যদি communicate করে, 5P2 না, 5C2 হবে, কারণ এটা তো ইয়ে ফ্যাক্ট না। 5C2 আমার এতটা connection আমাকে create করতে হবে। Okay, একটা, দুইটা, তিনটা, চারটা, পাঁচটা, মেনে বিশটা connection এখানে create করতে হবে হয়তো। Device to device, কারণ প্রত্যেকে প্রত্যেকের সাথে, এই যদি, এখানে যদি ও যদি ওকে পাঠাতে চায়, এটা একটা connection, ও
+31:31
+
+Instructor
+যদি ওকে পাঠাতে, এটা একটা connection, ও যদি ওকে পাঠাতে, এভাবে করে প্রত্যেকটা device সাথে, প্রত্যেকটার সাথে one to one, point to point connection create করতে হবে। Which is not feasible at all, কারণ আমার device তো একশোটাও হতে পারে, একশোটা এটা, এই number টা অনেক বড় হয়ে যাবে। 100C2 হয়ে যাবে। Which is not feasible at all। সেক্ষেত্রে আমরা Like আরেক ধরনের device use করি, যেটাকে
+31:55
+
+Instructor
+বলা হয় hub.
+31:59
+
+Instructor
+Okay?
+32:01
+
+Instructor
+এই hub এর কাজ হচ্ছে ও multiple device কে
+32:07
+
+Instructor
+একটা centralized communication এর option দে।
+32:19
+
+Instructor
+So hub use করে কি করা যায় multiple device একটা centralized way তে communicate করতে পারে। And এটা communication টা কি হয়? ধরেন A কোন একটা data packet আমাদের কে question
+32:30
+
+Speaker 2
+ছিল।
+32:32
+
+Instructor
+জি।
+32:32
+
+Speaker 2
+আচ্ছা এখানে কি আমরা repeater use করতে পারতাম না?
+32:36
+
+Instructor
+কোনটা?
+32:38
+
+Speaker 2
+এই যে hub এর জায়গায়।
+32:40
+
+Instructor
+না repeater এর কাজ হচ্ছে যে signal strength বাড়ানো। hub তো আপনাকে routing করাবে right? একটা But কিছু device, আপনি কিছু command device আছে, hub আর repeater একসাথে একই সাথে কাজ করে। তো আমি যদি আমি ভেঙে ভেঙে প্রত্যেকটার কাজ আলাদা বুঝছি। এখনো যুগে অনেক device পাওয়া যেটা hub এরও কাজ করে, আবার repeater হিসেবেও কাজ করে।
+33:02
+
+Instructor
+So, এখানে এই repeater বলতে বুঝাচ্ছি যে এমন একটা device যেটা only কাজ হচ্ছে signal strength বাড়ানো। আচ্ছা, so এখেত্রে আমরা use করতে পারি hub। hub এর কাজ কি? hub এর কাজ হচ্ছে যে সে একটা centralized connection allow করবে যেখানে সবাই connected থাকবে এবং নিজেদের মধ্যে data আদান প্রদান করতে পারবে।
+33:23
+
+Instructor
+Okay? এখন
+33:27
+
+Instructor
+এখানে
+33:30
+
+Instructor
+hub এর একটা problem আছে।
+33:33
+
+Instructor
+hub হচ্ছে just data টা pass করে দে। মানে হচ্ছে যে ধরেন অনেকটা repeater এর মতোই, but এটা multiple device এ করতে পারলে। যেমন হচ্ছে একছে A কোন একটা packet পাঠালো। ও কি করবে এই প্যাকেটগুলা হচ্ছে যে, ধরন A, B এর সাথে, A, A, A আমি এটা চেঞ্জ করে দিই। তাহলে সেটা হচ্ছে B।
+33:55
+
+Instructor
+সো B হচ্ছে A সাথে কমনিকেট করবে। তো সে B একটা প্যাকেট পাঠালে, আপ কি করবে সবাইকে এটা পাঠা দিবে। কিন্তু এটা A নিবে কারণ বাকিদের সাথে তো মিলবে না। MAC অ্যাড্রেস মিলবে না আর PA মিলবে না, IPO মিলবে না। সো রিসিপ করবে A বাট ভাব হচ্ছে সবাইকে স্পে করে দিবে জনিষ্টা। কারণ ভাবো লেয়ার ওন ডিভাইস। ভাবো আসলে
+34:27
+
+Instructor
+এই ফিজিকাল লেয়ারের উপরে আর কিছু এক্সেস করেন। সে জাস্ট সিগনাল টা রিসিপ করে। সিগনাল রিসিপ করে কাজ হচ্ছে তার যতগুলো তার কানেক্ষন আছে সবগুলোকে সে ইনফরমেশন টা পাঠা দিবে। এখন যে রিসিপ জার জন্ন এটা information টা meant to সে নিবে, কিন্তু hub এটা পাঠাই দিবে। কারণ hub MAC address দেখতে পারে না, IP ও দেখতে পারে না। So এই যে particular একটা computer কে পাঠাবে, এটা সে করতে device কে পাঠাবে বা host কে
+34:57
+
+Instructor
+পাঠাবে। এগুলোকে networking এ ভাষা কিন্তু এই সবকিছুকে বলা হয় post। অর্থাৎ যে data পাঠাতে পারে এবং যে data receive করতে পারে, কে post বলা হয়। So B A কে পাঠাবে, fine, কিন্তু hub তো receive করতে পারে না, B পাঠাবে, hub সবাইকে পাঠা দিবে, কিন্তু A ওটা accept করবে। Okay?
+35:18
+
+Instructor
+So এটা হচ্ছে hub, যেটা multiple device কে communicate করতে help করে, মানে একটা centralized communication দেয়। But সে কি করতে পারে না, সে device to device communication করাতে পারে না। যে যা তার connection আছে, সবগুলোতে connection তার spread করে দিবে, যার দরকার সে নিবে। এটা হচ্ছে hub এর কাজ। আচ্ছা।
+35:40
+
+Instructor
+এবার
+35:45
+
+Instructor
+আরেক ধরনের ডিভাইস, let's say আমার, কিটপুটামিন নিই।
+36:01
+
+Instructor
+এটা হচ্ছে আমার একটা নেটওয়ার্ক, যেটা হাব দিয়ে ক্রিয়েট হইছে, ঠিক আছে?
+36:13
+
+Instructor
+এবং এটা হচ্ছে আমার একটা নেটওয়ার্ক, যেটা হাব দিয়ে ক্রিয়েট হইছে।
+36:27
+
+Instructor
+এই দুইটা নেটওয়ার্ক নিজেদের মধ্যে যদি
+36:32
+
+Instructor
+কমিউনিকেট করতে চায়, ঠিক আছে? সেক্ষেত্রে আলাদা টাইপ অফ ডিভাইস আছে, যেটাকে বলা হয় ব্রিজ।
+36:44
+
+Instructor
+আচ্ছা, এই আমার lecture টা কিন্তু আমি ওই যে hello interview যে, sorry,
+36:50
+
+Instructor
+practical networking এর যে series টা দিছিলাম, ওইটা follow করে আমি দিচ্ছি, so কেউ যদি already করে থাকেন, হ্যাঁ, কেউ যদি করে থাকেন তাহলে repetitive মনে হতে পারে, but ওইটাতে আরো detail, ওইটাতে তো অনেক পুরাক্কা video series একটা playlist, so আমি just ওইটাকে summarize করে একটা just idea দেচ্ছি, অর্থাৎ আপনাদের basic জানার জন্য যেটুকু দরকার ওইটুকু আমি এখানে দিবো, but detail এ জানতে চাইলে please ওখানে দেখবেন, ওখানে একদম example দিয়ে দিয়ে দেখাইছে যে কোনটা কি হবে যাচ্ছে।
+37:17
+
+Instructor
+আচ্ছা, so
+37:38
+
+Instructor
+আচ্ছা, এটা সময় bridge। আচ্ছা,
+37:45
+
+Instructor
+bridge যেটা করতে পারে, সেটা হচ্ছে bridge can identify the physical address। Okay? So, আপনি চাইলে
+37:57
+
+Instructor
+দুইটা hub কে যদি
+38:01
+
+Instructor
+এই যেদের মধ্যে communicate করে দেন, তো bridge
+38:09
+
+Instructor
+তাহলে যদি কোনো data packet এখান দিয়ে আসে, তাহলে এখানের কি problem হবে? এখানে হচ্ছে আপনি just একটা network আছে। আপনার কাছে এখন ধরেন দুইটা network, আপনি দুইটার দুইটার room কে connect করতে চাচ্ছেন। এক room এ একটা hub দিয়ে সব PC কে connect করলেন, আরেক room এ আরেকটা hub দিয়ে সব PC কে connect করলেন। So, দুইটা room। এখন ওই দুইটা room কে নিজেদের মধ্যে connect করতে চাচ্ছেন। So, কোনাটা packet ধরেন এখান থেকে বের হলো, বের হয়ে সে কিন্তু সবার কাছে জাবে।
+38:35
+
+Instructor
+Suppose, এখানে সে এখানের কারো সাথে communicate করতে চাছে, এখানের Aটা এখানের সাথে communicate করতে চাছে।
+38:46
+
+Instructor
+তখন যেটা হবে তার এখানে travel করতে হবে, এখন এখানের communication যে MAC addressটা আছে, bridge যেটা করতে পারে, bridge সে MAC addressটা read করতে পারে। So, সে বুঝবে যে আমার যে device সাথে আমি communicate করতে চাছে A, সে হচ্ছে আমার A side এর যে networkটা আছে এটার কাছে। So, সে ওই অনুযায়ি packetটা read করতে পারবে, pass করতে পারবে। So, bridge যেহেতু কি করতে পারে? আমার data link layer এর যে MAC address আছে, যে physical address আছে সেটা যেহেতু read করতে পারে, তালে bridge
+39:16
+
+Instructor
+কোন layer এর device হবে?
+39:19
+
+Instructor
+Layer 2।
+39:23
+
+Instructor
+ওকে, অর্থাৎ সে ম্যাক অ্যাড্রেস পড়তে পারবে। অর্থাৎ লেয়ার, সেকেন্ড লেয়ারের যে ডেটাটা আছে, ওইটাকে ডিক্যাপ্সুলেট করে ওটা পড়তে পারে।
+39:34
+
+Instructor
+ওকে, এবার এখন ধরেন আপনি এই যে কাজটা ব্রিজ করতেছে, ঠিক আছে? ব্রিজ করতেছে কি দুইটা নেটওয়ার্কে যুক্ত করতেছে। এটা একটা নেটওয়ার্ক, এটা একটা নেটওয়ার্ক। দুইটা নেটওয়ার্কে যুক্ত করতেছে। And সে ডেটা পাশে হেল্প করতেছে বেসড অন দা ম্যাক অ্যাড্রেস। যে এমন একটা ম্যাক অ্যাড্রেস সে পাসপোর্ট ব্রিজ পার্টটা করলো যেটা এখানে নাই। ব্রিজ সেটা আইডেন্টিফাই করে ব্রিজ সেটাকে কোথায় কোথায় পাস করতে পারবে। ডান দিকে পাস করতে পারবে। এখানে পাস করতে পারবে। সুবিধা কি? সুবিধা হচ্ছে যে
+40:04
+
+Instructor
+ধরেন এখানে যদি আমি এখানে মাঝখানে যদি আমি একটা হাব দিয়ে দিতাম, তাহলে যেটা হতো আমি যে প্যাকেটটা পাঠাচ্ছি এটা এই হাব সবাইকে পাঠাই দিতো। এই হাবটা মাঝখানের হাবটাকে পাঠাইতো, ওই হাব কি করতো সবাইকে পাঠাই দিতো।
+40:18
+
+Instructor
+তো ডেটাটা পুরো স্পে হয়ে যেতো। আর bridge দিয়ে আপনি একটা layer পরে গিয়ে communication টা block করতে পারবেন। যে যেটা এখানের ভিতরের data ও শুধু এখানের মধ্যে রাখবে
+40:30
+
+Instructor
+সে এটাকে পাস হতে দিবে না। অর্থাৎ যদি আপনি একে communicate করতে চান, communicate করবে hub কিন্তু ঠিকই spray করবে। কারণ hub এর কাজ তো data টাকে ছড়ায় দেওয়া। তো data এখান থেকে এখানে গেল সে কিন্তু ছড়াবে। bridge কি করবে দেখবে যে এটা এমন কোন device এর জন্য কিনা যে device টা যেটা আমার ডান দিকের এই network এর কাছে আছে কিনা। সে যদি দেখা যাচ্ছে নাই তাহলে সে data টাকে পাস হতে দিবে না। আর যদি দেখা যে হ্যাঁ এই এটা এমন একটা device এর জন্য data টা আসতেছে যেটা আমার ডান দিকের একটা device এর কে reach করতে হবে তখন bridge সেটা পাস হতে দিবে। এজন্য bridge এর intelligence level এক level বেশি। hub
+41:00
+
+Instructor
+আর repeater এর চেয়ে। ঠিক আছে?
+41:05
+
+Instructor
+ওকে।
+41:08
+
+Speaker 2
+আচ্ছা, এখানে এখানে যে ব্রিজটা হাবের কাছে পাঠাচ্ছে, ডান দিকের যে হাব, এই হাবের কাছে পাঠাচ্ছে, এই হাবের কাছে পাঠানোর পরে তো এই হাব কি করতেছে, এই সমস্ত ডিভাইস যে ডাটাটাটা স্প্রে
+41:21
+
+Instructor
+করতেছে,
+41:23
+
+Speaker 2
+তাইলে আমার এই ব্রিজটা ইউস করে তাইলে লাভটা হলো কি?
+41:26
+
+Instructor
+কোনটা?
+41:28
+
+Speaker 2
+এই ব্রিজটা আসলে তাইলে আমার মানে কোন কাজে লাগতেছে, এটা আমি বলি আমার?
+41:33
+
+Instructor
+ব্রিজটা হচ্ছে আপনাকে জাস্ট দুইটা নেটওয়ার্ক কমিউনিকেট করার জন্য হেল্প করতেছে, অর্থাৎ আপনি ধরেন এমন কোন ডেটা যেটা এরা এক্সেস করলে সমস্যা নাই, আপনি ওই ডেটাটা ওখানে পাস করতে পারবেন। বাট এমন কোন ডেটা যেটা আপনার এরা এক্সেস করতে পারবে না, শুধু আপনার ইন্টারনের নেটওয়ার্কে আপনি রাখবেন, ওইটা ব্রিজটা পাসোবলি দেনা।
+41:49
+
+Speaker 2
+আচ্ছা, আচ্ছা, বুঝতে পারছি।
+41:54
+
+Instructor
+আচ্ছা। এরপর আরেকটা ডিভাইস এছে যেটা হচ্ছে, এখন এখানে তাইলে প্রভ্লেম আমার দুইটা ডিভাইস ইস্কোত হচ্ছে, আমার মাল্টিপল ডিভাইস কানেক্ট করার জন্য একটা ডিভাইস ইস্কোত হচ্ছে, আবার। Multiple devices দিয়ে যে network গুলো বিলোছো, গুলোকে communicate করার জন্য আবার কি use করতে হচ্ছে? Bridge use করতে হচ্ছে। ঠিক আছে? So, এখন এই দুইটা মিলায়, one second।
+42:18
+
+Instructor
+আছা, sorry। আছা, তো এই দুইটা মিলায় আরেক type এর device আছে।
+42:37
+
+Speaker 3
+ছোট্ট একটা question। যে bridge এর মধ্যে কি আপনার একাধিক, একটা bridge এ একাধিক hub connect করা যায় না? নাকি একটা bridge শুধু দুইটা hub ই, মানে start ইন্ট এরকমটাই?
+42:48
+
+Instructor
+It depends আসলে, initial level এ যেগুলো ছিল, ওগুলো just মানে help করতে দুইটা hub connect করা যায়। But এখন আসলে Network device অনেক change হয়ে গেছে। আমি একদম basic level এ পড়াচ্ছি কেন? যাতে হচ্ছে যে বুঝতে পারেন যে আসলে communication টা কিভাবে হচ্ছে।
+43:04
+
+Speaker 3
+তার মানে এখন যদি আমার আরেকটা network এ connect করতে হয়, তাহলে দ্বিতীয় number যে hub আছে, মানে যদি আপনি যেভাবে বলছেন, হবে হয়, তাহলে দ্বিতীয় number hub থেকে আরেকটা bridge দিয়ে আরেকটা, sorry, দ্বিতীয় number hub থেকে আরেকটা bridge দিয়ে, মানে third number hub এর সাথে connect করতে হয়,
+43:18
+
+Instructor
+right?
+43:23
+
+Speaker 3
+আরেকটা bridge
+43:27
+
+Instructor
+লাগবে।
+43:34
+
+Instructor
+যদি ওটা
+43:36
+
+Instructor
+dual port bridge হয়, তাহলে দুইটা। But আপনি যদি multi port bridge use করেন, তাহলে কিন্তু আপনার আরেকটা এখানে এই bridge এটা সাথে connect করতে পারবেন। তখন হচ্ছে এই bridge তখন identify করতে পারবে যে কোন network এর জন্য। That's আমি যদি আরেকটা network create করি,
+43:54
+
+Instructor
+তো আপনি মাল্টিপোর্ট ব্রিজ ইউজ করতে পারবেন।
+43:58
+
+Speaker 3
+আচ্ছা, মানে রূপ কোশ্চেনটা আছে ওই জায়গায় কি? তার মানে সাধারণত ব্রিজ দুইটা পোর্ট কানেক্ট করে সাধারণত। সাধারণত বলতে না, এটা
+44:12
+
+Instructor
+একদম ইয়েতে, মানে একদম বেসিক লেভেল হচ্ছে আপনি দুইটা দিয়ে বুঝাইছি। কিন্তু মাল্টিপোর্ট ব্রিজ আছে। ঠিক আছে? মডার্ন ব্রিজ গুলো, গুলো মাল্টিপোর্ট ব্রিজ, ওগুলো হচ্ছে মাল্টিপল নেটওয়ার্ক কানেক্ট করতে পারে। ওকে? আর এখন প্রশ্ন আসতে পারে যে আমরা মডার্ন সব জায়গায় মডার্ন জিনিস ইউজ করি না কেন? এটা হচ্ছে প্রয়োজন উপর ডিপেন্ড করে। দেটস এ আমি যদি সব জায়গায় রাউটার বসাই দিই, রাউটার তো আমার লেয়ার থ্রি। ঠিক আছে? বাট সব সময় তো আমার লেয়ার থ্রি আইপি অ্যাড্রেস অ্যাক্সেস করার দরকার নাই। কারণ এখানে আপনি মনে রাখবেন,
+44:42
+
+Instructor
+আপনি যত লেয়ার উপরে অ্যাক্সেস করতেছেন, আপনার একটুকু একটুকু কিন্তু কানেক কমিউনিকেশন টাইমটা বাড়তেছে। লেটেনসি তে এড হচ্ছে, যতই ছোট হোক। ঠিক আছে? So, যেখানে আমার যেটুক দরকার, যেখানে আমার just physical address use করা, physical address use করে কাজ হবে, এখানে আমি hub use করতে পারতেছি। যেখানে আমার,
+45:02
+
+Instructor
+ইয়ে লাগবে, MAC address use করতে হবে, সেখানে আমি
+45:05
+
+Speaker 5
+bridge
+45:19
+
+Speaker 5
+use করতে পারতেছি। ঠিক
+45:42
+
+Speaker 5
+আছে?
+45:49
+
+Instructor
+এটা একটু পরে আসবে, সেটা হচ্ছে যে কোনো device কিন্তু initially কোনো device এ MAC address জানে, ওটাকে retain করতে হয়, sorry,
+45:57
+
+Instructor
+জানতে হয়, ওই জানার জন্য একটা protocol আছে ARP, address resolution protocol, যেটা দিয়ে ও data spray করে ওটা নেয়, let's say এখান থেকে সে কি করবে, প্রথম একটা ARP request পাঠাবে, যেটা actual data কর করে না, এই request এ just address বের করার জন্য, ওই request টা সে spray করবে, ওটা সে network থেকে connect করবে এবং
+46:19
+
+Instructor
+IP এখানে important, so যেইটার সাথে IP match হবে, এখন প্রত্যেকটাতে একটা IP থাকবে, MAC address আর IP দুইটা different জিনিস, let's say এটা একটা IP আছে, এটা একটা IP আছে, এটা একটা IP আছে, এবং প্রত্যেকের IP আছে, সে কি করবে, ARP টা যখন দিবে, তখন ওই ARP request টা travel করবে,
+46:37
+
+Instructor
+whole to the whole network, travel করার পরে সে যখন দেখবে যে, আইটি ম্যাচ হচ্ছে। যে ডেস্টিনেশন আইপি, এই যে যেটার সাথে ম্যাচ ইনফরমেশন পাঠাতে যাচ্ছে, ওর ডেস্টিনেশন আইপির সাথে আইটি ম্যাচ হচ্ছে, তখন সে তার ম্যাক অ্যাড্রেসটা পাঠায় দিবে। ম্যাক অ্যাড্রেসের কাছে আসার পর, সে তার ম্যাক অ্যাড্রেসে একটা টেবিল, আর্ট টেবিল বলো, এটাকে ক্যাশ, আর্ট ক্যাশ, ওইখানের মধ্যে সে হচ্ছে যে ম্যাপিং করে রাখবে। যে এই আইপির ইয়ে হচ্ছে, ম্যাক অ্যাড্রেস হচ্ছে এটা। তো প্রথমে ডিভাইসগুলো অ্যাকচুয়ালি প্রথমে ডেটা পাঠায় না। প্রথমে সে
+47:08
+
+Instructor
+ওই নেক্সট যে ডিভাইস হচ্ছে তার কমিউনিকেট করতে হবে, ওইটার ইয়েটা গেইন করে। কি বলে?
+47:14
+
+Instructor
+ম্যাক অ্যাড্রেসটা গেইন করে। তারপর হচ্ছে ডেটা পাঠা। ঠিক
+47:18
+
+Speaker 5
+আছে? তো
+47:22
+
+Instructor
+প্রথমে সে অ্যাড্রেসটা জেনে নে, তারপর হচ্ছে ডেটা আসে। এরপর আমরা ইয়ে করব, ডিসকাস করব একটু পরে, আর কি জিনিস কিভাবে সে ইয়েটা জেনারেট করতেছে। আচ্ছা, সো এর বাইরে আরেকটা একটু স্মার্টার ডিভাইস আছে, যেটাকে বলা হচ্ছে সুইচ। সুইচ হচ্ছে
+47:39
+
+Instructor
+বোত। Hub আর bridge এর কাজ করে।
+47:51
+
+Instructor
+এটাও layer two, কী আছে? মানে এটাও ইয়ে পর্যন্ত access করে, MAC address পর্যন্ত access করে।
+48:02
+
+Instructor
+এবং switch ওছে দুইটা কাজ করতে পারে। তো আপনি
+48:07
+
+Instructor
+যদি চান
+48:11
+
+Instructor
+যে একটা, মানে আপনার data টা spray না হয়ে just যেই device এর কাছে যেতে হবে, সেই device এর কাছে যা, সেক্ষেত্রে আপনি এই পুরা communication টা, আমি এটাকে copy করি,
+48:22
+
+Instructor
+আমি নিয়ে আসি,
+48:26
+
+Instructor
+switch দিয়ে করতে পারবেন। And switch হচ্ছে layer two, তার মানে সে কি করতে পারে? সে hub এর কাজও করতে পারে, কারণ হচ্ছে তার multiple device communicate করতে পারব, সে layout করতে, তার মানে কি সে mic address access করতে পারে। So আপনি যদি A computer B computer সাথে যোগাযোগ করতে চায়, তাহলে switch জানবে যে কার জন্য packet আসছে। So switch ওভাবে কি করতে পারবে, forward করতে পারবে এবং vice versa।
+48:55
+
+Instructor
+So এরা communicate করার জন্য যে এটা gain করে, mic address টা gain করে, ওইটা একটু আগে যে ভাই বলছে, ওই question এর সাথে related আর protocol, ওইটা আমরা discuss করব next year এ। আচ্ছা, finally আমার
+49:14
+
+Instructor
+let's say এটা একটা network, ঠিক আছে?
+49:19
+
+Instructor
+যেখানে device গুলো নিজেদের সাথে connected এবং আমরা একটা level of intelligence বলতে আসছি যেখানে আমি device to device communicate করতে পারছি multi device connection এ, switch use করে। So switch ওটাকে allow করে। আচ্ছা।
+49:35
+
+Instructor
+এরপর আমার আরেকটা network আসলো, ঠিক আছে? যেটা switch এর সাথে connect এর। তার মানে এটা একটা network যেটা একটা particular switch এর সাথে connect এর। এটা একটা network যেটা একটা particular switch এর সাথে connect এর। এবং এই দুইটা network
+49:59
+
+Instructor
+যদি নিজেদের মধ্যে communicate করতে চায়, okay? এই দুইটা network যদি নিজেদের মধ্যে communicate করতে চায়, তাহলে আমাদের আরেকটা device লাগবে যেটাকে বলা হয় হচ্ছে router।
+50:33
+
+Instructor
+একটা বলছে রাউটার।
+50:41
+
+Instructor
+রাউটারের কাজ কী? রাউটারের কাজ প্রজায় বাংলায় হচ্ছে মাল্টিপল দুইটা নেটওয়ার্কে নিজেদের মধ্যে কমিউনিকেট করন। ঠিক আছে? সো প্রথমে লেট সে এ যদি বিএ সাথে কমিউনিকেট করতে চায় জাস্ট সুইচে থ্রতে কমিউনিকেট করতে পারে। এখানের এ যদি এখানের বিএ সাথে কমিউনিকেট করতে চায় তখন তাকে কি করতে হবে? রাউটার ঘুরে এসে তাপর এখানে আস্তে হবে।
+51:04
+
+Instructor
+ওকে? কিভাবে? কেমনে জিনিসটা? আমরা একটু পরে ডিসকস করতে সেটা। এখন এই যে রাউটার জখন চলে আসে অথা মাল্টি নেটওয়ার্ড কমিউনিকেশন জখন চলে আসে তখন সুধুমাত্র
+51:20
+
+Instructor
+ইয়ে দিয়ে আর কাজ হয় না। আমার
+51:24
+
+Instructor
+ম্যাক এড্রেস দিয়ে আর তখন। কাজ হয় না। তখন আমার logical address ও দরকার হয়, যেটা হচ্ছে IP। Okay? So, কারণ IP না থাকলে আসলে router figure out করতে পারবে না যে এটা এই network এর মধ্যে না। কি, সেটা একটু আমি explain করি। So, আপনি যদি আপনার বাসার router এ যান, ঠিক আছে? Router এর app থেকে যদি access করেন, তাহলে যেমন আমার, আমার যে device এর IP কত? আমি যদি দেখি, আমার
+51:54
+
+Instructor
+এই device এর IP হচ্ছে এটা, 192.168.168.115 এবং এটার subnet হচ্ছে, subnet টা নিয়ে পড়া এসেছি, এটা।
+52:08
+
+Instructor
+এবং আমার বাসার যতগুলো device connected, সবগুলো হচ্ছে এই type এ। So, আমি যদি দেখি, আমার হয়তো একটা address হবে 192.168. ১১৫ জেডো চার্মার পিসি,
+52:29
+
+Instructor
+এটা হচ্ছে আরেকটা, let's say এটা হচ্ছে এগারো,
+52:35
+
+Instructor
+এটা হচ্ছে আরেকটা,
+52:38
+
+Instructor
+let's say এটা হচ্ছে আঠারো, ঠিক আছে? এভাবে multiple পিসি, সবগুলো একটা একটা আইপি থাকবে এবং খেয়াল করবেন, যে প্রথম তিনটা বা প্রথম চব্বিশটা যে বিট, same, just lastটা different, তো প্রথম চব্বিশ বিট পর্যন্ত হচ্ছে আমার একটা network address, network address কি? আমরা discuss করবো, just এটা মাথা রাখেন যে, একটা আইপি দুইটা part, একটা হচ্ছে network address, আরেকটা হচ্ছে
+53:09
+
+Instructor
+device যেটা assign হইছে, সেটা, device addressটা, so আমি যদি এটাকে generalize কর লিখি, তাহলে আমার এটা generalize আইপি হচ্ছে এটা, আমার আমার এই network এর, generalize আইপি হচ্ছে X। তার মানে হচ্ছে, এটুকু জন্তোছে আমার network, আর বাকিগুলো হচ্ছে আমার device যেটা সাথে current হচ্ছে ওইটা assign হচ্ছে। তালে এটা একটা network। ঠিক তেমনি, আরেকটা network আছে, let's say আমাদের আরেকটা network যেটা হচ্ছে,
+53:38
+
+Instructor
+এটা
+53:40
+
+Instructor
+67। এখন এখানে জতগুলো device আছে, তগুলো হচ্ছে এই network টালি একটা চান, মানে ইয়ে পাবে, IP পাবে। So এটা let's say পেলো 9, এটা পেলো,
+53:55
+
+Instructor
+let's say 15।
+54:02
+
+Instructor
+Okay? So এভাবে পাবে। এখন আমার A অথবা এখানে, ওকে ধরি আমি
+54:16
+
+Instructor
+M, আর ওকে ধরি আমি
+54:21
+
+Instructor
+N। ধরেনিবাস,
+54:24
+
+Instructor
+M বুঝছে N এর সাথে কমিউনিকেট করতে চাইবে। Oকে? M, N এর সাথে কমিউনিকেট করার জন্য
+54:32
+
+Instructor
+প্রথমে N এর IP টা দরকার। IP কিভাবে গেইন হয়, সেটাকে ডিফেন্ট আলোচনা। নরমালি আমরা যেটা করি, আমরা যখন Facebook কমিউনিকেট করতে যাচ্ছি, আমরা IP গেইন করেছি DNS সার্ভার থেকে। DNS সার্ভারে ডোমেনটা, ডোমেন নেমটা যায়, আমাকে IP টা দে। ঠিক আছে? তো ফার্স্ট অফ অল IP টা জানতে হবে। IP জানার অনেকগুলো টেকনিক আছে। ওদে বললাম, একটা হচ্ছে DNS, আরেটা হচ্ছে একদম হার্ডকোর করে দেওয়া। ঠিক আছে? ইউজারি বলে দেওয়া যে, এই IP ওলা ডিভাইস সাথে কমিউনিকেট করো। ঠিক আছে?
+55:03
+
+Instructor
+লাইক সে, এই M এর ভিতর ঢুকে ইউজার বললো যে, তুমি এই IP ওলা ডিভাইস সাথে কমিউনিকেট করো।
+55:09
+
+Instructor
+তো যখন
+55:11
+
+Instructor
+এই কমিউনিকেশন টা হবে, কখন যখন সে ডেটা রা রিকোয়েস্ট টা দিবে, বা ডেটা টা যাবে।
+55:21
+
+Instructor
+আমার destination IP হচ্ছে এটা, source IP হচ্ছে এটা।
+55:25
+
+Instructor
+So, source IP হচ্ছে 192.168.168.11 এবং destination IP হচ্ছে 192.168.679। So, layer 3 টা যখন build
+55:55
+
+Instructor
+হচ্ছিল, এটা তো আমার layer 3, right? Layer 3 তে তো IP টা ইয়ে হয়। তো তখন ওখানে মধ্যে source IP আসলো এটা, destination IP আসলো এটা।
+56:05
+
+Instructor
+Fine। এরপরে MAC address আসলো, MAC address নিয়ে আপনি তো discuss করলাম না। তো যখন এই packet টা এখান থেকে বের হবে, okay? তখন কারো সাথে কিন্তু IPটা match হচ্ছে না।
+56:22
+
+Instructor
+Right? Network address হচ্ছে এটা ১৯২১৬৮৬৮। But আমার যে destination ওটার network address হচ্ছে ১৯২১৬৮৭। অর্থাৎ network তো জানতেই হচ্ছে না। But আমি যদি দেখি প্রথম
+56:47
+
+Instructor
+২৪টা device বা আমার match হচ্ছে না। আমার networkটা match হচ্ছে না। Network match হচ্ছে না মানে কি? যে device সাথে আমি communicate করতে চাচ্ছি ওই deviceটা আমার networkটা মধ্যে নাই।
+56:58
+
+Instructor
+Okay? So যখন packetটা বের হলো
+57:04
+
+Instructor
+তখন দেখা গেল যে switch দেখল যে আমি যে device সাথে communicate করতেছি ওই deviceটা আমার networkটা না।
+57:14
+
+Instructor
+ওই deviceটা বাইরে কোন networkটা সেটা আমি জানি না। সেটা switch জানানা। But switch এটা identify করছে যে এটা আমার network এর device না।
+57:25
+
+Instructor
+তার মানে অন্য কোন network এর device এবং অন্য network এ কোন data পাঠাতে গেলেই আমার কাকে লাগবে? Router কে লাগবে।
+57:34
+
+Instructor
+ঠিক আছে?
+57:36
+
+Instructor
+So router কারণ switch access করতে পারে কি পর্যন্ত? Layer 2 পর্যন্ত। ও তো IP পর্যন্ত access করবেই না। ও করবে কি? Layer 2। তো সে দেখলো যে আমার যেই MAC address টা তে আমি data পাঠা চাচ্ছি সেটা MAC address এখানে নাই। এখানে কারো মধ্যে নি। তো switch কি করবে? switch এটা router এ router এ কাছে handle করবে। তার মানে এটা আমার network এর মধ্যে না। তার মানে এটা router এর দায়িত্ব দেখ করা। এখন router কে কি করতে হবে? network identify করার জন্য
+58:06
+
+Instructor
+obviously IP access করতে হবে। নাহলে তো সে network identify করতে পারবে না। তো এজন্য router কে বলা হয় হচ্ছে layer 3।
+58:15
+
+Instructor
+কারণ router, router সে IP নেয় এক square, সে IP র অনুযায়ী, okay? And এরপর router যেটা করবে, router যদি তার obviously যদি এই network টা এই router সাথে connected থাকে, router অবশ্যই জানবে যে এটা
+58:33
+
+Instructor
+এই network এর part, left আর right যদি আমি ধরি, তাহলে এটা হচ্ছে right left network, এটা হচ্ছে right network. Router জানে যে left network হচ্ছে এটা, right network হচ্ছে এটা। So যখন আমার data টা router এর কাছে যাবে, ও দেখেই বুঝবে যে সেটা right network এর জন্য আসছে। তখন সে কি করবে? data টাকে right network এ পাঠাই দিবে। এবং router এখানে যদি router এর সাথে direct connect করলে হয়, ভিতরে switch না থাকলেও হয়। কারণ আমাদের normally তো সব device এর router সাথে connected থাকে। কারণ router ওই switch এর মতোই কাজ, যেহেতু layer 3, তার মানে ও layer 2 ও জানে।
+59:04
+
+Instructor
+ও layer one তো জানে, layer two ও জানে, layer three তো জানে। So তার মানে আমি সব device যদি switch এ connect না করে router এ connect করে দিই, no problem, তখন router কি করতে পারবে data টা? সরাসরি পাঠাবে router, ও একসাথে switch এর কাজও করতে পারে।
+59:17
+
+Instructor
+Okay? So router এ কাজ হচ্ছে দুইটা network এ connect করা। আচ্ছা, এখানে কয়টা জিনিস চলা আছে যেটা অনেকে বুঝ, হয়তো বুঝবে না যে network address বলতেছে আমি। আমরা কেন বুঝতেছি যে এটা এই network না, এটা ওই network না। So এটা একটু আমরা discuss করি।
+59:31
+
+Speaker 2
+So
+59:32
+
+Instructor
+first of all,
+59:33
+
+Speaker 2
+একটু ছোট করে একটা question করতাম।
+59:35
+
+Instructor
+হ্যাঁ, বলেন।
+59:36
+
+Speaker 2
+আচ্ছা, ভাই আমরা এই যে MAC address টা পড়লাম, এই MAC address টা তাহলে কি কাজ করতেছে? আমি তো IP দিয়ে communicate করতেছি, right? হ্যাঁ,
+59:45
+
+Instructor
+MAC address হচ্ছে device to device communication user। অর্থাৎ আপনার এই data টা, এখান পর্যন্ত data টা router এ কাছে যেতে হবে, router তারপর data টা পাস করবে। তো এই hop টা, hop to hop এটা মাথা রাখবে। device to device data জাম করার জন্য MAC address user। Final destination ডেটা করার জন্য IP address user।
+1:00:03
+
+Speaker 2
+আচ্ছা, তার মানে এই যে M যে PC টা, এই PC থেকে router প্রথম তো যায়তে গেলে আমার MAC address লাগতেছে।
+1:00:13
+
+Instructor
+হ্যাঁ, এবং router কে data টা M এনের কাছে পাঠাতে গেলেও MAC address লাগবে।
+1:00:18
+
+Speaker 2
+এবং
+1:00:19
+
+Instructor
+মাসকানে যদি আরো router থাকে, ওই প্রত্যেক jump এ MAC address দিয়ে হবে। কিন্তু IP address দিয়ে আমি বুঝবো যে আমার final মানে IP address mainly decide করে যে পুরা data পাতটা কোন device গুলোর ভিতর দিয়ে যাবে।
+1:00:34
+
+Instructor
+আর device to device jump টা হয় হচ্ছে MAC address এর উপর দিয়ে।
+1:00:40
+
+Instructor
+এটা আমি discuss করবো, এটা clear হয়ে যাবে। So, কারণ আপনি IP address দিয়ে দেখলেন যে এটা আমার network এর মধ্যে না। তার মানে এটা কার কাছে যেতে হবে, আমার router এর কাছে যেতে হবে। এখন router এর কাছে যে data টা পাঠাবেন, নিখ to নিখ communication টা হয় হচ্ছে MAC address দিয়ে। এখন,
+1:00:57
+
+Speaker 2
+রাউটারের মেকানজম
+1:00:58
+
+Instructor
+যদি আপনি জানতে পারেন।
+1:00:59
+
+Speaker 2
+রাউটারের সাথেও তো আমার একটা
+1:01:01
+
+Instructor
+AC কার্ড
+1:01:02
+
+Speaker 2
+আছে।
+1:01:02
+
+Instructor
+হ্যাঁ, হ্যাঁ, যতগুলো ডিভাইস আপনার কি ফিজিক্যাল কমিউনিকেশন করতে পারে, যতগুলো ডিভাইসের একটা এনএস। তো রাউটারের মধ্যে তো মাল্টিপল, একটা না। কারণ এই নেটওয়ার্ক কানেক্ট করার জন্য তার একটা নেক লাগবে, এই নেটওয়ার্ক কানেক্ট করার জন্য তার আরেকটা নেক লাগবে। ওকে?
+1:01:18
+
+Speaker 3
+ভাই, আমি আমিও ভাইয়ের মতো একটু কনফিউজ। আমি আপনাকে একটু বলি বিষয়টা কি? সেটা হচ্ছে আমরা যখন এনএস আছে, ঠিক আছে? আমি বুঝতেছি না, প্রত্যেকটা ডিভাইজেরই তো একটা মানে কি বলা যায়, পাবলিক নামক ফ্রাইবেট হলেও তার জন্য একটা ডেডিগেটার আইপি থাকে। সেটা যদি থাকে, আমি তো ওইটা দিয়ে তাকে ডিটেক্ট করতেছি। তাহলে আমি আলাদা করে মেক এর কি প্রয়োজন? মানে এমন তো না যেমন আমি আমার ধরেন আমার মোবাইলে আমি কোনোভাবে Wi-Fi থেকে আমি মোবাইলে
+1:01:48
+
+Speaker 3
+কানেক্ট করলাম। তাহলে আমার মোবাইলে IP এলো। আমি মোবাইলটা করতে দে আমি সে হটস্পট দিয়ে আরেক ডিভাইস কানেক্ট করতে সেও আমার ওই Wi-Fi আন্ডারে আছে বিদায় ওই নেটওয়ার্কে আছে বিদায় সেও একটা unique IP পা। তাহলে IP তো সে মানে ইনডিরেক্টলি যেভাবে হোক সে কানেক্ট হলে সে লোকাল মানে ফাইব্রেট IP হলেও পাচ্ছে। তাহলে Mac পেট্রসের আসলে ওরকম দরকার কেন করতেছে?
+1:02:08
+
+Instructor
+আচ্ছা, সো
+1:02:11
+
+Instructor
+IP কোন লেয়ারে? লেয়ার 3 তে। Mac কোন লেয়ারে? লেয়ার 2 তে। সো আপনি যত লোয়ার লেভেলে কমিউনিকেট করতে পারবেন, আপনার ট্রান্সমিশন রেট তত বাড়বে না।
+1:02:27
+
+Instructor
+বুঝতে পারছি? আপনি যদি IP দিয়ে কমিউনিকেট করতে চান, তার মানে আপনাকে প্রত্যেকটা ডিভাইসকে প্রত্যেকটা কমিউনিকেশনে শুধু ডিভাইসকে না, প্রত্যেক জাম্পে, প্রত্যেক কিছুকে আপনাকে IP কে ইনভল্ভ করতে হবে।
+1:02:42
+
+Instructor
+আপখন কথা হচ্ছে, let's say, আমার source, disk source IP কতো?
+1:02:49
+
+Instructor
+এটা, destination IP হচ্ছে এটা, right? এটা কিন্তু router এর IP না, এটা কার IP?
+1:02:57
+
+Instructor
+এই device এর IP?
+1:03:00
+
+Instructor
+বুঝাতে পারছি? প্রথমে একটা একটা করে আমরা ভাঙি, যে এই যে destination যে IP টা আমরা দিচ্ছি, এটা কিন্তু router এর IP না, এটা কার IP?
+1:03:08
+
+Instructor
+আমার যে device এর শেষ finally পৌঁছাবে,
+1:03:11
+
+Instructor
+ওই device এর IP,
+1:03:14
+
+Instructor
+তাই তো?
+1:03:15
+
+Speaker 2
+আচ্ছা ভাই, MAC address টা ফলে কিভাবে কাজ করতেছে, এইটা যদি একটু ভালোভাবে বুঝাই দিতেন, তাহলে জি বোধহয় বুঝতে সহজ
+1:03:23
+
+Instructor
+হতো। তাহলে তো
+1:03:26
+
+Speaker 2
+মানে এখানে যেহেতু
+1:03:28
+
+Speaker 6
+মানে MAC address টা দরকার পড়ছে কারণ হচ্ছে আমার device এর IP টা change হয়ে যাবে। So,
+1:03:34
+
+Instructor
+in the
+1:03:34
+
+Speaker 6
+end আমার হ্যাঁ, in the end আমার final একটা destination লাগবে। এমন একটা identity লাগবে যেটা হচ্ছে কখনো change হবে না। Even though সেটা IP change হয়ে যায়।
+1:03:45
+
+Instructor
+এটা final এর জন্য না, এটা actually device to device communication জন্য লাগে। change হচ্ছে যেমন আমি যদি router এর MAC টা somehow replace করে দিই, ওই on দিই এর জন্য তো আবার আমাকে নতুন করে
+1:03:57
+
+Instructor
+MAC address gain করতে হবে এবং communicate করতে হবে। So, এখানে শুধু যে change হবে এটার fact না, এখানে আরো ব্যাপার আছে যেমন ওই যে বললাম যে আমার network শুধু এই দুইটাতে থাকে না, network অনেক বড় হতে পারে। Let's say একম parallel দশটা network আছে, আমাকে last network এ গিয়ে communicate টা করতে হবে। That's it, যে এখান থেকে আমার একদম শেষ network এ গিয়ে যেতে হবে। এখন
+1:04:20
+
+Instructor
+এই যে IP টা। এটা তো router এর IP address না, এটা কি? যে device destination ওই device এর IP address, তাই তো? এখন ওই device পর্যন্ত পৌঁছাতে গেলে আমাকে মাঝখানে অনেকগুলো device to device jump করে যেতে হবে। Okay? এখন মাঝখানে যদি আমি IP use করি, মাঝখানে যে device to device jump হবে, ওইটা কিসের basis হবে? কারণ আমার তো packet এ আছে শুধুমাত্র source IP, শুধুমাত্র destination IP। মাঝখানে একশোরা device থাকতে পারে। প্রত্যেকটা device এর IP তো আমি জানি না। জানি?
+1:04:53
+
+Instructor
+এবং IP টা ওই যে ভাই বললা, মাঝখানে device গুলো IP change হতে পারে, ever changing হতে পারে। আ, কে বলছিলেন, আ, যেমন সফদ বাই, আম আমরা একটা ডিসকাশন করি আসন। সো এটা ডিসকাশন দিয়ে এটা ক্লিয়ার হবে, এরপর আমরা আবার, আমি আবার এক্সপ্লেইন করছি।
+1:05:05
+
+Speaker 3
+আমার, আমি মনে হয় কিছুটা বুঝতে পারছি। আমি যেটা মনে হয় সেটা হচ্ছে কি, আমার প্রশ্নটা আমি মনে হয় আনসার পাইছি। মানে ব্যাপারটা হচ্ছে ধরেন, আমি যদি লেভ সাইটের আ ৮০ টে ১১, মানে এখান থেকে কোন একটা ডাটা পাঠাই, তো আমি ম্যাক এড্রেস যদি না থাকে, তাহলে দেখা গেছে এন, এনে যখন যাবে, এনটা যদি ডিসকানেক্ট হয়ে কানেক্ট হচ্ছে, তবে নতুন আল টাইপি কাজে। তাহলে আমার যদি আইপি দিয়ে কানেকশন করতে দেয়, তাহলে দেখা গেছে আমার উইড, মানে আমি তো উই ডিভাইস পাঠিছি। কিন্তু
+1:05:35
+
+Speaker 3
+এই ডিভাইস যখন আমার নতুন আইপি পাবে, তাহলে তো এই ডাটাটা এই ডিভাইস পাবে না। অন্য কোন ডিভাইস যদি আবার ওই আইপি পাই যায়, তাহলে ডাটা অন্য ডিভাইস চলে যাবে। তার মানে আমার লাস্ট স্টেজে গিয়ে আমার ম্যাক এড্রেস লাগবে। লাস্ট,
+1:05:46
+
+Instructor
+প্রত্যেকটা স্টেজে ম্যাক, আ আইপি লাগবে লাস্ট স্টেজে। হ্যাঁ, মাকেড ডেস্টা লাগতেছে।
+1:05:53
+
+Speaker 3
+ডাটাটা একদম ডিভাইস পর্যন্ত মানে যখনি পোছাবে তকন যায় আমার আপনার মাকেড ডেস্টা লাগতেছে।
+1:05:59
+
+Instructor
+হ্যাঁ, সো আপনার সাথে আম ডিস্কাশন টা কন্টিনু করি। লেট সে আমার এটা হচ্ছে আমার ফাইনাল ডিস্টিনেশন ডিভাইস, ঠিকাছে? এটা আমার সোর্স ডিভাইস। আমার ডাইটা পাকেটের মধো তো থাকবে সুধু এই দুটা আইপি।
+1:06:13
+
+Instructor
+রাইট?
+1:06:16
+
+Speaker 3
+হ্যাঁ,
+1:06:18
+
+Instructor
+রাউটারের কিন্তু আইপি আসে একটা। ঠিকাছে? রাউটার কিন্তু এই এই এই সাইড থেকে একটা আইপি পাবে, এই সাইড থেকে একটা আইপি পাবে। এই সাইড থেকে পাবে হচ্ছে যে ধরেন ডিফল্ট আইপি করতে পারি যে,
+1:06:30
+
+Instructor
+লেট সে ওন পেলো। ওকে।
+1:06:34
+
+Instructor
+যেটা ডিফল্ট গেটওয়ে বলে, এটা এটা ও একটা আলাদা কন্সেপ্ট। মানে হচ্ছে একটা ডিফল্ট, অর্থাৎ কাউকে খুজে না পেলে কোথাই যাবে, এটা একটা ডিফল্ট সেট করি দিতে হয়। যেটা আমার এখানে ও আসে। আমি যদি এখানে দেখাই,
+1:06:46
+
+Instructor
+এইজে, এখানে দেখান আমার রাউটার আইপি কতো? এটা হচ্ছে আমার আমার network address একটু ১৯১, ১৮৮, ১৮৫, ১৫১ হচ্ছে আমার device এর সহ IP আর আমার router কতো? one set করা default যেটা অর্থাৎ আমার
+1:07:05
+
+Speaker 6
+গেটওয়ে না?
+1:07:06
+
+Instructor
+হ্যাঁ default gateway অর্থাৎ আমার যখন আমি যে আমার এখান থেকে যখন data যাচ্ছে সে যদি আমার internal কোন কিছুর সাথে তার IP টা match না হয় তাহলে by default fallback কি? gateway অর্থাৎ এখানেও same এখানে যে data গুলো transmit হচ্ছে that's say সে এটা গিয়ে যখন কারো সাথে match হয় না network address তখন সে কোথায় যাবে? সে gateway কে দিবে router কে দিবে। এখন router এর কাছে যখন data pass হবে ঠিক আছে? এই data টা pass হওয়ার জন্য হচ্ছে nick to nick
+1:07:37
+
+Instructor
+অর্থাৎ data যাবে nick থেকে nick এ একটা nick থেকে আরেকটা nick এ hop হবে ওই nick to nick data জানতে জন্য দরকার হচ্ছে MAC address টা। আর ফাইনাল যেটা রিজলভ করা জন্য দরকার আইপি অ্যাড্রেস। আমি এটা কন্টিনিউ করি তাহলে হচ্ছে যে জিনিসটা আরো ক্লিয়ার হবে। শেষে যদি তাও ক্লিয়ার না হয়, আবার আমাকে কোশ্চেন করিয়ে। আর এটা মাথে রাখবেন যে ফাইনাল ডিভাইস ফিগার করা জন্য আমার আইপি দরকার। আর ইন্টারনাল ডিভাইস গুলোতে একটা থেকে একটা যে ডেটা জাম্প হবে, ওই জাম্পটা হয় হচ্ছে ম্যাক অ্যাড্রেস দিয়ে। আচ্ছা, স্টিল যদি ক্লিয়ার না
+1:08:06
+
+Instructor
+হয়, দরকার হলে আমি আবার বুঝাই দেব। আমি আগে নেক্সট ইতে যাই।
+1:08:13
+
+Instructor
+এটা বুঝার জন্য আমরা একটা ছোট্ট করে ইয়ে ডিসকাস করি। সাবনেট নামে একটা টপিক আছে। এটা ডিসকাস করি।
+1:08:21
+
+Instructor
+সাবনেট মাস্ক বলে এটাকে। মানে সাবনেট মাস্ক বলোছে আপনারা অনেক সময় আপনারা আউটার কনফিগা করে সব দেখবেন দুইশো পঞ্চান্ন,
+1:08:30
+
+Instructor
+দুইশো পঞ্চান্ন, দুইশো পঞ্চান্ন এরকম করে একটা ইয়ে দেয়া থাকে। এরকম করে একটা আইপি দেয়া থাকে। ঠিক আছে? এটাকে সাবনেট মাস্ক বলে। আসলে এটা কাজ কি সেটা আমরা বলি। আমাদের আইপি কয়টা Yes,
+1:08:45
+
+Instructor
+IP
+1:08:46
+
+Speaker 6
+কয়টা, 32, IP,
+1:08:53
+
+Instructor
+32, 32, so প্রত্যেকটা, 32 টা কয়টা segment এ ভাগ করা, চারটা segment এ ভাগ করা, প্রত্যেকটা segment,
+1:09:03
+
+Speaker 4
+8
+1:09:04
+
+Instructor
+টা 8 bit করে, and এখানে যদি চিন্তা করেন তাহলে, 8 bit, 8 bit, অর্থাত lowest হতে পারে হচ্ছে যে 0, highest হতে পারে 255, আর 250। আচ্ছা।
+1:09:20
+
+Instructor
+এবার IP থ্রতে আমরা logically একটা network এ কিভাবে চিন্তা করতে পারি? তো এটাকে যদি আমি ইয়ে করি, let's say
+1:09:31
+
+Instructor
+আমার PC বা আমার network এর যে router টা আমি use করতেছি, আমার network এর সংখ্যা মাস হচ্ছে এত, okay? And আমার IP হচ্ছে 192. 168, 68.115, এটাছে আমার device এর IP,
+1:09:49
+
+Instructor
+okay? So, এবার যদি আমি,
+1:09:55
+
+Instructor
+এটাকে, এটা আমার subnet, তার মানে হচ্ছে, এটাকে যদি আমি binary তে convert করি, তাহলে এটা হবে হচ্ছে, 11. ১ ১, ১ ১ ১ ১, ১ ১ ১ ১ ১ ১, এই বিশে দিসি, চারটা, ১ ১ ১ ১, ১ ১ ১, আর লাসোছে ০ ০ ০ ০, ০ ০ ০ ০। এই সাবনেটাকে আমি কিনিশে কন্঵েট করছি, বাইনারিতে কন্঵েট করছি।
+1:10:26
+
+Instructor
+তার মানে হচ্ছে এখানে প্রথম ২৪টা জিজিট। আমার network address,
+1:10:33
+
+Instructor
+আর বাকিগুলো হচ্ছে আমার
+1:10:36
+
+Instructor
+I can use to assign my devices. Okay, so subnet কে আমি যদি binary তে convert করি, যতটা one হবে, তত digit পরজন্ত আমার network address। তো আমার router এ যতগুলো, যতগুলো device আমি connect করব,
+1:10:56
+
+Instructor
+সবগুলোতে প্রথম 24 টা digit same থাকবে।
+1:11:04
+
+Instructor
+এরপর এগুলো change হবে থাকবে device wise। এবং 000 আর 111 পরজন্ত হচ্ছে যেমন এখানে এই দুটা reserve থাকে।
+1:11:16
+
+Instructor
+0 এটা আর এটা 255, 255 broadcast এর জন্য।
+1:11:26
+
+Instructor
+এই দুটা address reserve থাকে আর এই দুটা address ছাড়া আরেকটা address হচ্ছে router এর সাথে default gateway।
+1:11:35
+
+Instructor
+ওয়ান, ওকে। সো এই তিনটা অ্যাড্রেস হচ্ছে আপনি তিনটা স্পেশাল কাজে ইউজ হয়। ওয়ান হচ্ছে রাউটারের ডিফল্ট গেটওয়ে। আমার ডিভাইস যদি রাউটারের সাথে কমিউনিকেট করতে হয় ডিফল্ট নিজেদের মধ্যে কেউ যদি কমিউনিকেশন না হয় সে ডিফল্ট ফলোওয়ার হচ্ছে রাউটার। সেট হচ্ছে এই ওয়ান ওলা। জিরো আর টু ফিফটি ফাইব এই দুইটা রিজার। আর মাস এ ছাড়া যতগুলো আছে তাহলে কয়টা অ্যাড্রেস বাছে?
+1:12:02
+
+Instructor
+বলেন তো কেউ। মানে আমি যদি আমার এই নেটওয়ার্কে আমি ম্যাক্সিমাম কয়টা ডিভাইস কানেক্ট করতে পারবো?
+1:12:09
+
+Speaker 2
+দুইশো
+1:12:14
+
+Instructor
+তিপান্ন। রাউটার সহ দুইশো তিপান্ন। রাউটার বাদ দিলে দুইশো বান্নটা। না সরি হ্যাঁ দুইশো তিপান্ন ঠিক আছে ঠিক আছে। দুইশো ছাপান্নটা ডিভাইস দুইশো ছাপান্নটাকে তিনটা বাদ দিলে দুইশো তিপান্নটা। অর্থাৎ আমি দুইশো তিপান্নটা ডিভাইস আমার রাউটারে কানেক্ট করতে পারবো। আমার network address যেটা, এর বাইরে যতগুলো zero আছে, ঠিক আছে, কয়টা zero আছে? এখানে হচ্ছে আটটা zero, তার মানে আমি এখানে two to the power eightটা IP পাবো।
+1:12:43
+
+Instructor
+So, দুইটা part subnet-এর, এই part-টা হচ্ছে network define করে যে এটা কোন network, বা এই network-টার কয় digit পর্যন্ত network, এবং last-এর যে part-টা এটা device করে যে কতগুলো device এখানে assign করা যাবে। Okay? So, এখন চিন্তা করেন, তার মানে আরেকজন যদি,
+1:13:07
+
+Instructor
+এটাকে আরেকভাবে define করা যায়, এটা হচ্ছে যে slash দিয়ে করা যায়, slash 24। ঠিক আছে? এটা দিয়ে বুঝায় যে 24 digit পর্যন্ত হচ্ছে আমার network ID, আর বাকিগুলো হচ্ছে আমার device ID। ঠিক আছে? So, let's say আরেকটা network যদি
+1:13:27
+
+Instructor
+এটা আমি এখন থেকে সবাই আনি।
+1:13:31
+
+Instructor
+তো কারো যদি
+1:13:33
+
+Instructor
+IP এটা হয়, তার মানে সে different network এর মধ্যে পড়তেছে। কারো যদি IP এটা হয়, তার মানে সে different network এর মধ্যে পড়তেছে। So, 24 digit পর্যন্ত যেহেতু আমার network ID, এখানে মধ্যে একটা কিছু change হলেই তার মানে এটা different network। বুঝছেন?
+1:13:54
+
+Instructor
+তো
+1:13:55
+
+Instructor
+কোনো ইয়ে যদি, let's say এটা হচ্ছে বাসার ভিতরে, let's say কোনো
+1:14:03
+
+Instructor
+device এ যদি
+1:14:09
+
+Instructor
+এটা থাকে তোলো, তার মানে হচ্ছে প্রথম 16 টা,
+1:14:15
+
+Instructor
+প্রথম 16 টা digit হচ্ছে network এর জন্য, বাকি 16 টা digit হচ্ছে। ডিভাইসের জন্য। তাহলে এই নেটওয়ার্কে যদি আমি এটা থারি দিই, তাহলে এই নেটওয়ার্কে টু টু দি পাওয়ার 16 টা ডিভাইস কি করা যাবে? অ্যাসাইন করা যাবে।
+1:14:32
+
+Speaker 2
+আচ্ছা ভাই, এখানে আমি ছোট্ট করে আরেকটা কোশ্চেন করবো। সেটা হচ্ছে আমার সাপোজ আমার রাউটারের আন্ডারে 300 টা ডিভাইস আছে, হ্যাঁ? সো 300 টা ডিভাইস যদি থাকে, তাহলে তো আমার এখানে স্লার যে 24 দেখাইছেন, মানে কি প্রথম 24 টা আরকি আমার নেটওয়ার্ক অ্যাড্রেস, পরেরটা আরকি ডিভাইস টু ডিভাইস বারবে। সো 300 টা থাকার কারণে তাহলে তো আমার এটা কভার করতে পারতেছে না। তার মানে কি আমার এখানে 16 তে যাইতে হবে, রাইট?
+1:15:02
+
+Instructor
+16 টা আপনি চাইলে যেতে পারবে না, কারণ আপনার আইএসপি কে আপনার ওই মাস্ক, ওই নেটওয়ার্কটা আপনাকে প্রোভাইড করতে হবে। আপনার আইএসপি যদি আপনাকে যে নেটওয়ার্কটা দিছে, ওইটা যদি আপনাকে এই মাস্ক দে সেট করে, তার মানে আপনি একটা রাউটারে একটু পর্যন্ত কি করতে পারবেন? এক্সেস করতে পারবেন?
+1:15:22
+
+Instructor
+মানে এতটা ডিভাইস দিতে পারবেন, এর বেশি পারবে না। রাউটারের ক্যাপাসিটি হয় তাহলে বেশি দেখতে পারে। এটা হচ্ছে রাউটারের ফিজিক্যাল ক্যাপাসিটি বেশি। যে এতটা ডিভাইস কে সে পোর্ট ইয়ে করতে পারবে।
+1:15:32
+
+Speaker 2
+পোর্ট করতে পারবে। হ্যাঁ।
+1:15:34
+
+Instructor
+সাবনেট মাস্কিং, সো সাবনেট মাস্কিং ডিসাইড করে যে আপনার নেটওয়ার্কের রেঞ্জটা কত্ত, যে আইপির কত্ত রেঞ্জ পর্যন্ত আপনার নেটওয়ার্ক, কত্ত পর্যন্ত আপনার ডিভাইস। অর্থাৎ আপনি একটা নেটওয়ার্কে কতগুলো ডিভাইস কানেক্ট করতে পারতেছেন, ওইটা ডিপেন্ড করে হচ্ছে সাবনেট মাস্কিং এর উপর। তো আপনি যদি এখানে, আপনি যদি ২৪ পর্যন্ত যদি হচ্ছে নেটওয়ার্ক রাখেন, তার মানে আপনি প্রত্যেকটা নেটওয়ার্কে ২০০
+1:15:59
+
+Instructor
+ওভারঅল ২৫৬ এর মতো ডিভাইস বা ২৫২ ওই যে বাদ দিলাম, যেগুলো বাদ দিয়ে তাহলে ২৫৩ এর মতো ডিভাইস কানেক্ট করতে পারবেন। তাহলে আপনার, কিন্তু নেটওয়ার্ক তখন আপনি অনেকগুলো নেটওয়ার্ক বানাতে পারবেন, তাই না? আপনি এই এখানে একটা একটা ডিজিট করে অনেকগুলো নেটওয়ার্ক ক্রিয়েট হচ্ছে। ওকে? এভাবে আসলে হচ্ছে পুরা ওয়ার্ল্ডের Network subnet, subnet এ ভাগ করা হয়। আচ্ছা, এটা আপ করছে। তো এটা হচ্ছে পেয়ার যে আমার দুইটা part IP। একটা হচ্ছে যদি আপনার আরো depth এ জানতে চান, ওই hello interview এর subnet এর
+1:16:29
+
+Instructor
+আরেকটা পুরো একটা lecture আছে। ওইটা আরো detail সে। যদি network ওটা এখন এই path এ আসলে দরকার নেই। বাট কারো যদি interest থাকে দেখতে পারেন। তখন subnet ইংগে internal device কারো যদি network engineering দিকে ইচ্ছা থাকে। ওই জিনিস গুলো আপনার আরো বেশি দরকার। But এখন এক্ষেত্রে আপনি just initially subnet masking, network address আর এসব জিনিস বুঝলেই হবে।
+1:16:51
+
+Instructor
+So এটা মানে হচ্ছে আপনার network address। তার মানে আপনার network address actually যে আমি দেখি তাহলে হচ্ছে 192.168.68। এটা হচ্ছে আপনার network address। আর বাকিগুলো হচ্ছে আপনি device assign করলে যেটা হবে ওইটা। আর এখানে যদি network address আমি আপনি inject করেন তাহলে হচ্ছে 192.168। প্রথম দুইটা এটু এটু হচ্ছে আপনার network address আর বাকিগুলো আপনি।
+1:17:16
+
+Instructor
+যেভাবে device এ sync করেন। তো যদি এটা হো যদি এভাবে যদি আপনি network ইয়ে করেন যে প্রথম 16 ডিজি যে আপনি network এর জন্য use করতেছেন, তাহলে আপনি just প্রথম 16 ডিজি একটা ডিজি change করলে এটা একটা different network এ সবে হয়ে যাবে। Yes? তো 2016 কত আসে? 55,000 বেবি না? আমি exactly এটা বলেছি। 2016 কত আসে? দেখান তো একটু। 65,536।
+1:17:53
+
+Speaker 4
+হ্যাঁ,
+1:17:56
+
+Instructor
+65,000 something। So তার মানে আপনি এই network এ 65,000 device connect করতে পারবেন। এই network এ আপনার 65,000 device connect করতে পারবেন। তো ISP গুলো আসলে একটাই করে। ISP গুলো কি করে? ওদের ইয়ে থেকে subnet এ ভাগ করে করে এটা করে। এটা discussion আসবে। But এভাবে হচ্ছে আপনি network isolate করতে পারবেন, যে আপনি একটা particular digit পরজন্ত network এর জন্য fix করলেন, বাকিগুলা IP এর জন্য fix করলেন। তো সেক্ষেত্রে কি হবে, এটা একটা network, এটা একটি network এবং এই network টাই define করে
+1:18:25
+
+Instructor
+আসলে এক network থেকে device আরেক network এ যায়। ওই যে এখানে যেটা হলো, আমি যে example টা দিলাম এখানে, এখানে কিন্তু সে দেখলো যে আমার যখন এই digit টা change হয়ে গেছে, তার মানে এটা এই network এর মধ্যে পড়ে না। কারণ এই network টা হচ্ছে আপনার
+1:18:41
+
+Instructor
+24 digit পরজন্ত network, তার মানে 24 digit এর মধ্যে কিছু change হলে ওইটা different network হয়ে যাবে। 24 digit এর মধ্যে হচ্ছে change হয়ে 67 different, তাহলে এটা different একটা network। এখন ওটা router এর কাছে যাবে, router যদি জানে যে কোন একটা network আছে, দুইটা network এ যেহেতু router এর কাছে সাথে connected, so router জানে যে আমার বাম পাশে হচ্ছে যে এই network টা।
+1:19:04
+
+Instructor
+ডান পাশে হচ্ছে এ নেটওয়ার্কটা। তো রাউটারের কাছে যদি প্যাকেট আসে, তো ডেস্টিনেশন দেখে ও বুঝবে ওকে আমার ই ই দিস প্যাকেট ইস ইস মেন্ট টু বি রাইট নেটওয়ার্ক। তো রাইট নেটওয়ার্কে পাঠায় দিবে। রাইট নেটওয়ার্কে যে ডিভাইসের পাঠানো দরকার ওই ডিভাইসের কাছে পাঠায় দিবে। এবং ভাইস ভার্সা এন যদি আবার কমিউনিকেট করতে চায়, এন তখন সোর্সে পাঠাবে হচ্ছে যে নিজের আইপি এটা, ডেস্টিনেশনে পাঠাবে এটা। তো রাউটার দেখ তো এখানে ভিতরে দেখা যাবে যে কোন ডিভাইস আসলে এই এটার সাথে মিলে না। নেটওয়ার্কের ড্রেস মিলে না। নেটওয়ার্কের ড্রেস এটা। তো রাউটারের কাছে যাবে রাউটার কি করবে? রাউটার হচ্ছে
+1:19:35
+
+Instructor
+লেফট। রাউটার তো কনফিগার করা আছে যে তার লেফট সাইডে হচ্ছে যে এ নেটওয়ার্কটা। সো ওই নেটওয়ার্কের মধ্যে সে এটাকে পাঠায় দিবে। বাট এখানে তো জাস্ট দুইটা নেটওয়ার্ক আমাদের রিয়েল ওয়ার্ল্ডে তো ইউ নো পুরা হাজার হাজার রাউটার থাকতে পারে। সতেরোতো রাউটার থাকের মাঝখানে তো এই টাবলটা কিভাবে করে এটাকে আমরা দেখি।
+1:19:56
+
+Instructor
+সো
+1:20:00
+
+Instructor
+MAC address তের মধ্যে দিয়ে communication কীভাবে হয়, এটা আমরা একদম simplest একটা example দিয়ে প্রথমে শুরু করি।
+1:20:08
+
+Instructor
+So, first of all আমার কাছে একটা device নিয়ে এখন থেকে। Again, আমি বল রাখি, একবারে, যেমন আমি নিজে কখনো এসব জিনিস একবারে বুঝিনি। So, এগুলো বারবার go through করতে হয় আরকি। তো আমি lecture দিচ্ছি, এখন এই lecture অনেক কিছু আপনারে হয়তো যদি আপনারা যদি 60% কাচ করতে পারেন, এটাও win হিসেবে দেবো। কারণ আপনি যখন lecture দেখে, নিজে যখন একটু পড়তে যাবেন, নিজে যখন কোনো
+1:20:38
+
+Instructor
+একটু video দেখতে যাবেন, তখন beta match করে এটা আপনাকে আরো help করবে বুঝার জন্য। তো lecture এ যেমন আমরা participate in lecture এ কখনো 100% lecture এ catch করতে পারি না। আমরা ধরেন হয়তো 50% বুঝি, 60% বুঝি, অনেক যদি কেউ billion কেউ হয়তো 80% ও বুঝতো যারা class এর first boy বা এখন কেউ আছে। But পরে গিয়ে আবার আমাদেরকে নিজেদের সারি করা লাগতো যে ওকে এই জিনিসটা হতো এটার সাথে রিলেটে।
+1:21:05
+
+Instructor
+আচ্ছা, সো এটা হচ্ছে আমার দুইটা ডিভাইস, দুইটা ডিভাইস নিজেদের মধ্যে
+1:21:11
+
+Instructor
+কমিউনিকেট করবে, এআরবি। তো এরা ধরেনটা কেবল দিয়ে নিজেদের মধ্যে কানেক্টে।
+1:21:22
+
+Instructor
+তো যখন প্যাকেজ এখান থেকে লিভ হবে, তাহলে আমার কি কি এড হবে প্যাকেজের সাথে আমি দেখি। তো প্রথমে তো আমার আসবে
+1:21:32
+
+Instructor
+যখন আমার ইয়ে লেভেলটা শেষ, আমার উপরের তিনটা লেয়ার হচ্ছে গেলো, তারপর হচ্ছে টিসিপি লেয়ার, টিসিপি লেয়ারে পোর্ট আসলো, পোর্ট নিয়ে আপাতত আমরা চিন্তা করতেছি না। কারণ যেহেতু ডিভাইস ফি ডিভাইস কমিউনিকেশন, পোর্টের কার হচ্ছে ডিভাইসের ভিতর প্যাকেজ ঢুকে যাওয়ার পরে এরপর কোন অ্যাপ্লিকেশনকে
+1:21:49
+
+Instructor
+ডিটেক্ট করতে হবে এটা পোর্ট দিয়ে করব। যে এখন ডিভাইস ফি ডিভাইস কমিউনিকেশনে পোর্টের কোন কাজ নেই, আপাতত আমার আইপি আর ম্যাক অ্যাড্রেসের কাজ।
+1:21:57
+
+Instructor
+So, আমি ধরলাম এই device এর MAC address হচ্ছে আমার, let's say, A 1 8 1 এবং MAC address অনেক বড় হয়। Just,
+1:22:11
+
+Instructor
+shortcut এ লিখতেছি, just identify করার জন্য। MAC address তো দেখলেনি,
+1:22:18
+
+Instructor
+প্রায় কত, 8 টা digit ছিল maybe।
+1:22:23
+
+Instructor
+এবং hexadecimal হয় MAC address। এটা decimal না, hexadecimal হয়। এইজম A, B, C এগুলো দেখতে পাবেন আপনি digital মধ্যে। আচ্ছা, so A এর সাথে communicate করবে। So, first of all, আমার যখন আমি উপর থেকে কি আমার আমার যেই OSI model, OSI model এর আমি উপর থেকে নিচের দিকে নামি।
+1:22:45
+
+Instructor
+একটু নিয়ে যাই। move করে ওই জায়গায়। side by side রাখলে, বুঝতে সুবিধা হবে।
+1:22:58
+
+Instructor
+আচ্ছা, তো transport layer পেতে তো আমার একটা অত মাথাব্যথা নেই। আমার
+1:23:04
+
+Instructor
+device to device communication এর শুরু হচ্ছে এই দুটা layer এর মধ্যে network আর IP। So যখন network layer এ যাবে আমার data packet টা তখন কি হবে? আমার
+1:23:16
+
+Instructor
+encapsulate হবে। কি encapsulate হবে?
+1:23:21
+
+Instructor
+প্রথমে source IP আসবে। Okay? So আমি এখানে IP টাও লিখে দিই। That's say আমার এখানের IP হচ্ছে 192.168.168.115। এর হচ্ছে IP।
+1:23:43
+
+Instructor
+আর আমার এই device এর IP হচ্ছে
+1:23:48
+
+Instructor
+that's say 11 অথবা 125।
+1:24:00
+
+Instructor
+So, পথম যখন সে network packet পাঠাতে যাবে, যখন তার data টা build হবে, okay? data build হওয়ার সময়, এখানে কি যাবে? এখানে হচ্ছে source IP যাবে, source IP কত? 192.168.68.115.
+1:24:24
+
+Instructor
+Next, destination IP, 192.168.68 এবং দুইটাকে আমি same network এ ধরছি, ঠিক আছে?
+1:24:39
+
+Instructor
+যেহেতু ওরা সরাসরি নিজেদের মধ্যে table দিই connected, same network দিই ধরি, মাঝখানে আর কোনো device নেই।
+1:24:46
+
+Instructor
+So, এটা হচ্ছে আমার এটা কে, এই কালরে রাখি, এই যে এটা কালরে রাখলাম, যাতে বুঝতে সুবিধা হয়। তো এটা হচ্ছে আমার নেট লেয়ার, লেয়ার থি এর কাজ। লেয়ার থি কি করছে? লেয়ার থি হচ্ছে ডেটা প্যাকেটের মধ্যে টোটস আইপি দি দিছে, ডেস্টিনেশন আইপি দি দিছে। ঠিক আছে? এখন ডেস্টিনেশন আইপি কিভাবে গেছে করছি, সেটা আমরা আবার তালোচনা গেলাম না। অনেক ভাবে করা যে সরাসরি কনফিগার করে দেয়া যায় এখানের মধ্যে। ঠিক আছে? অথবা ওই যে ডিএনএসের মাধ্যমে করা যে ডিএনএস সার্বার থেকে আমি আইপিটা পেলাম। বাট মেইন ইয়ে হচ্ছে আমি
+1:25:16
+
+Instructor
+আইপিটা জানছি। রিয়াল ওয়ার্ডে তো ডিএনএস সার্বার থেকে জানা হবে। তো আমি আইপিটা জানছি।
+1:25:23
+
+Instructor
+এখন
+1:25:26
+
+Instructor
+ডেটা প্যাকেট এখান থেকে এখানে জালে। ওকে? সো নিক টু নিক কমিউনিকেশনের জন্য ওই যে বললাম আমার একটা নিক থেকে আইকটা নিক থেকে যে কমিউনিকেশন হবে সেটার জন্য আমার কি দরকার? আমার IP address না, আমার MAC address তো আচ্ছা, এখানে যেহেতু এটা network address, এটার subnet হচ্ছে 255.255.255, ওটা কি করলাম? তো সে তো জানে না, যে আদৌ এই যে
+1:25:56
+
+Instructor
+device টা, এই device টা তার network এর মধ্যে exist করে কিনা, বা এখনো live আছে কিনা। কারণ এই communication গুলো তো, মানে
+1:26:06
+
+Instructor
+কি বলবো, যে আপনে ধরেন, হ্যাঁ, হ্যাঁ, হ্যাঁ, state based communication, ধরেন আপনে তো real time এ জানার কোনো সুযোগ নাই, এখানে এই IP ওলা device টা, আদৌ এখনো exist করে কিনা। যেমন, আমি Facebook এ যাওয়ার জন্য type করলাম www.facebook.com, DNS server এর ভিতর Facebook server এর একটা IP set করা আছে, ওই IP টা আমি পাবো। But ওই IP তো তখনো আদৌ ওই server এর আছে কিনা, সেটা তো আমি
+1:26:36
+
+Instructor
+এখনো জানা possible না। যেমন এটা যদি আমার DNS server হয়,
+1:26:43
+
+Instructor
+let's say এটা আমার DNS server।
+1:26:48
+
+Instructor
+এটা হচ্ছে Facebook এর server।
+1:26:54
+
+Instructor
+আর এটা হচ্ছে আমার device,
+1:26:58
+
+Instructor
+post বা আমি, নি।
+1:27:02
+
+Instructor
+তো Facebook server এ communicate করার জন্য আমার আগে Facebook server এর IP টা লাগবে। ওই IP টা আমি কোথায় পাবো? DNS server থেকে পাবো। DNS server কি? DNS server হচ্ছে এমন একটা server যেটা হচ্ছে যে domain এর against এ IP গুলাকে map করে রাখে।
+1:27:17
+
+Instructor
+domain এর against এ IP গুলাকে map করে আগে। So আমি প্রথমে DNS server যখন আমি www.facebook.com type করব, DNS server কি করবে আমাকে Facebook এর IP টা দেবে। এরপরে আমি communication শুরু করব। So DNS server এর কাছে Facebook এর IP টা আছে server এর। And যদি আমি communicate করতে করতে ওই ধরেন Although still IP টা server টা exist করে কিনা সেটা আমি কিন্তু verify করা possible না। আমি just জানি যে যে server সাথে আমি communicate করতে চাচ্ছি ওই server টা IP
+1:27:47
+
+Instructor
+হচ্ছে এত। ওই server টা এখন live আছে কিনা, exist করে কিনা সেটা আমি জানি না। Okay? ঠিক তেমনি আমার এই communication এও ওই যে ভাই যেটা বলল খুব সুন্দরটা টান বলো টানটা আমার মাথা ছিল না সেটা হচ্ছে stateless। এই communication গুলো হচ্ছে stateless। যখন communication initiate হবে তখন একটা ওই communication এর কিন্তু আগে থেকে কেউ কোনো কিছু এখানে পেয়ে করে রাখতে পারবে না। preserve করে রাখতে পারবে না। করতে একটা নতুন কমিউনিকেশন হজবে দোত্তোবে। তো আপনি যখন এই যখন একটা ডেটাটাকে পাসাদে যাছে, আমি
+1:28:17
+
+Instructor
+জানসি যে সামহাউ কিভাবে জানসি সেটা পরে আগে আমি জানি যে আমি যেই ডিভাইসটাকে রিচ করবো ওই ডিভাইসটার আইপি হচ্ছে এতো।
+1:28:27
+
+Instructor
+ফাইন। কিন্তু আমি জানি না ওই ডিভাইসটা আদো আমার নেটোআটো মধে আসি কিনা। সো এন্ড আমার ইনিশিযালি ধরলাম এই ডিভাইসগুলো মাত্র চনমাইসে সো আমি ইনিশিযালি কোনো ইয়ো জানি না। এখানে আমি জাস্ট একটা ইয়ো দিয়ে রাখি। এটা হচ্ছে আর্ট টেবল বলে আর্ট কেশ। আর্ট কেশ কেট্টু পরাস্তে সে। সো
+1:28:55
+
+Instructor
+আমি আমার কাছে কোনো ইয়ো নাই। ফিজিকাল অড্রেস নাই কারো। নাক অড্রেস নাই। আমার কাছে কোনো নাক অড্রেস নাই। সো আমার একদম নতুন একটা ডিভাইস নতুন কানেশন কেট করসি। So initially আমার কাছে না আছে MAC address, আমি just আমি যেখানে পৌঁছাতো ওই IP টা জানি, কিন্তু ওই device টা আদৌ exist করে কিনা সেটা আমি জানি না।
+1:29:19
+
+Instructor
+Okay?
+1:29:21
+
+Instructor
+তখন আমার কি হবে? তখন একটা request যায় যেটাকে বলে ARP, ঠিক আছে? ARP এর full form হচ্ছে Address
+1:29:36
+
+Instructor
+Resolution
+1:29:40
+
+Instructor
+Protocol।
+1:29:45
+
+Instructor
+এটা হচ্ছে ARP ফর্ম, ARP। So একটা ARP request যায় from A to the medium, A
+1:29:54
+
+Instructor
+to B বলাটা এখানে ভুল হবে, কারণ ওই পানতে কোন device আছে কিনা আমি জানি না। আমি জানি যে আমি আমার NIC টা একটা medium এর সাথে connected, এটা মাথায় রাখবেন সবসময়। মি, যে নেক আছে, যে নেটওয়ার্ক কার্ড আছে, সে সবসময় তার কাজ হচ্ছে সে যে মিডিয়ামের সাথে কানেক্টেড, ওই মিডিয়ামে ডেটাটা ছেড়ে দেয়া। তো আমার এই ডিভাইসের নেকটা এই মিডিয়ামের সাথে কানেক্টেড। আমি জানি না যে বি নামে কোন ডিভাইস আছে কিনা, বা এই অ্যাড্রেসের কোন ডিভাইস আছে কিনা, এই আইপি কোন ডিভাইস আছে কিনা।
+1:30:24
+
+Instructor
+আমি জাস্ট আমার ডেটা প্যাকেটটা ছেড়ে দিলাম। এটা হচ্ছে কাজ। কিন্তু আমাকে তো পৌঁছাতে হবে, এজন্য প্রথমে কি হয় একটা আর প্রিকোয়েস্ট। ঠিক আছে? সো আর প্রিকোয়েস্টটা কি? আর প্রিকোয়েস্টটা হচ্ছে
+1:30:40
+
+Instructor
+লেয়ার টু রিকোয়েস্ট বলা যায়। আর প্রিকোয়েস্ট যেখানে
+1:30:46
+
+Instructor
+জাস্ট সে তার নিজের যে ম্যাক অ্যাড্রেস আছে, সেটা ইনক্যাপসুলেট করে রিকোয়েস্টটা পাঠায়।
+1:30:55
+
+Instructor
+Okay, so art request কি? সে যে medium এর সাথে কান্টের ওই medium এর সে একটা spread করলো এবং বললো যে সে জিগেশ করতেছে যে কেউ কি আসো যার IP হচ্ছে এতো?
+1:31:07
+
+Instructor
+Okay,
+1:31:10
+
+Instructor
+সে বললো যে আমি একটা art request দিলাম just to know it's like inquiry যে কেউ কি আসো যার IP এটা যে আমার destination IP সাথে match হচ্ছে কিনা 192.168.6825 এটার সাথে match হচ্ছে কিনা এখন কেউ আসো আমার network এর মধ্যে?
+1:31:28
+
+Instructor
+Okay,
+1:31:30
+
+Instructor
+so এখানে তো একটা device দেখাচ্ছে এখানে যদি multiple device থাকে তালে multiple device এর request আ পাবে ওই যে
+1:31:37
+
+Instructor
+আমরা যে hub দেখাইছি hub এর মতো যদি hub থাকে তালে multiple device এর request আ পাবে
+1:31:44
+
+Instructor
+এবং finally বিয়ের কাছে request আজবে কি আছে and বিয়ের একটা
+1:31:52
+
+Instructor
+আর কেস থাকবে?
+1:32:02
+
+Instructor
+ওকে, এটা এর আর কেস, এটা বি এর আর কেস। তো বি এর কাছে রিকোয়েস্ট আসবে এবং ম্যাচ হবে যে দেখলাম যে আমার বি দেখবে যে ওকে কেউ একজন একটা আর প্রিকোয়েস্ট করছে আমার আইপি তে ইনকোয়ারি করে। যে কেউ দেখতেছে যে আমার আইপি ওলা কেউ আমার নেটওয়ার্কে আছে কিনা। তো বি ওটা রিয়ালাইজ করবে ওকে, ও তো আমার কথাই জিজ্ঞেস করতেছে। তাহলে আমি কি করবো? ওই আর প্রিকোয়েস্টের
+1:32:31
+
+Instructor
+রেসপন্সে আমি আমার কি পাঠায় দেবো? এদিক থেকে এদিকে যাওয়ার সময় এটা গেছে আর প্রিকোয়েস্টে আর উল্টা দিকে যাওয়ার সময় বি এরটা যাবে।
+1:32:44
+
+Instructor
+বি এর ম্যাক এড্রেসে যাবে।
+1:32:47
+
+Instructor
+Okay, তখন কি হবে? তখন এই art cache table টা build হবে। So, বিয়ের কাছে যখন এর request আসছে, তখন সাথে কিন্তু destination source এটাও আসছে, কারণ request তো পুরা package, তোখানের মধ্যে তো আই আছে, তো তার source এটাও আসছে। তো সে কি করবে? একটা art table এর একটা entry দিবে।
+1:33:08
+
+Instructor
+যে, বাই আমার কাছে একটা request আসছিল এই IP থেকে,
+1:33:16
+
+Instructor
+যার
+1:33:19
+
+Instructor
+MAC address ছিল A1,
+1:33:24
+
+Speaker 2
+A2। সেটা cash করে রেখে দেবে।
+1:33:25
+
+Instructor
+হ্যাঁ, সেটা cash করে রেখে দিবে। এবং যখন response দিবে, response তখন A পাবে, তখন বলো, okay, আমি যে destination এ পাঠাই যেতে চাইছিলাম, সে destination এর MAC address হচ্ছে 192.168, হচ্ছে IP address।
+1:33:44
+
+Instructor
+কিন্তু, এবং তার যে MAC address সেটা হচ্ছে D1 D1।
+1:33:54
+
+Instructor
+এবার সে real data packet পাঠাবে। এবার যখন সে data packet টা build করবে, তখন ওই layer 2 তে build হবে কোথায়? layer 2 তে। প্রথমে যখন layer 2 build হইছে তখন কিন্তু সে source এ কিছু দিতে পারেনি। sorry, destination এ কিছু দিতে পারেনি। সে যা source এ কি দিছিল? তার নিজেরটা দিছিল।
+1:34:15
+
+Instructor
+নিজের address টা এটা এটা সাথে match করে দিই।
+1:34:23
+
+Speaker 2
+তো প্রথমবার যখন আর request করার সময় just এই MAC address টা দিয়ে request করা হইছিল। right?
+1:34:30
+
+Instructor
+MAC address সাথে কিন্তু ইয়েটাও গেছিল। IP গেছিল। নাহলে তো যে destination মানে যাকে দিয়ে যেতে হচ্ছে সে তো IP পাবে না যদি আমি IP টা না
+1:34:37
+
+Speaker 2
+দিই।
+1:34:42
+
+Instructor
+So, প্রথম request, মানে artটা করার সময় এটার পুরাটা গেছে, আর সে just sourceটা পাঠাইছে, destination সে জানে না। সে just question পাঠাইছে যে, আমি এই IPকে reach করতে চাচ্ছি, আমার যে IPটা, সেই IPটাকে reach করতে চাচ্ছি, কেউ কি আসো আমার networkএ IPওলা? আমার
+1:35:01
+
+Instructor
+MAC address হচ্ছে এটা। যে যদি থেকে থাকো, তুমি তোমার MAC addressটা পাঠাও। So, এটা গেছে, গিয়ে match হইছে, match
+1:35:07
+
+Speaker 3
+হওয়ার পর সে নিজের MAC addressটা
+1:35:17
+
+Instructor
+পাঠাছে।
+1:35:29
+
+Speaker 3
+হ্যাঁ,
+1:35:30
+
+Instructor
+এখানে এখানে টোটাল দুইটা header যাচ্ছে। একটা header হচ্ছে IP header, যেখানে source IP, destination IP যাচ্ছে। আরেকটা header হচ্ছে কি, ওই যে data link layer এ যে header টা, এই header টা, যেখানে শুধুমাত্র source যাচ্ছে। initially কি যাচ্ছে না, destination যাচ্ছে না। পরে আমি যখন destination destination তো যখন জানছি, এর পরে আমি package পাঠানোর সময় আমি কি করবো? destination টা দিয়ে দেবো। তার মানে এটা হচ্ছে আমার layer 2 build হয়ে গেছে, layer sorry layer 3
+1:36:00
+
+Instructor
+আর এটা হচ্ছে আমার
+1:36:02
+
+Instructor
+layer 2। right?
+1:36:06
+
+Instructor
+layer 2 3 তে আমার এটা গেছে, layer 2 তে আমার এটা গেছে। তো এবার communicate করার সময় আমি কি করতে পারবো? আমি just নিগ to নিগ communication এ আমি কি করতে পারবো? সরাসরি আমি তো জানি, আমি এর জন্য data পাঠাতে পারবো এবং vice versa। আমি just MAC address use করে বারবার বলবো। সেক্ষেত্রে source আর destination এ আজকে verify করা। যেই the data is meant for me। যদি এর মধ্যে যদি change হয়ে যায়, let's say আমার packet এখান থেকে যাইতে যাইতে আমার IP টা change হয়ে গেছে, তাহলে আমারটা mismatch হচ্ছে না যে
+1:36:36
+
+Instructor
+আমার এই ARC এটা match হচ্ছে?
+1:36:40
+
+Instructor
+match হচ্ছে না, তখন কি হবে? তখন আবার নতুন করে cache টা invalidate হয়ে নতুন করে সে cache build করবে। কারণ এখানে কিন্তু map টা match হতে হবে যে next communication যেগুলো হবে, ওখানে সে কি করবে? সে আরেকটা data পাঠাবে সবাই সে তার কি দেখবে? ARC cache দেখবে যে এটার against এ এই IP এর against এ কোন address টা আছে। তো দেখলে এই IP against এ এই address টা আছে। তো সে এই address টা বসায় দিবে
+1:37:04
+
+Instructor
+এবং যাবে। যাবার পরে আসলো এরপর সে ARC নিজের ARC cache দিয়ে validate করবে যে আমার যেটা source IP, যেটা থেকে data আসছে, ওইটার against এ কোনটা, এটা। Okay, fine। এরপর যখন ও data পাঠাবে, তখন এটা উল্টে যাবে। তখন source এর জায়গায় destination চলে আসবে। মানে এটা তো বুঝতে পারছেন যে, যখন B পাঠাবে, তখন source হয়ে যাবে এটা, destination হয়ে যাবে এটা। Source হয়ে যাবে A1, sorry, B1, B2, destination হয়ে যাবে A1, A2। এইটাতে কারো কোনো confusion আছে,
+1:37:34
+
+Instructor
+যারা IP, sorry, MAC address আর IP নিয়ে confusion এছিলেন, এটা বুঝতে
+1:37:39
+
+Speaker 3
+পারছেন? ARPG ক্যাস্টা, এটা কি হোস্টের মধ্যে থাকে?
+1:37:46
+
+Instructor
+জি, হোস্ট এটা মেইনটেইন করে।
+1:37:47
+
+Speaker 3
+আছা, এখন কথা হলো আপনি যেটা বললেন, চেঞ্জের যে ফেভারটা। ধরেন আমার এ থেকে কোন একটা ডাটা যখন গিয়েছে, তখন সে জানে যে আমার বির মেকেট হচ্ছে বি ওয়ান বি ওয়ান। কিন্তু ওইখানে যাওয়ার পর যখন দেখলো যে সেটা কোনো কারণে আনবিলিট হয়ে গেছে, সে কি নতুন সে ডাটাটা তো ওইখানে দিয়ে আবার আসার সময় নতুনটা নিয়ে আসবে এরকম? নাকি সে
+1:38:11
+
+Instructor
+ওই ডাটাটা নিবেই না। ওই ডাটাটা ওই হোস্ট কোনোতে যাবেই না। ওই হোস্ট ওটা ড্রপ করে দিবে।
+1:38:18
+
+Speaker 3
+আবার নতুন করে মানে কি বলে রিকানেক্ট টাইপের কিছু হবে?
+1:38:22
+
+Instructor
+হ্যাঁ, তখন যদি যদি আমি এভাবে কনফিগার করি যে আমার অ্যাকনলেজমেন্ট থাকবে এ রেন্ডে যে যদি কোন ডাট ডেটাটা টিসিপিতে আমরা জানি টিসিপিতে যে ডেটাটা পোছেসে পোছে না। তো এ জানতে পারবে যে ওকে আমার ডেটাটা সাম্ভাও বিতে কি পোছাতে পারেনি। তখন নতুন করে সে রিকোয়েস্ট ইনিশিয়েট করবে। নতুন করে হয়তো সে আর পো ইনিশিয়েট করতে পারে যদি দেখ মানে সে আর পো ইনিশিয়েট কখন করবে? যখন দেখবে যে ডেসিনেশন আইটি সাথে ম্যাচ করা কোন ম্যাক অ্যাড্রেস তার আর ক্যাশের মধ্যে নাই। তখন। সো সে একটা করতে গিয়ে যখন দেখলো যে এটা কাজ করতে না তার মানে এই ক্যাশটা তার কি
+1:38:52
+
+Instructor
+হয়ে গেছে? ভুল ক্যাশ আছে তার ক্যাশটা ঠিক নাই এখন। তারে সে এটা ইন্ভালিডেট করে দেবে। ইন্ভালিডেট করে আবার নতুন করে ক্যাশ আ ওই ম্যাক
+1:39:02
+
+Speaker 3
+অ্যাড্রেস
+1:39:09
+
+Instructor
+গেইন করার জন্য কি করবে? রিকোয়েস্ট দেবে। কনফিউশন ছিল। আইটি বলতা, এখানে
+1:39:19
+
+Speaker 2
+আমি একটা জিনিস একটু ক্লিয়ার হইতে চাই। এখানে পিসি এ থেকে আমি জখন একটা রিকেস্ট করতেছি, আর রিকেস্ট, এখানে আমি আরকি এই ডেস্টিনেশন আইপি জে আমি খোজার ট্রাই করতেছি যে সারা ঵ল্ডের এই নেটওর্কের আন্ডারে প্রথম যেটা, প্রথম তিনটে, এটা তো আরকি নেটওর্কের আন্ডারে। সো এই নেটওর্কের আন্ডারে জতো গুলা নেটওর্ক বা ডিভাইজ আছে, সবার কাছে আমার একটা রিকেস্ট জাছে বা হোস্ট যেগুলা
+1:39:49
+
+Speaker 2
+আছে, সবার কাছে আমার একটা রিকেস্ট জাছে।
+1:39:52
+
+Speaker 2
+এটা বজার ট্রাই করতেছে যে এই নামে কোন ডিভাইজ আছে কিনা। সো জখনি দেখতেছে যে না আছে, তখনি একি করতেছে এই বিটা তার যে মেক আড্রেস সেটা কে সে পাঠাই
+1:40:07
+
+Instructor
+দিছে এর কাছে।
+1:40:14
+
+Instructor
+So, এটা just হচ্ছে একই network এর ভিতরে দুইটা device communicate করে এটা বলছে।
+1:40:19
+
+Speaker 2
+আচ্ছা, আচ্ছা।
+1:40:19
+
+Instructor
+শারা world এ direct to complete তখন আপনাকে আমি আপনি device to device communication হলে তখন router এ through তে আপনাকে যেতে হবে। So, router ও নিজের একটা mechanism আছে যে কিভাবে আসলে সে দুইটা network কানেক্ট করে। So, এটা আপনি just একটা network বেরি করে চিন্তা করবেন। একটা network এর ভিতর দুইটা device এভাবে communicate করে। আর request যায়, আর response আসে ওভাবে সে তার নিজের আর cache টা build করে তালে তার একটা map create এখানে যে আরো device থাকতো let's say আরো device আছে তালে এখানে তার আরো mapping হতো। ঠিক আছে সে যদি অন্য device সাথে communicate করার try করে আরকি। So, তার
+1:40:50
+
+Instructor
+cache টা build হয়। এরপর সে cache টা use করে next communication গুলো করে inside the network।
+1:40:55
+
+Speaker 2
+তুই যাতে বলছি। যে cache টা এই cache টা কি বা মানে নিজেরা consider করা লাগে নাকি host থেকে automatically করে? না, না,
+1:41:03
+
+Instructor
+এটা host নিজে নিজেই এ করে। হ্যাঁ, আপনি একদম low level এ চিন্তা করলে, ওইটা তো networking এর কাজ। network engineer এর এটা করা, মানে ওইটা করা, আর্টক্যাশটা কিভাবে বের করবে। But as a, আপনি যদি user চিন্তা করেন, so আপনার এটা কি support হবে না। এটা হচ্ছে host নিজেই এটা maintain করবে, আর্টক্যাশটা। নিজেই invalidate করবে, নিজেই maintain করবে। Okay? আচ্ছা।
+1:41:28
+
+Instructor
+So,
+1:41:30
+
+Instructor
+okay,
+1:41:33
+
+Instructor
+okay, আচ্ছা। So, এটা গেল আমার
+1:41:38
+
+Instructor
+একটা network এর ভিতরে। Okay? একটা network এর ভিতর communication টা কিভাবে হচ্ছে?
+1:41:44
+
+Speaker 3
+ভাই, এই আরেকটা জিনিস একটু বুঝাই দেন, যাতে এটা চলে যাচ্ছে। আরে একটা question হলো কি, যেমন আমার ১৯২১৬৮, ঠিক আছে? এইটা হচ্ছে আমার network address, right? এইটা, এইটার পরে যেটা, মানে এইটা হচ্ছে ধরেন, কি বলা যায়, আমার, আমি যদি আমার ভাষায় বলি, এটা হচ্ছে আমার ঘর, এইটার under আমার ধরেন, ২৫৩টা device connect থাকতে পারে। তো ২৫৩টা device এর মধ্যে যখন আমি communication করব, সেই ক্ষেত্রে আমার পরের IP গুলা কাজ করতেছে। মানে ১৬,
+1:42:14
+
+Speaker 3
+৬০ এর পরে, এখন আমি যখন অন্য আরেকটা, মানে আমার network এর মধ্যে অন্য আরেকটা, কি বলা যায়, switch এ যাচ্ছি, সেক্ষেত্রে আমার IP হয়ে যাচ্ছে ১৯২১৬৮৬৭, ধরে নিলাম। এরপর থেকে সে আবার ২৫৩টা device use করতেছে। এখন আমার কথা, ওই network এর
+1:42:30
+
+Instructor
+মধ্যে,
+1:42:31
+
+Speaker 3
+ওই network এ। এখন আমার এই, এই network থেকে, ৬০ network থেকে যখন ৬৭ এ যাচ্ছে, সেখানে তো সে আবার পরের IP, মানে পরের যে digit গুলা, এইগুলা তো তার লাগতেছে না। কারণ সে তো ওই switch এ যাওয়ার পরে, সে direct data টা spray করে দিছে, সবার কাছে যাচ্ছে, যার সাথে MAC address মিলতেছে, তাকে data দিয়ে দিচ্ছে। সেক্ষেত্রে আমার ওই 168 এর পরের জিনিসগুলা কেন প্রয়োজন হচ্ছে এইখানকার ARP ক্যাশের মধ্যে? সেতো 168 পরজন্ত রাখলে হয়।
+1:42:58
+
+Instructor
+হ্যাঁ, তো আপনি এখানে মনে করেন আরটা আমার কার MAC address লাগবে, ওইটা আমি কিশের উপর decide করছি? destination IP উপর না?
+1:43:11
+
+Instructor
+এটা আমি explain করতাছি। এখন এটা clear হয়ে জাবে। তো এটা তো আমি একটা network এর ভিতর চিন্তা করলাম, right? তো ধরেন instead of one network, আমি এখন দুইটা network এ, যে আপনি যেটা raise করলেন question, ওইটার example এ আমরা যে, আমরা এখন দুইটা network এ আছি। একটা device আছে, একটা network এ, এটা আছে আরেক network এ। Okay?
+1:43:37
+
+Instructor
+আছে। তো মাঝখানে তো আমরা একটু জানছি যে দুইটা যদি network থাকে, দুইটা network কিশের মাধ্যমে communicate করে? router এর মাধ্যমে। ঠিক আছে? So আমার একটা router লাগবে মাঝখানে
+1:43:51
+
+Instructor
+device দুইটাকে communicate করানোর জন্য বা network দুইটাকে device দুইটারে না। প্রজা বাংলায় বললে দুইটা network কে communicate করানোর জন্য। ধরলাম A হচ্ছে একটা network এর part, B হচ্ছে আরেকটা network এর part মাঝখানে আছে আমার router। Okay? So এখানে আমি জিনিসগুলো আবার লিখে ফেলি। So let's say এটার এ হচ্ছে এটার MAC address হচ্ছে A1 A1
+1:44:18
+
+Instructor
+Sorry
+1:44:19
+
+Instructor
+আর এটার MAC address হলো ধরলাম C1 C1। এটা ধরলাম device C।
+1:44:28
+
+Instructor
+আচ্ছা। And এটার আইপি ধরলাম 192 আচ্ছা বড় digit এর চেয়ে আমি ছোট digit ধরি যাতে আমার identify করতে সুবিধা হয়। তো এটা network দেলাম 10.1.1.24 আর
+1:44:47
+
+Instructor
+এটার, এ ধরলাম, 10 point, 9 point, 9 point,
+1:44:55
+
+Instructor
+let's say, 22 থাকতে পারে যেহেতু different দিয়ে, 44। So, বুঝাই যাচ্ছে যে দুইটা দুই network এর part, কারণ এখানে যদি আমি 24 slash দিয়ে দিই, তার মানে প্রথম
+1:45:09
+
+Instructor
+24 দিয়ে দিই, আমার network বিজা, অর্থাৎ এটা এটা হচ্ছে একটা network যেটা network address হচ্ছে 10.1.1, এটার network address হচ্ছে 10.9.9। Okay?
+1:45:21
+
+Instructor
+So,
+1:45:23
+
+Instructor
+এটা একটা device, এটা একটা device, আচ্ছা, এরপর আমার communication করতে হবে। Okay? এদের মধ্যে নিজেদের মধ্যে communication করতে হবে। So, প্রথম কাজ হচ্ছে আমার এখানে একটা hard cash দরকার। Hard cash আমি initially
+1:45:46
+
+Instructor
+আলি রাখি, ধরলাম যে শুরু একদম just freshly
+1:45:52
+
+Instructor
+built network, আছি।
+1:46:03
+
+Instructor
+এখন
+1:46:05
+
+Instructor
+এই device হচ্ছে এই router এর সাথে connected,
+1:46:08
+
+Instructor
+এইও এই router এর সাথে connected, ধরলাম দুইটা network যারা একটা router দিয়ে নিজেদের মধ্যে connected।
+1:46:14
+
+Instructor
+Fine।
+1:46:18
+
+Instructor
+এখন এবার চিন্তা করেন,
+1:46:22
+
+Instructor
+আমার
+1:46:24
+
+Instructor
+এই জিনিসটা copy করে আমি এখানে নিয়ে আসি। সে যে এরা communicate করবে। Yes? communicate করার জন্য
+1:46:34
+
+Instructor
+ধরলাম যে IP সে জানে। जैसे কিভাবে বের করছে এটা আমরা এখন discuss করব না। IP এ জানে। তাহলে source IP কি হবে?
+1:46:43
+
+Instructor
+10.1.1.22, destination IP কী হবে? 10.9.9.44, right? যেহেতু সেই series এর সাথে communicate করবে। এটা, আর তো আমি জানি না, এখনো, sorry, মানে MAC address এখনো আমি জানি না।
+1:47:07
+
+Instructor
+এটা হচ্ছে আমার packet।
+1:47:09
+
+Instructor
+So, যখন সেই communicate করতে যাবে, okay, তার মানে কী করতে হবে? ওই যে same, same way যে আমার, যেহেতু আমার ARP table খালি এবং আমার,
+1:47:21
+
+Instructor
+কি নাই?
+1:47:23
+
+Instructor
+এটার against এ আমার কোনো entry নাই। সব বাদ দিই। সে তো আমার, প্রথমে সে identify করবে যে সে তো আমার network এর মধ্যেই না।
+1:47:33
+
+Instructor
+Okay? প্রথমে সে identify করবে যে এ তো আমার network এর মধ্যে না। তার মানে এর সাথে আমি সরাসরি communicate করতে পারব না।
+1:47:42
+
+Instructor
+Okay, so যেহেতু আপন দেখবে যে আমার
+1:47:46
+
+Instructor
+network এর মধ্যে সে পড়তেছে না, তার মানে
+1:47:52
+
+Instructor
+আমি এর সাথে সরাসরি communicate পড়তে পারব না।
+1:47:56
+
+Instructor
+এর সাথে আমার communicate করতে গেলে আমার কি করতে হবে? আমি যে route তার মানে package টা তো প্রথমে আমার এই network থেকে বের হতে হবে, তারপরে না ওই network এর কাছে যাবে। So ওই পারে router ওই পারে কি আছে সেটা ও চিন্তাই করবে না। ঠিক আছে? Router ওই পারে কি আছে সেটা চিন্তাই করবে না। তার প্রথম কাজ হচ্ছে just package টাকে আমার network থেকে আমি router পর্যন্ত পৌঁছে দেওয়া। Router এর কাজ হচ্ছে এরপর পরের step router দেখবে। একটা জিনিস মাথা রাখবেন। একটা device নিজে
+1:48:26
+
+Instructor
+থেকে package টা বের করে দেওয়ার পর তার দায়িত্ব শেষ। পরের device এর দায়িত্ব হচ্ছে যে পরের step এ পৌঁছানা। একটা প্যাকেট এর থেকে রাউটার পরজন্ত পরজন্ত এর দাইত্ত শেষ। তাপর রাউটারের কাজ হচ্ছে যে ওই প্যাকেটা আবার ডেস্টিনেশনে পরজন্ত বা নেক্স্ট পরজন্ত জন্ন যতগুলো রাউটার দেয়া দরকার ততগুলো রাউটার কাজ পরজন্ত। সো প্রথমে জখন ও দেখবে যে এতো আমার নেটওয়ার্কের মধ্যে পরে না তার মানে ওর সাথে আমার আমি এই ডি঵াইসের সাথে ডিরেক্ট কোমিনিকেট করতে পারোই না।
+1:48:55
+
+Instructor
+তাহলে কি করতে আবে যেহেতু সে একটা নেটওয়ার্ক এবং সে
+1:49:00
+
+Instructor
+দেখবে যে সে কোনো রাউটারের সাথে কানেক্ট আসে কিনা। এবং রাউটারের সাথে কানেক্টের আসে কিনা সেটা কিভাবে বুঝবে তার যদি ডিফল্ট গেটোয়ে সেট করা থাকে। ডিফল্ট গেটোয়ে হচ্ছে যে
+1:49:13
+
+Instructor
+আমি এতো দেখাই ডিফল্ট গেটোয়ে।
+1:49:20
+
+Instructor
+আছা, কয়কটা জিনিশ আমি দি, আইপি, আপনে জখন আইপি কনফিক লিখেন আপনার উইন্ডোস পিছিতে তখন দেখবেন তিনটা টার্ম দেখবেন। আ, default gateway আ, সে subnet mask।
+1:49:36
+
+Instructor
+এগুলো যেকোনো network configure করতে গেলে আপনার এটা সেগুলো set করতেই হবে। তো আপনি দেখবেন যে subnet mask করা আছে ২৫০, ২৫০, ২৫০, ০, IP address set করা আছে এই যে এটাই, যেটা এখানে আছে। That's it, বললাম।
+1:49:53
+
+Instructor
+আ, ১০.১.১.২২ এবং default gateway হবে network address এর সাথে ওই যে ১ লাগাই দিলে, এটা হচ্ছে আমার default gateway। default gateway কি? যে আমি যদি internally আমি, আমি যে device টাকে reach, অর্থাৎ আমার destination যে IP টা আছে, ওই IP যদি আমার network এ না হয়, তাহলে আমি packet টা default gateway এর কাছে পাঠাইনি।
+1:50:17
+
+Instructor
+Okay? So, Usually default gatewayটা হয় routerএর IP, so আমার এখানে আমি
+1:50:25
+
+Speaker 3
+যে
+1:50:31
+
+Instructor
+exampleটা দেখাচ্ছি না, এখানে
+1:50:58
+
+Instructor
+দেখেন routerএর IP। আপনি যে যখন আইফোন এই আড ড্রপ করতেছেন, আইফোন এই আড ড্রপ করলে কিন্তু এমন না যে
+1:51:24
+
+Instructor
+রাউটার ঘুরে ডেটা যাচ্ছে। ডিভাইস টু ডিভাইস কানেকশনটা হয় তখন। এটা ওয়াইরলেস লিভারটি। সো ওই যে ডিভাইস টু ডিভাইস যদি ডিরেক্ট কানেক ডিভাইস নিক টু নিক যদি ডিরেক্ট কানেক্টেড থাকে, ওয়াইরলেস হোক, ওয়াইরড হোক, সেটা সে ডিরেক্ট চলে যাবে। কোনো সমস্যা না। বাট না থাকলে তখন ওই যে রাউটার ঘুরে যেতে হবে। কানেকশনটা আপনার যেদিকে করা আছে ওভাবেই যাবে। বাট এখন এক্ষেত্রে হচ্ছে আমার যে ডিভাইস আমি কমিট করতে যাচ্ছি ডেস্টিনেশন, ওইটা আমার নেটওয়ার্কেই পড়ে না। কিভাবে বুঝছি? সাবনেট মাস দিয়ে। যে আমার সাবনেট মাসে দেখলাম যে এটা
+1:51:54
+
+Instructor
+২৫৫ পন্থিকায় করা। তার মানে ২৪টা ডিজিট আমার নেটওয়ার্টের জন্য বরাদ্ধ। তার মানে ২৪টা ডিজিট পর্যন্ত আমার নেটওয়ার্কে সবগুলো ডিভাইসের আইপি সেইম থাকবে। কিন্তু আমি দেখলাম যে যেটাকে আমি রিচ করতে যাচ্ছি ২৪ বাদ দে। আমার তো এখান থেকেই শুরু হয়ে গেছে ডিফেন্ট। মানে হচ্ছে আমার এই প্রথম এগুলো সেইম থাকবে। কিন্তু এটা যেহেতু ডিফেন্ট তার মানে আমার নেটওয়ার্কে পড়ে না। তার মানে ওকে আমি direct reach করতে পারব না। তার মানে আমাকে কি কাকে reach করতে হবে? আমার default gateway কে reach করতে হবে। তো usually default gateway হচ্ছে যে router। এই যে আমার এখানে আমার
+1:52:24
+
+Instructor
+laptop কানেক্টেড আছে। এটা হচ্ছে আমার IP address। এখানে দেখেন ১৯২, ১৬৮, ১৬৮। এটা হচ্ছে আমার router। তার মানে আমার device থেকে যখন কোনো data data বের হয়, সে যখন দেখে যে আমার internal কোনো network address different দেখায়। অর্থাৎ সে যদি দেখা যায় এখানে এটা কোনো কিছু different। जैसे Facebook এর IP। আমি যদি Facebook এর IP বের করি 10.56 point something something something। তো বুঝাই যাচ্ছে যে network IP different, network address different। তো সে কি
+1:52:54
+
+Instructor
+করবে? সে by default কোথায় পাঠা দিবে? router এর কাছে পাঠা দিবে। সে অন্য কোনো কিছু আর দেখবে না। তার মানে কি different address তো কি পাঠা দিল? router এর কাছে পাঠা দিবে। ever router ও তো একটা network device তাই তাই তো ওরও nick আছে।
+1:53:10
+
+Instructor
+in fact ওর at least router এর দুইটা nick থাকে। একটা নিক হচ্ছে যে সে ইন্টারনাল যে ডিভাইস গুলো সাথে কানেক্ট করতেছে সেটার জন্য, আরেকটা নিক হচ্ছে সে ওই সাইডের যার সাথে কানেক্ট করতেছে তার জন্য। অর্থাৎ সে এই নেটওয়ার্ক, বাম সাইডের নেটওয়ার্কের জন্য একটা নিক, ডান সাইডের নেটওয়ার্কের জন্য একটা নিক। সো যেহেতু দুইটা নিক, তার ম্যাক অ্যাড্রেস কয়টা থাকবে? দুইটা ম্যাক অ্যাড্রেস থাকবে। যতটা নিক, ততটা ম্যাক অ্যাড্রেস।
+1:53:34
+
+Instructor
+আচ্ছা, তো রাউটারের
+1:53:39
+
+Instructor
+এই সাইডের যে নিকটা আছে, ঠিক আছে? এটার আমি ধরলাম, এটার আইপি হচ্ছে দাসে এফ ওয়ান, সরি, ম্যাক অ্যাড্রেস হচ্ছে এফ ওয়ান, এফ ওয়ান, আর এই সাইডের নিকটার ম্যাক অ্যাড্রেস হচ্ছে
+1:53:54
+
+Instructor
+ই টু, ই টু, সরি ই ওয়ান, ই ওয়ান।
+1:53:58
+
+Instructor
+আচ্ছা। সো যেহেতু আমি বিচ করতে পারতেছি না, তার মানে ডিফল্ট গেটোয়ে ইয়ে করব। এখন তার মানে আমার এখন ইন্টারনাল যে কমিউনিকেশনটা হচ্ছে। এই communication এ সে দেখবে ARC request পাঠাবে যে কেউ কি আসো যার IP হচ্ছে এতো, এখন সে default gateway যেহেতু তার router কাছে পৌঁছাতে হবে, ঠিক আছে, এখন তার ARC request এর জন্য, not the full request, মনে
+1:54:28
+
+Instructor
+রাখবেন, actual request না, just ARC request এর জন্য সে খোঁজ করবে যে এই default gateway এর কেউ আসে কিনা আমার network এর মধ্যে, so obviously সে router কে খুজে পাবে, router কে খুজে পেলে সে কি করবে, সে router এর MAC address টা পাবে, তো router দুইটা কাজ করবে, মানে এখানে দুইটা কাজ হবে, একটা হচ্ছে router যখন দেখবে যে একটা ARC request আসছে, কোন device থেকে আসছে, এই device থেকে আসছে, তো router এটা map করে রাখবে, router map করে রাখবে কি, যে
+1:54:56
+
+Instructor
+10.1.1.22 এই device এর MAC address হচ্ছে A1, A1, এবং router ও পাঠাই দিবে ARC request এর response এ, যে আমার তুমি তো default gateway যা default gateway যার তার মাকেড্রেস আনতে চাইছিলা, এবার তুমি আমারটা নাও। রাউটার যখন পাঠাবে তখন এখানেও সেট হবে যে আমার যে default gateway আছে, default gateway যে device টা আছে, ওই device এর মাকেড্রেস হচ্ছে F1, F1।
+1:55:26
+
+Instructor
+ওকে? তাহলে কি হবে? এরপরের যেটা তখন আমার
+1:55:33
+
+Instructor
+এই যে
+1:55:35
+
+Instructor
+এটা build হওয়ার সময়, মানে আমার তখন real request যখন যাবে, এতক্ষণ কিন্তুগুলো R, R দিয়ে সে R cache টা build করছে। এখন real request যাবে, real request যাওয়ার সময় সে source সে set করবে হচ্ছে তার A1, A1 এবং destination সেট করবে F1, F1। So এইটার কাজ হচ্ছে packet টাকে এই device থেকে router এর কাছে নিয়ে আসা।
+1:56:05
+
+Instructor
+ওকে? কিন্তু source আর destination কিন্তু change হবে না। source হচ্ছে এটটা destination হচ্ছে ওই যে network এর কাছে পৌঁছাচ্ছে ওই network টা। Just data link layer কি করবে? যে দুইটা device এর মধ্যে communication হচ্ছে ওই দুই device এর source আর destination set করবে। তারপর data টা এখানে আসবে।
+1:56:24
+
+Instructor
+এখানে আসার পর router কি করবে? এটাকে drop করে দিবে। কারণ এটা আর দরকার নেই। পৌঁছাই তো গেছে। যে A1 A1 থেকে F1 F1 এ যেতে হচ্ছে। তো পৌঁছাই যাওয়ার পর তো আর এটা দরকার নেই। So layer layer 2 কে সে drop করে দিবে। Layer 2 কে drop করে সে আবার নিজে একটা নিজের layer 2 build করবে। কি করবে? এবার router doubt করবে যে router তো জানে যেহেতু
+1:56:49
+
+Instructor
+router এর কাছে network configure করা আছে। তো router যে দুইটা network এর সাথে connect এর সে bouncer এর network টা কেও চিনে, dancer এর network টা কেও চিনে। সে চিনে যে bouncer এর network টা হচ্ছে এটুক পর্যন্ত, dancer এর network টা হচ্ছে এটুক পর্যন্ত। সে অবগত দুইটা network সম্পর্কে। So, router দেখলো যে আমার একটা কাছে একটা data packet আসতে যে এই আমার বাম side-এ network-এ এই host থেকে আসছে এবং সে ডান side-এ network-এ এই host-কে reach করতে চাচ্ছে। Okay? এবার সে একটা ARP request দিবে। সে ARP request
+1:57:19
+
+Instructor
+দিয়ে বলবে যে কেউ কি আসো এখানে আমার network-এর মধ্যে কোনো device যার IP হচ্ছে এত। যাবে ARP request পাবে। তারপর সে আবার কি করবে?
+1:57:32
+
+Instructor
+ARP table-এ এটা
+1:57:39
+
+Instructor
+set করবে।
+1:57:42
+
+Instructor
+Which is
+1:57:44
+
+Instructor
+C1, C1। এবং এর যে ARP cache, এই ARP cache-এ
+1:57:53
+
+Instructor
+set হবে router-এরটা। তো আমার যদি network একটা জিনিস কেউ answer করতে পারবেন যে এই বাম side-এ network-এ default gateway হচ্ছে এটা। কি আছে? দাউন্সার নেটওয়ার্কের ডিফল্ট গেটওয়ে কত হবে? 10 যেটা
+1:58:05
+
+Speaker 3
+আছে, ওটার সাথে এক, এখানে যেটা আছে
+1:58:09
+
+Instructor
+তো। সো, 10.9.9.1 তার মানে এটা তার ডিফল্ট গেটওয়ে। তো সে জানলো যে তার ডিফল্ট যে গেটওয়ে আছে, ওইখানে যে ডিভাইসটা আছে, ওই ডিভাইসটার ম্যাক অ্যাড্রেস হচ্ছে এটা। তাহলে একটা জিনিস খ্যাল করেন,
+1:58:26
+
+Instructor
+এই যে ডিভাইস, ও বাউন্সারের ডিভাইসটা কোনো ম্যাক অ্যাড্রেস জানে না। টুইটারের ম্যাক অ্যাড্রেস জানে কি? রাউটার। তা এখন যতগুলো কমি, আচ্ছা, তো এটা কমপ্লিট করি। সো যখন আসবে, ইনফরমেশন যখন আসবে, তখন সে রাউটার তার নিজের মতো ইয়ে বিল করবে। মানে পাঠানো জনো। তো তার তখন সোর্স হবে হচ্ছে যে E1, E1 এবং ডেস্টিনেশন হবে হচ্ছে C1, C1। তো
+1:58:56
+
+Instructor
+এইটা help করবে প্যাকেটটাকে এখান থেকে এখানে নিয়ে যাওয়ার জন্য।
+1:59:00
+
+Speaker 3
+এখানে যখন 10.9.9.1 এর আপনার MAC address switch এর ডান পাশেরটার সাথে match করতেছে এটা একটু বলুন। আচ্ছা তো
+1:59:12
+
+Instructor
+ওকে, so এখানে হচ্ছে দুইটা নিট, right? একটা router যতগুলো network এর সাথে connect করবে তা ততটা নিট দরকার। So এই router টা বাম সাইডেরটার সাথে connect এর, বাম সাইডের জন্য একটা নিট, ডান সাইডের সাথে connect এর, ডান সাইডের জন্য আরেকটা নিট। এই নিটের একটা MAC address, এই নিটের একটা MAC address। So এই ডান সাইডের device গুলো তার সাথে communicate করবে এই MAC address দিয়ে। আর সে প্যাকেটটা নিয়ে বাম সাইডের ওর সাথে communicate করবে এই MAC address দিয়ে। বাম সাইডে
+1:59:42
+
+Instructor
+ডিভাইস গুলো আছে, ওর জানার দরকার নাই যে U1, U1 নামে কোনো নিক আছে কিনা কি আছে, ওগুলো জানবে না। ও যা জানবে যে আমার আমি যদি এমন কোনো ডেটা প্যাকেট পাঠাতে হয় যেটা IP আমার সাথে মিলে না, আমি তাকে সোজা সুজি করে পাঠা দিবো, এই ন্যাক অ্যাড্রেসে পাঠা দিবো। তাপর ও ওটা নিয়ে যাতে পাঠানো থাকে পাঠাবে। তাহলে দেখেন সোজা কিরকম হচ্ছে, সোজা ড্রেস সেট হইছে, ডেস্টিনেশন অ্যাড্রেস সেট হইছে, গেলো, যাওয়ার পরে এখানে আসলো। ডাউটার কি করবে? দেখলো যে তার জন্য আসছে, সে এটাকে ড্রপ করে দিবে, কারণ সে
+2:00:12
+
+Instructor
+তো নতুন করে আবার সিএ পাসা পাঠাতে হবে, তার মানে তার নতুন তোরসা ডেস্টিনেশন লাগবে। তো এই ক্ষেত্রে সোজ হচ্ছে, এটা বসে যাবে, ডেস্টিনেশন, এটা বসে যাবে, গেলো। এর কাছে আসার পরে এই কি করবে, এটা আবার ড্রপ করে দিবে। এবার যখন ডেটা এ পাঠাবে, ঠিক আছে, এই সাইড থেকে যাবে, তখন ও কি করবে, সোজা চেঞ্জ করে দিবে। সোজ হচ্ছে 10.1.1.22, আর সরি, 10.9.9.22, 10.9.
+2:00:42
+
+Instructor
+9.44, our destination হয়ে যাবে
+2:00:49
+
+Instructor
+10.1.1.22, যখন C যখন আবার data পাঠাবে, request response যখন পাঠাবে, সোসার destination উঠে যাবে। এবার দেখেন, এই same যে procedure টা বাম থেকে ডানে যাওয়ার সময় হইছে, same procedure টা ডাম থেকে বামে দিকে যাওয়ার সময় হবে, just এখানে কিছু আমার benefit থাকবে। তাম থেকে ডানে যাওয়ার সময় আমার art cash গুলা build করা লাগছে, করতে পার art request দিয়ে দিয়ে। এখন already cash হয়ে আছে, এখন আমার আর build করা লাগবে না। So, যখন সে যাবে, দেখবে যে আমার destination
+2:01:19
+
+Instructor
+আমার network এর মধ্যে না, তার মানে আমাকে default gateway তে পাঠা তবে, so সে তার নিজের art cash দেখবে যে আমার default gateway নিক হচ্ছে এটা দিবে, router এর কাছে আসবে, router দেখবে যে আমার যেই destination এর তো change হয়ে যাবে এটা, তো আমার যে destination কাছে আছে, ওই destination এর নিক হচ্ছে। এটা, তো সে ওই ডেসিনেশন কপার দেবে, তো রেস্পন্সটা আরো ফাস্টার হবে। তো এখন নেক্স যতগুলো কমিউনিকেশন হবে, আনলেস কোনো আইপি চেঞ্জ হচ্ছে, এরা এই আর্কপ্যাশটা যুস করে হচ্ছে ব্যাক এন্ড ফোর্থ
+2:01:49
+
+Instructor
+করে কমিউনিকেট করবে। তো এখানে লেসন যেটা ওই যে আগের ভাই যে বলছিলেন, যে
+2:01:55
+
+Instructor
+আমার ডিফ্রেন্ট নেটওয়ার্ক হলে আমি কি করবো বা কি ভাবে কমিউনিকেট করবো, ডিফ্রেন্ট নেটওয়ার্ক হলে যে হোস্ট পাঠাছো কোনো কিছু জানাই দরকার নাই। ওর কাজ হচ্ছে যে, যে কোনো হোস্টের কাজ হচ্ছে যে পাকেটটাকে নেক্স ডিভাইজের কাছে ঠেলে দেয়া। এরপর ওই নেক্স ডিভাইজের দাইত্ত হচ্ছে যে, ওটাকে নেক্স ডিভাইজের কাছে ঠেলে দেবে। এভাবে করে করে পাকেট ট্রাভেল করতে থাকবে। এখানে যদি মাস্কানে যদি মাল্টিপল নেট রাউটার ও থাকে, ঠিকাছে? মাল্টিপল রাউটার থাকে, তালে ওই রাউটার গুলো নিজেদের মধ্যে কি ভাবে কমিউনিকেট করবে? সেম ভাবে, আর্ক রেস্পন্স, ফিজিকাল
+2:02:25
+
+Instructor
+অ্যাড্রেস জানো, ওই ফিজিকাল অ্যাড্রেসে ডেটা ফরওয়ার্ড করে দেবে। বুঝছেন? এজন্য কি দরকার? আমার ম্যাক অ্যাড্রেসটা দরকার, কারণ আইপিটা চেঞ্জিং, ফ্লোটিং অ্যাড্রেস, এটা কোনো ফিক্স কিসু না আছে। আর IP দিয়ে জানা possible না যে আমি যাটে reach করতে চাচ্ছি finality। ঠিক আছে? যেমন A তো reach করবে A কে, কিন্তু A তো জানে না যে A still আরো আছে কিনা। তাহলে তাকে কাকে reach করতে হবে? Router কে reach করতে হবে। এখন Router
+2:02:55
+
+Instructor
+IP তো জানা possible না।
+2:02:58
+
+Instructor
+A এর জন্য। মানে default gateway যান না। But ধরেন মাঝখানে আরো router আছে। কারণ এখানে আরেকটা router আছে। ঠিক আছে? এই router এর IP তো ও জানবে না।
+2:03:09
+
+Instructor
+তাহলে কেমনে বুঝবো যে আমার data টা এই router হয়ে যেতে হবে?
+2:03:15
+
+Instructor
+এটা যদি আপনারা কুরা simulation নিয়ে হাতে ধরে করেন, আপনারা একটা কাজ করবেন নিজে। same simulation টা মাঝখানে দুই তিনটা router দিয়ে করবেন। Instead of যে direct A to C একটা router মধ্যে connection এর মধ্যে আপনারা চেষ্টা করবেন যে এখানে ধরেন মাঝখানে
+2:03:32
+
+Instructor
+router আপনার আরো দিতা router বসাবেন। তারপর আপনি আর table টা delete করার try করবেন। গেছে?
+2:03:41
+
+Instructor
+তাহলে আপনার answer টাকে নিজেই করি যাবে। যে কেন IP দিয়ে নিট টু নিট জাম্প করা যায়।
+2:03:50
+
+Instructor
+আচ্ছা। So, এইভাবে হচ্ছে communication টা build হয়।
+2:03:57
+
+Instructor
+এটা হচ্ছে এটুকু বুঝলে আপনারা আপ মোটামুটি packet travel কিভাবে করে এটা বুঝাবেন। একটা example দিয়ে আছে class টা শেষ করবো। সেটা হচ্ছে যে আমরা realize আসলে কি হয়। আমাদের ISP আসলে আমাদেরকে কিভাবে connect করে with the
+2:04:15
+
+Instructor
+internet সেটা আমরা একটা example দিই। তারপর আমরা জিনিসটা আরো clear বলি। So, ধরলাম এটা হচ্ছে আমার PC বাসার network ১৯২
+2:04:32
+
+Instructor
+১৬৮ ৬৮, আমার রাউটারের সাথে কানেক্টেড। দেখব আমার বাসায় যতগুলো ডিভাইস সবগুলো হচ্ছে আমার রাউটারের সাথে কানেক্টেড।
+2:05:03
+
+Instructor
+তো আমার রাউটারের ডিফল্ট গেটওয়ে, আমার ডিফল্ট গেটওয়ে কি হবে? ১৯২ ১৬৮ ৬৮ ১। অর্থাৎ আমার ডিভাইস যদি কোন প্যাকেট রিলিজ করে, সে যদি কি ম্যাচ না হয়, নেটওয়ার্ক ম্যাচ না হয়, তাই বাই ডিফল্ট সে তার কাছে পাঠা দিবে, রাউটারের কাছে পাঠা দিবে।
+2:05:27
+
+Instructor
+ধরলাম, আমার পাশের বাসায় আমার রাস্তার মাথা একটা cafe আছে।
+2:05:34
+
+Instructor
+ঠিক আছে? ওই cafe তে একটা computer চলতে বা ওই cafe তে বসে আমার বন্ধু chat করতেছে বা ও বন্ধু এই করতেছে। ও নিশ্চয় একটা router এর সাথে connected হবে।
+2:05:50
+
+Instructor
+এবং এটা হতে পারে
+2:05:52
+
+Instructor
+যে তারও IP
+2:05:56
+
+Instructor
+same এবং সেই জায়গা router এর সাথে connected ওই router এর default gateway হবে
+2:06:05
+
+Instructor
+one। তাহলে দেখেন IP same, default gateway same,
+2:06:11
+
+Instructor
+still আমরা communicate কেমনে করতে পারতেছি। তো এই জায়গায় আসে হচ্ছে public IP আর private IP concept টা। আচ্ছা।
+2:06:22
+
+Instructor
+So
+2:06:24
+
+Instructor
+আমরা Let's say, আমার ISP আমাকে connection দিছে, এই তো? এরপর এখানে দুললাম, আমি একটা Facebook এর server আছে।
+2:06:37
+
+Instructor
+এটা অনেকটা দূর দেশে। Let's say আমি Facebook এর Singapore server এ connect করব, তো Facebook এর server আছে। যেটার IP হচ্ছে 10.66.34.1।
+2:06:53
+
+Instructor
+এটা হচ্ছে Facebook এর server এর IP।
+2:06:59
+
+Instructor
+Okay। First of all, আমি ধরেন Facebook এ connect করব। Okay।
+2:07:08
+
+Instructor
+প্রথমে আমি type করব computer এ www.facebook.com। Request টা করে যাবে? আমরা already জানার কথা। Request করে যাবে প্রথমে? যদি আমার cache না থাকে?
+2:07:19
+
+Instructor
+DNS server এ যাবে। Fine।
+2:07:23
+
+Instructor
+এবং DNS server আমাকে বলবে যে তুমি যে server এর সাথে connect করতে যাচ্ছো, ওটা IP হচ্ছে 10.10.168.68.15 আর
+2:07:46
+
+Instructor
+যেটা destination 10.56.34.1, 1 দিলাম না, জানাটা তো default gateway বুঝা, আমি একটা different use করি, 22 use করি।
+2:08:17
+
+Instructor
+Okay, fine, আমার source এটা।
+2:08:21
+
+Instructor
+ডিস্টিনেশন এটা। টরটরের কাছে যাবে। বললাম যে পরে পরে সে ফেসবুকের কাছে চলে গেল পাকেটটা। এখন ফেসবুক আবার রিকোয়েস্ট দিবে, রেসপন্স দিবে। ফেসবুকে রেসপন্সে কি আসলে?
+2:08:40
+
+Instructor
+সেটাকে আমি ডিফেন্ট একটা পাকেট পেপ করি।
+2:08:46
+
+Instructor
+সো ফেসবুকের রেসপন্স রিকোয়েস্ট আর ইতার বচমান ৩৬, ৩৪, ২২ আর ডিস্টিনেশন আসবে হচ্ছে ১৯২, ১৬৮, ৬৮, ১৫। এখন মিল এক সরি।
+2:09:14
+
+Instructor
+সরি কেউ কিছু
+2:09:15
+
+Speaker 3
+বলছেন? আচ্ছা, আচ্ছা ঠিক আছে।
+2:09:24
+
+Instructor
+ঠিক আছে, ঠিক আছে, ঠিক আছে। আচ্ছা। এখানে একটা ঝামেলা হয়ে গেছে না কেউ কি বুঝতে পারতেছেন? ফেসবুক যে প্যাকেটটা বাঠাবে এখানে একটা কায়নি হয়ে গেছে।
+2:09:34
+
+Speaker 6
+হ্যাঁ,
+2:09:37
+
+Instructor
+কি কায়নি হয়ে গেছে যে এই আইপিটা কেউ কেউ আকে নিয়ে করে না। হ্যাঁ,
+2:09:42
+
+Speaker 3
+হ্যাঁ, আমি বুঝছি।
+2:09:59
+
+Instructor
+আচ্ছা। সো এখানে ঝামেলা কি হয়ে গেল? এখানে ঝামেলা হয়ে গেল যে আমার
+2:10:05
+
+Instructor
+এই আইপিটা এই আইপিটা তো আমার এখানেও আছে ক্যাফেতে যে বোঝা আছে তার কাছেও আছে। সো তার মানে কিভাবে করে কমিউনিকেট করা পসিবল না?
+2:10:17
+
+Instructor
+তাহলে কি হয়? কিভাবে আইএসপি আসলে আমাদেরকে, মানে একটা দুইটা ক্যাফে ধরলাম আমরা দুজনে সেম আইপি ইউজ করি। ওকে? বাট কিভাবে আমরা সেম আইপি ইউজ করেও কমিউনিকেশন করতে পারতেছি। ওকে? এই ক্ষেত্রে আইপি যেটা, আইপি যেটা করে সেটা হচ্ছে আমাদেরকে একটা পাবলিক আইপি অ্যাসাইন করে দেওয়া আমাদের রাউটারে। ঠিক আছে? নরমালি একটা অর্গানাইজেশন
+2:10:47
+
+Instructor
+আছে, আমি নামটা ভুলে গেছি এ এন এ এ টাইপের একটা নাম আছে, আমি নামটা দেখি দাঁড়া।
+2:11:06
+
+Instructor
+আই এ এন এ। ঠিক আছে? আই কে নামে একটা অর্গানাইজেশন আছে, যারা আইপি সেল করে আরকি। প্রতিটি যতগুলো IPG করাছে এদের কন্ট্রলে। তো IPG ফর মানে টোটাল কয়টা IP করা পসিবল। দুটি গার 32টা IP করা পসিবল। তেকাছে অনেক গুলো IP। আজ টিল লিমিটের কারণ ডি঵াইস ডিজেন বাটতে। সো এজন্ন আমরা ডি঵াইস তেই যদি একটা একটা করে পাবলিক IP নিতি, উনিক IP দিয়ে দি তাহলে কখনো আমরা এটা
+2:11:36
+
+Instructor
+কাবার করতে পারো নি। এজন্ন আমাদের কি দরকার? লেয়ারিং দরকার। আছে। তো IA আনে কি করে? IA আনে হচ্ছে
+2:11:46
+
+Instructor
+IP ডিস্ট্রিবিউট করে। এটা বাংলাদেশি কোনো ISP যদি দেখতে আমি একটা ISP খুলবো। আমার কিছু IP দরকার যেটা আমি ইউজার দেরকে দিবো।
+2:11:58
+
+Instructor
+তিকাছে? তো আমি কার সাথে কোমিনিকেট করবো? আমি কোমিনিকেট করবো হচ্ছে এপনিক নাম একটা কমপানি সাথে। আটা অর্গানাইজেশন সাথে। রিজিযনাল যেটা হচ্ছে এশিযা পেসিফিক রিজিযনের IP গুলো কন্ট্রল করে।
+2:12:11
+
+Instructor
+So, ও কী করবে, আবার যখন আমি কগনিকেট করব, এথনিক বলবে যে ঠিক আছে, তুমি কিছু পলিসি আছে, কিছু রেজিস্ট্রেশন এর ব্যাপার স্যাপার আছে, ওগুলোতে গেলান না, সে আমাকে, আমি তার থেকে আইপি নেব। সে বললো যে, ঠিক আছে, তুমি এই নেটওয়ার্ক অ্যাড্রেসটা, এই রেঞ্জটা ইউস করতে পারবা।
+2:12:32
+
+Instructor
+এটা মানে কি, যে 20 ডিজিট পর্যন্ত, আমি ইভিআর এর জন্য, নেট সে এটা রাখি, 16 এটা রাখি।
+2:12:42
+
+Instructor
+অর্থাৎ, এটা মানে হচ্ছে যে, আমার যে, আমাকে 16 পর্যন্ত, এটাকে যদি আমি বাইনারিতে কনভার্ট করি, তাহলে হবে হচ্ছে,
+2:12:57
+
+Instructor
+1.111111111111 আমি তাইএসপি আমি আইপি কিনতে চাচ্ছি, আইপি রেঞ্জ। আমাকে বললো যে, ২টি বার ১৬ পরজন্ত হচ্ছে তোমার নেটওয়ার্ক অ্যাড্রেস। এই নেটওয়ার্কের আন্ডারে যতোগুলো আইপি করবে, সবগুলো তুমি ইউস করতে পারবা এবং এটা পাবলিক আইপি। এই আইপি গোনো ডুপলিকেট কারো হবে না পাবলিক ডোমেনে। অর্থাৎ এই আইপি আর কেও পাবে না। যামন ফেইস্বুকেরটা
+2:13:26
+
+Instructor
+কিন্তু একটা পাবলিক আইপি ছিল। ফেইস্বুকের সার্ভারের যে আইপিটা। লেবারি আমি ফেইস্বুকে ইউস করতে চাচ্ছি। অর্থাৎ এই ডুপলিকের আর কোনো আইপি পাওয়া জাইনা। টেকনিক যেটা করবে আমাকে একটা রেঞ্জ দিদে দে। যে এতটা আইপি তোমার রেঞ্জটা হচ্ছে ধরন ধরো এভাবে বলক দিদে দে। আইপি বলক বলে এগুলাকে। সাইজ ১৬ মানে হচ্ছে যে প্রথম ১৬ ডিজিট পরজন্ত যদি ওন বসাই, বাকি যতোটা ডিজিট থাকে ততো ডিজিট পরজন্ত আমি আমার আইপি জন্ন ততোটা ডিভাইস আমি ইউস করতে পাবো। সো আমার যদি সে যদি আমাকে ২০ দে, তার মানে হচ্ছে প্রথম ২০ ডিজিট
+2:13:56
+
+Instructor
+পরজন্ত যদি আমি ওন বসাই, একসাম যদি এখানে ওন বসাই।
+2:14:09
+
+Instructor
+Okay, so 20 digit আরেকটা হবে, এখানে আরেকটা হবে আছা। So এটুকু পর্যন্ত আমি network এর জন্য use করতে পারবো, প্রথম 20 digit, এটা ছামা network address, প্রথম 20 digit কে digital এ convert করলে, sorry, decimal এ convert করলে যেটা হয় সেটা আমার network address, বাকি এই এতটা device আমি assign করতে পারবো IP, কতটা device বাকি থাকে, 32 তে 30 বাদ দিলে যত হয়। 12, so 2T power 12 টা device আমি কি করতে পারবো?
+2:14:41
+
+Instructor
+2T power 12 টা device না, 2T power 12 টা public IP আমি assign করতে পারবো, অর্থাৎ সোজা বাংলা বলে 2T power 12 টা client কে আমি serve করতে পারবো, which is I think around,
+2:14:54
+
+Instructor
+যদি আমি এ করি, একটু একটু দেখতে, মনে 4000 something বাইটা কিছু।
+2:15:03
+
+Instructor
+Okay, আছা, তো একদিক থেকে আমি কি করবো, আমি একটা IP block কিনে নেবো। Okay, so সে আমাকে একটা block দিলো, যেটা হচ্ছে এতো, অথবা আমি আগে বললাম, synthetic এর জন্য, যদিও এতো বড় block দিয়ে না, এতো এই block তা আমি নিলাম। তার মানে প্রথম এতোটা device, এতোটা digit আমি network ইসাবে use করবো, বাকি যে 16টা digit আছে, এটা আমার block তা। তো আমার জতোগুলো device আমি assign করবো, জতোগুলো IP আমি assign করবো, আমার IP সবগুলো,
+2:15:33
+
+Instructor
+এই
+2:15:34
+
+Instructor
+এটা same হতে হবে, বাকি এগুলো আমি disband disband করে IP assign করতে পারবো।
+2:15:42
+
+Instructor
+So, ISP কাছে এখন IP আছে, public IP আছে। So, ISP কি করবে, আপনাকে একটা IP দিবে। Public IP।
+2:15:54
+
+Instructor
+যেটা হচ্ছে, ওই যে বললাম দুইটা নিগ থাকে, একটা নিগ দিয়ে আপনার বাসার internal device গুলো connect এ। আরেকটা নিক দিয়ে আপনার রাউটার হচ্ছে ওই আইএসপি যে হাব বা যে রাউটার আছে, ঠিক আছে? ওটা আইএসপি, ওই আইএসপি সাথে কানেক্ট।
+2:16:16
+
+Instructor
+তো আমরা দুই জনেই হচ্ছে এটা হচ্ছে আমার বাসা, এটা হচ্ছে আমার ক্যাফে। তো ও আমার এই ক্যাফেটা যদি এই আইএসপি কম্পার করে কমিয়ে কাছে দেনো, ও কি করে আইএসপি কি করবে? এই ক্যাফেটাকে ও আরেকটা আইপি দিতে হবে। এগুলো হচ্ছে পাবলিক আইপি
+2:16:32
+
+Instructor
+আর এগুলো হচ্ছে প্রাইভেট আইপি। তো যখন আপনার এই ডেটা প্যাকেটটা যাবে
+2:16:40
+
+Instructor
+আপনার রাউটারে, ঠিক আছে? এবং সরাই ফেলি। তো আপনার ডিভাইস থেকে এই ডেটা প্যাকেটটা আপনার রাউটারে গেল। রাউটার কি করবে জানেন? রাউটার একটা ন্যাট ইউজ করবে। যেটাকে নেটওয়ার্ক এটা ভুলে যাই আমি। ইয়ে করে নিয়েন এনএটি। NAT table ইস্যু আটা। Router কি করবে, আপনার private IP যেটা আছে, এটাকে replace করে, ওই আপনাকে ISP যে public IP টা assign করছিল না, ওই
+2:17:11
+
+Instructor
+IP টা বসাই দিবে। তার মানে এখন কি হয়ে গেছে? আপনার দুইটাই কি হয়ে গেছে, public IP হয়ে গেছে। এবং Router internally একটা NAT table maintain করবে, যে সে বলবে যে আমার 192.168.68.15 এই device এবং যেহেতু এখানে device to device communication কোন application থেকে যাচ্ছো, এটাও তাকে ইয়ে করতে হবে। তো ওই application এ port টা সে check করে রাখবে। দাম পাশেরটা হচ্ছে IP,
+2:17:42
+
+Instructor
+দাম পাশেরটা হচ্ছে port এবং এটার against এ, let's say এটা হচ্ছে port 4781। এটার against এ কি করবে? একটা table create করে রাখবে। That's it। Let's say এখানে এখানে একটা port দিবে। এই পোর্টটা হচ্ছে রাউটারের নিজের শপোর্ট 67,000 লেক্সির দিলে।
+2:18:07
+
+Instructor
+এই টেবলটা হচ্ছে রাউটার ইন্টারনালি মেইনটেইন করবে। অর্থাৎ এখন আপনার মোবাইল থেকে ধরেন আপনার কোনোটা রিপ্লেস করলেন।
+2:18:15
+
+Instructor
+এটা আপনার মোবাইল, মোবাইলের আইপি ধরেন আরেকটা। তো তখন রাউটার কি করবে?
+2:18:22
+
+Instructor
+ওই আপনার পাবলিক আইপিটাকে রিপ্লেস করে ওর নিজের যে, সরি প্রাইভেট আইপিটাকে রিপ্লেস করে ওর নিজের যে পাবলিক আইপি আছে, ওটাকে বসা দিবে। লেক্স এইটা হচ্ছে 7। এটা আপনার মোবাইলের লেক্স সে 8,000 পোর্ট থেকে আসছে।
+2:18:36
+
+Instructor
+তো আরেকটা
+2:18:40
+
+Instructor
+মানে সেম আইপিতে আরেকটা পোর্ট ধরে নিলে। লেক্স এটা আরেকটা অথবা 67,000 6 0 0 1। এটা কিন্তু আপনার রাউটারের ভিতরে হচ্ছে। আপনার রাউটার কি করতেছে? নিজে একটা টেবল মেইনটেইন করতেছে এই ট্রান্সলেশনটার জন্য। কিন্তু নেটওয়ার্ক এক্সিস ট্রান্সলেশন মেজিনেটের ফুল ফাম, মনে করছে নেটওয়ার্ক এক্সিস ট্রান্সলেশন বেটা বিকেশু. তো নেটের কাজ কি নেটের কাজের সুঝে সে একটা ওইজে প্রাইবেট টু পাবলিক ট্রান্সলেশন যেটা, যাতে বাইরের দুনিয়া আপনার এই
+2:19:09
+
+Instructor
+আইপিটা জান্তেই পারে না. বাইরের দুনিয়া জান্লে আপনাকে আপনার আইস পিজে আসাইন করছিলো ওই আইপিটা. সো আপনার রিকোস্ট যখন ফেস্বুকে গিয়ে হিট করে, ফেস্বুক কিন্তু আপনার এই ওন নাইন টু এটা জান্লেই না. ফেস্বুকের কাসে এক্সিলে জাবে হচ্ছে এটা. এবং ফেস্বুক যখন রিকোস্ট বেক করে, তকন ডেটাটা ট্রাবল করতে পারে এবং এখানে ডুকলিকেশন একনো চাস নাই কারন এগুলো হচ্ছে কি পাবলিক আইপি. এগুলা ইউনিক আইপি, এগুলা আর কারো নাই.
+2:19:37
+
+Instructor
+বুঝাদে পারস্তি?
+2:19:42
+
+Instructor
+কারো গনো
+2:19:43
+
+Speaker 3
+কনফিশন আসে? Unique public IP দেয় না, ওটা কিনে নিতো, না কিনলে আবার দেখা গেছে।
+2:19:55
+
+Instructor
+না, না, এখানে একটা confusion আছে।
+2:19:57
+
+Speaker 3
+এখানে একটা confusion আছে।
+2:19:59
+
+Instructor
+এখানে একটা confusion আছে, আইসপি সবাইকেই public IP দেয়। কিন্তু dedicated IP দেয় না। তার মানে হচ্ছে, সে কোনো guarantee দিবে না যে আপনার IP টা fixed থাকবে। হয়তো পারে configuration তার end এ যদি কোনো রাউটার rest থাক, হয়তে পারে আপনার IP টা পরবর্তীতে change হয়তো। এটা হয়ে উঠে পারে। অর্থাৎ আপনার, মানে তার range, তার range কোনটা? তার range
+2:20:24
+
+Speaker 3
+হচ্ছে
+2:20:32
+
+Instructor
+এটা।
+2:20:35
+
+Instructor
+right?
+2:20:36
+
+Speaker 2
+কোই
+2:20:41
+
+Instructor
+গেলে আমি range টা দেখান। আসো এখানে রাখি। তার range হচ্ছে এটা। কি? 100 যেটা ওই মোমেন্টে আর কারোগা সময়। ওই মোমেন্টে। ঠিক আছে? তো অন্য কেউ যদি আবার কানেক্ট হতে চায়, সে এটা আর পাবে না ওই মোমেন্টে।
+2:21:02
+
+Instructor
+বুঝাতে পারছি? বাট যদি সামহাউ ধরন আইএসপি রেন্ডে কোন একটা রিহেস্ট্রাট হলো বা সে রিকনফিগার হলো বা কিছু একটা হলো বা কানেকশন চলে গিয়ে আবার আসলো ধরন আপনার রাউটার আপনার কারেন্ট চলে গেলো। দেট সে আবার কারেন্ট আসলো। তখন আপনার রাউটার আবার আইএসপি সাথে কানেক্টেড হবে। তখন সে হয়তো দেখা গেলো যে আপনার আগের এই আইপিটা ছিলো ওইটা অন্য করেও নিয়ে চলছে। তখন আপনার তখন এখানে আরেকটা আইপি আসেন হয়ে যেটা এই রেঞ্জের মধ্যে পড়বে। সো পাবলিক আইপি বাট ডাইনামিক আইপি
+2:21:33
+
+Instructor
+যেটা ফিক্সড না। ডেডিকেটেড না। আপনি যেটা বলতেছেন ওই ডেডিকেটেড আইপি তার মানে হচ্ছে যত যাই হো আইপি আইএসপি আপনাকে ওই আইপিটা আপনাকেই দিয়ে দেবে। এটা আর কেউ পাবে না। আপনার আইএসপি যারা অন্য কাস্টমার আছে। কেউ এই আইপিটার পাবে না, ওটা আপনাকে দিদেবে। নেডিকেটার এটি কখন দরকার? ধরেন আপনে একটা ওইপসাইট পোস্ট করবেন আপনার পিছিতে। তো তাল আপনার একটা ফিক্সড আইপি দরকার, নালে তো আপনার ডিএনএস আপনার সেট করতে পারবেন না। যেমন ফেস্বুকের
+2:22:03
+
+Instructor
+এইআইপিটা ফিক্সড, ডিএনএস সার্বারে এটা ফিক্সড করা। এটা চেঞ্জ হলে কিন্তু কেউ তো ফেস্বুকে রিজ করতে পারবেন না। একটেমনে আপনে ধরেন আপনার একটা বাসার কমপিটারে একটা ওইপসাইট পোস্ট করবেন। তো সেখেত্রে আপনাকে রিজ করতে হবে একটা ফিক্সড আইপি দিয়ে বারবার কারণ ডিএনএস সার্বারে আপনার এটা সেট করতে হবে। তো সেখেত্রে আপনার ফিক্সড আইপি দরকার, আপনার ডেডিকেটার আইপি দরকার, আপনার তখন ডাইনামিক পাবলিক আইপি দিয়ে হবে না। কারণ আপনার যদি বারবার আইপিটা চেঞ্জ হতে থাকে, হোক সেটা পাবলিক, হোক সেটা এমমনটা কারো কাছে নাই। কিন্তু আগের বার আপনার ডিএনএস সার্বারে
+2:22:33
+
+Instructor
+আপনার এক বার হোছে এটা, এটা চেঞ্জ হয়ে গেছে। তার মানে ডিএনএস সার্বারে যদি আপনার এই ম্যাপিংটা চেঞ্জ হতে থাকে, যে আপনার ডোমেন নেম ধরেন আপনি মাই পরিদি ডটকম নামে একটা অ্যাড্রেস এগেন্স্টে এই আইপিটা রেজিস্টার হলো ডিএনএসে। এরপরের বার যদি রোটারি এস্টার দে কারণে DNS আছে এটা, বাট আপনার এটা চেঞ্জ হয়ে গেলে কানেকশন হয়ে গেছে এটা, তার মানে আপনাকে আর রিস্ক করতে পারবে না কেউ। তো এই ক্ষেত্রে দরকার হচ্ছে ডেডিকেটেড IP, যাতে আপনার রাউটারটা ফিক্সড থাকে, যত যাই হোক এই IP টা চেঞ্জ হবে না।
+2:23:04
+
+Instructor
+পিয়ারুসে, সো পাবলিক IP ইস নট ইক্যুয়াল টু ডেডিকেটেড IP বা ফিক্সড IP, পাবলিক IP মানে হচ্ছে যে ওই মোমেন্টে কোন একটা পার্টিকুলার মোমেন্টে ওই IP টা আর কারো সাথে ম্যাচ হবে না, ওই নেটওয়ার্কের মধ্যে।
+2:23:17
+
+Speaker 3
+তার মানে ভাই, আমার যে পাবলিক আইপিটা দেওয়া হয়েছে, তার সাথে ডেডিকেটের আইপির সাথে তেমন ডিফারেন্স নাই। শুধু হয়তোবা
+2:23:33
+
+Instructor
+ওই আইপিটা আমার যে কার দেওয়া হয়েছে ওটা ফিক্স থাকতেছে আর ডেডিকেটেডলি না দিলে এটা ফিক্স থাকতেছে। তার মানে দুইটাই পাবলি।
+2:23:57
+
+Speaker 3
+আচ্ছা, ভাই, এক ছোট করে একটা question, ধরেন
+2:24:01
+
+Instructor
+এক রাতেই গিয়ে। যেমন আপনি আরেকটা জিনিস, আপনি আপনার local network-এও কিন্তু আপনি shared আর dedicated IP করতে পারেন। আপনি router-এ ঢুকে, যেমন আপনি যদি router-টা restart off করে আবার restart করেন না, আপনার দেখবেন যে device-গুলো different different IP, মানে আপনি restart-এর আগে একটা IP থাকলে, restart করার পর যখন connect হবে, তখন যে device-টা যে IP পায়, ওই IP নিয়ে নিবে। আপনি চাইলে আপনার device-এ public, private IP ভিতরে dedicated IP করতে পারেন, যে আপনার বাসার একটা device সবসময় একটা IP-ই পাবে, ওই network-এর মধ্যে, internal network-এর মধ্যে, এটা করতে পারেন। So, দুইটা দুই power source, হ্যাঁ, কিছু বলছিলেন।
+2:24:31
+
+Speaker 3
+আচ্ছা, যদি এইটা হয়, তাহলে আমি যেটা এখন বুঝতে পারলাম, আমার ধরেন একটা ISP নান্ডারে আমরা একশো জন আছি। তার মানে সে, মানে আমরা একশো জনই থাকি, তাহলে সে আমাদের জন্য একশোটা public IP মাস্ট রাখতে হবে। shared বুঝলাম, কিন্তু একশোটা রাখতে হবে। তাহলে মানে তারা আমাদেরকে একটা IP fix করে দিলে তাদের কি সমস্যা? একই তো কথা, মানে হয়তোবা আমি যেটা use করতেছি, সেটা আমি যখন use করতেছি না, তখন আরেকজন করতেছে। কিন্তু ultimately আমরা আমাদের যদি একশো
+2:25:01
+
+Speaker 3
+জনকে connection দে, at a time একশো জনও তো internet use করতে পারে। তার মানে তার একশোটা IP মাঝবে লাগতেছে। তাহলে সে আমাকে, মানে share দেওয়ার কি দরকার? আমাকে fixed IP দিলে তো তার কোনো ক্ষতি আমি দেখতেছি না। এমন তো না, মানে এটা আরেকজন use করতে, এটার আসলে তেমন প্রয়োজনীয়তা তো নাই। আবার টাকাও নিচ্ছা।
+2:25:20
+
+Instructor
+এখানে আরেকটা ব্যাপার হয়, সেটা হচ্ছে যে অনেক সময় ISP কে তার কাছে যতটা public IP আছে, তার চেয়ে বেশি customer serve করা লাগে। Let's say ISP পাইলো হচ্ছে একশোটা address, let's say, যে সে একশোটা public IP পাইলো। কিন্তু তার customer হয়ে গেল, let's say, দশাজার জন। তো সে real time এ কি দশাজার জন serve করতে পারবে? পারবে না। সেক্ষেত্রে সে কি করে? সে এই যে এখানে যে একটা layer আছে না, এই layering এর উপর আরেকটা layering
+2:25:50
+
+Instructor
+করে।
+2:25:53
+
+Instructor
+তার মানে সে এখন দেখান এখানে নেটওয়ার্কের ভিতর নেটওয়ার্ক ইয়েত হচ্ছে, আরেকটা লেয়ারিং করে।
+2:26:00
+
+Instructor
+তখন এই যে ডিভাইসটা, এটাগুলো সিজে নেট বলে। সিজে নেট। সিজে নেট। তখন এই ডিভাইসটাকে সে কী করে এমভাবে কনফিগার করে যে
+2:26:16
+
+Instructor
+এই ডিভাইসটাতে একটা আইপি অ্যাসাইন হয়।
+2:26:19
+
+Speaker 2
+তখন আর
+2:26:22
+
+Instructor
+তখন, তখন হচ্ছে যে, সে যে পাইভার আইপি গুলো পাইছে পাবলিক আইপি গুলো এখন এই ডিভাইসটা এগেন্সটে পাবলিক আইপিটা অ্যাসাইন হয়ে যাবে। তখন আর পাবলিক আইপি আমরা পাবো না। তখন কি পাবে? তখন এই ডিভাইসটা যেভাবে সেট করা, লেস এই ডিভাইসটা আবার মনে করেন আইপি সেট করলো, ১৬৮ দোলাম বা ১৯৩ ১৬৭ ৬৮। এটাই এভাবে সে network address টা
+2:26:51
+
+Instructor
+create করলো। ঠিক আছে? অথবা এভাবে সে network
+2:26:54
+
+Speaker 3
+address টা create করলো।
+2:26:59
+
+Instructor
+তখন এই কি করছে? আরেকটা private network create করছে এবং এই যে আমাদের router যে একটা table maintain করে না,
+2:27:07
+
+Speaker 2
+তখন
+2:27:08
+
+Instructor
+এই একটা table maintain করবে conversion এর জন্য। তো এজন্য ISP আপনাকে কি করতে পারবে না। চাইল আপনি যদি extra করে pay না করেন, ও এত প্যারা নিয়ে আপনাকে একটা public IP দিবে না। কারণ ও সবসময় IP হাতে রাখতে চায়। Sorry, আপনাকে একটা dedicated IP দিবে না। কারণ ও IP সবসময় stock এ রাখতে চায়। কারণ আপনাকে যদি একটা dedicated IP দিয়ে দেয়, তার সে 100টা IP তেলো, 100টা একশো জন customer পে সে dedicated IP দিয়ে দিলো। Next তার কাছে একটা customer আসে সে কিভাবে তার করবে?
+2:27:41
+
+Instructor
+ভুঝা গেছে? কারণ তার কাছে এজন্য ISP সবসময় কি করে? ISP, IPs স্টকে রাখে। যার দরকার তাকে দে। এবং ওটার
+2:28:04
+
+Speaker 6
+জন্য সে আলাদা করে পে করতে হয়। কারণ ওই যে বললাম, সে যদি যার সবাইকে বাই ডিফল্ট দিয়ে দে, পর যদি তার কাস্টমার বাড়ে, সে
+2:28:22
+
+Instructor
+স্কেল করতে পারবে। বুঝাতে পারছি?
+2:28:42
+
+Instructor
+তাহলে, ওই যে এজন্যই নেটওয়ার্কিং এ ভাগ করে, লেয়ারিং করে, নিচে একটা। যে আমি যদি একবার একটা লেয়ারিং নিচে চলে যাই, ওই লেয়ারিং নিচে কি আসতেছে আমার আর জানার দরকার নেই। তাম যদি টপ লেয়ারিং এছে। ভিপিএস গুলাও
+2:28:52
+
+Speaker 6
+কি ভাই, মানে পাইপলিপ করা থাকে, পাবলিক আইপি আসেন করা থাকে
+2:28:57
+
+Instructor
+না?
+2:28:58
+
+Speaker 6
+ভিপিএস গুলা।
+2:28:59
+
+Instructor
+ভিপিএস, ভিপিসি, ভিপিসি কথা বলতেছেন? জি,
+2:29:02
+
+Speaker 6
+জি, জি, ভিপিসি।
+2:29:03
+
+Instructor
+আচ্ছা, হ্যাঁ, ভিপিসি গুলা আপনি, ওইটাও এমাজন কে পে করতে হবে। যদি আপনি এভাবে কন্সিডার করেন যে আপনাকে ডেডিকেটেড আইপি লাগবে, তখন সে আপনাকে এক্সট্রা পে করে আপনাকে ওইটা, ওইটা জন্য, এজন্যই তো পে করতে হয় ডেডিকেটেড আইপি জন্য, কারণ এটা লিমিটেড, আনলিমিটেড না। তো এবং বিভিন্ন organization বিভিন্ন IPS PA hold করে রাখে, যে আমি আইটটা নিয়ে রাখছি আমার, এটা আর কেউ নিতে পারবে না। আমি এটা জন্য pay করতেছি। তে হয় করে করে বিভিন্ন যা, AWD,
+2:29:33
+
+Instructor
+GCP, তারপর
+2:29:35
+
+Speaker 6
+Azure এরা কি করে?
+2:29:49
+
+Instructor
+জি, সো আপনি যদি টপ লেয়ারে চিন্তা করেন, তাহলে আপনি অল্প কিছু আইপি দিয়ে কিন্তু বিশাল একটা নেটওয়ার্ক মেইনটেইন করতে পারবেন।
+2:29:55
+
+Speaker 6
+হ্যাঁ, ইন্টারনালি সবকোলা আসলে হচ্ছে প্রাইভেটি ম্যানেজমেন্ট।
+2:30:00
+
+Instructor
+হ্যাঁ, সো আইসপি কি করছে, একশোটা আইপি নিয়ে সে মানে এক হাজার, দশ হাজার ক্লায়েন্টকে ইজিলি সার্ভ করতে পারতেছে।
+2:30:07
+
+Speaker 3
+মানে সে তো চাইলে তারলো ভাই যে একশোটা আইপি যদি নেয়, তাহলে যে সিজি এন নেট যেটা, এটা একশোটা সেটআপ করতে পারে। কারণ একটা একটা করে যদি
+2:30:15
+
+Instructor
+নেয়। সে একটা সিজিন একশোটা করলো হচ্ছে যে এই আইপি দিয়ে, তার একটা সিজিনেট সেটআপ করলো হচ্ছে আরেকটা আইপি দে। তার যে একশোটা পাবলিক আইপি, সবর নিয়ে একটা একটা সিজিনেট সেটআপ করলো। এর মধ্যে একজন দাবি করলো যে তার একটা ডেডিকেটর আইপি লাগবে। তখন সে কি করবে? তখন সে কি করবে? এই যে একটা এখান থেকে একশোটা মধ্যে একটা ওই ইউজারকে সিজিনেট না, ডিরেক্ট দিয়ে দিলো। যে ওই ইউজার যেহেতু এক্সট্রা পে করতেছে। বুঝা যাচ্ছে?
+2:30:41
+
+Speaker 3
+পি, পি জি নেট যেটা না, এইটা আসলে জানা ছিল না। এটার কারণে মানে আইসপি অল পাইপিনিয়া হাজার হাজার মানুষকে
+2:30:48
+
+Instructor
+কাজ করতে পারে। সো মনে রাখবেন নেটওয়ার্কিং এর জগত বলে, হ্যাঁ,
+2:30:52
+
+Speaker 6
+হ্যাঁ,
+2:30:53
+
+Instructor
+হ্যাঁ। সো নেটওয়ার্কিং এর জগত সফটওয়্যার জগত হচ্ছে লেয়ারিং। এক লেয়ারের উপর আরেক লেয়ার বসে বসে বসে বসে অ্যাবস্ট্রাকশন টা ক্রিয়েট করে। এবং এক লেয়ার জানে না যে আরেক লেয়ারে কি এর মানে প্রত্যেক লেয়ার তার নিচের লেয়ারটা জানে আর উপরের লেয়ারটা জানে। যেমন আমাদের এই ওএসআই মডেল ও যে আমি চিন্তা করি তাহলে ডেটা লিংকের আসলে ট্রান্সপোর্ট লেয়ারে কেসে জানা দরকার না। ও জাস্ট উপরের লেয়ার আর নিচের লেয়ার এটা কেয়ার করে। ঠিক তেমনি আপনার যদি নেটওয়ার্কিং এর জগত চিন্তা করেন যে
+2:31:23
+
+Instructor
+আমার আইসপি লেভেলে কেসে জানা দরকার না। আমার এটা জানা দরকার হচ্ছে জাস্ট উপরের লেয়ার অর্থাৎ নেটওয়ার্ক পর্যন্ত। আমার রাউটারে জানা দরকার না যে আইসপি থেকে হচ্ছে রাউটার জানান দরকার হচ্ছে সিজেনেট পর্যন্ত। সিজেনেটের কাজ হচ্ছে আইসপি পর্যন্ত। সো প্রত্যেকে তার নিচের লেয়ার আর উপরের লেয়ারটার সাথে হচ্ছে যে কমিউনিকেশন টা করে। এইভাবে করে হচ্ছে যে কোম্পানি, ডেটা বিল্ড। এখন আপনার আইএসপি ধরেন, মাল্টিপল আইএসপি আছে বাংলাদেশে। সবাই তখন একটা পার্টিকুলার, এইভাবে করে নেটওয়ার্কের বিল্ড আয়াকিছে। পার্টিকুলার হবে কানেক্টেড। দেখা গেলো যে ওখানেও একটা
+2:31:53
+
+Instructor
+একটু নেটের ইয়ে করে রাখলো। যাতে হচ্ছে যে ওই যে এইভাবেই আইপিটা বাচায়া। কারণ আইপি তো লিমিটেড। তো আমি যদি মাঝখানে অ্যাবস্ট্রাকশন লেয়ারিং না করি, টেবল বিল্ড না করি তাহলে খুব ইজিলি আইপি ফুরাই জাবে। আইপির দামো আছে, ওইজনো ওভাবে পেয়ো পারা লাগে। এই সিজনের একটা এই করবে, এখন জখন পাকেট ট্রাবেল করবে, আবা জখন ট্রাবেল বেক করবে, তখন সবসময় তারা আমার
+2:32:22
+
+Instructor
+রাউটারের ধরেন এটা, রাউটারের টেবল হচ্ছে, এটা
+2:32:29
+
+Instructor
+আর সেম একটা টেবল মেন্টেন করবে আমার সিজনের, বেলুগুলা জদের দিফ্রন্ট হবে, আমি আর এখন দিলাম না অনেক দেরি হে গেছে, জাস আমি এক জাস ইয়ে করি, সেম একটা টেবল মেন্টেন করবে। তো যখন প্যাকেট বাইরে যাবে, এই টেবলটা ইউজ করে হচ্ছে যে সে
+2:32:46
+
+Instructor
+বাইরে যাবে, আবার যখন ব্যাক আসবে, তখন ব্যাক আসার সময় তো আমার এই আইপি ধরে ব্যাক আসবে, যেহেতু এটা পাবলিক, তো ও কি করবে? যেটার থেকে ম্যাপিংটা হয়েছিল, উল্টা ডিভাইসকে নিয়ে ডিভাইসকে উল্টা দিকে রিইজ করার ট্রাই করবে। কারণ আমার কাছে তো ট্র্যাক আছে, যে কোন ডিভাইস থেকে কোন ডিভাইসটা ম্যাপিং হয়েছিল, কোন পোর্ট থেকে কোন পোর্টটা ম্যাপিং হয়েছিল।
+2:33:06
+
+Speaker 2
+নাই, তার মানে তার মানে এগুলা রাখার জন্য তো একটা আলাদা সার্ভার মেইনটেইন করা লাগে, রাইট
+2:33:12
+
+Instructor
+বে? না, এগুলো ডিভাইস ইন ডিভাইস মেইনটেইন হয়, যেমন আমার রাউটার রাউটারের ভিতরে মেইনটেইন হয়, রাউটারের নিজস্ব টেবল আছে।
+2:33:18
+
+Speaker 3
+ওই তো এখানে তার একটা মেমোরি
+2:33:21
+
+Instructor
+থাকে, প্রত্যেকটা মেমোরি থাকে।
+2:33:27
+
+Instructor
+Okay, I guess কিছুটা I think, clear বুঝতে।
+2:33:39
+
+Instructor
+এখন এখানে এটা হচ্ছে আমি briefly বুঝাইছি, আপনারা আরো detail বুঝতে হলেও যে ওই ইয়েটা follow করবেন। practical network এর এটা follow করবেন, ওখানে ওকে যেটা করছে same জিনিসই বুঝাইছে, but ভেঙে ভেঙে বুঝাইছে আর হচ্ছে example দিয়ে দিয়ে বুঝাইছে। কারণ এগুলো ভুলে যাওয়া খুব সাবাবিক। আপনি যখন এখন বুঝলেন না, যখন আপনি দুই সপ্তাহ পর, তিন সপ্তাহ পর আবার যখন দেখতে যাবেন, confusing কারণ মাথা থেকে চলে যায় concept গুলোর নিয়ম এটা।
+2:34:04
+
+Instructor
+একবার দুইবার যখন আপনি গৌতহ করবেন, তখন দেখবেন যে জিনিসটা একদম main concept টা clear হয়ে
+2:34:14
+
+Speaker 3
+গেছে। এই শব্দগুলা যদি ক্লিয়ারলি না বুঝে, একটা ওয়ার্ড ও মিস গেলে অনেক জিনিস বুঝা যায় না। ইংগ্লিশে হওয়াতে একবারে মানে বুঝতে হওয়াতে খুবই কষ্ট হয়।
+2:34:26
+
+Instructor
+এখন আই গেস কারণ এখন যেহেতু আপনি মেইন কনসেপ্টটা জানেন, মেইন কনসেপ্টটা এই ক্লাস থেকে বুঝছেন। সো এখন যদি দেখতে যান কিছু জিনিস হয়তো ইজিয়ার হবে কারণ আপনার অলরেডি মেইন কনসেপ্টটা আপনার জানা হয়ে গেছে। সো ওয়ার্ড মিস গুলো প্রভলেম হবে না কারণ আপনার মেইন হচ্ছে ওই এনিমেশন গুলা যে
+2:34:40
+
+Speaker 4
+কোনটা থেকে কোন জায়গায় কেটে
+2:35:06
+
+Speaker 4
+যাচ্ছে।
+2:35:15
+
+Speaker 4
+নেটওয়ার্ক লেয়ার আইসা,
+2:35:18
+
+Speaker 4
+না সরি, ট্রান্সপোর্ট
+2:35:19
+
+Instructor
+লেয়ার,
+2:35:21
+
+Speaker 4
+ট্রান্সপোর্ট লেয়ার, আইপি অ্যাড হয়, রাডার লিংক লেয়ার আইসা, মেক অ্যাড্রেস অ্যাড হয়, ফিজিকাল লেয়ার আইসা, বিট গুলা যায়, বিট গুলাতে সিগনাল, ভোল্টেজে
+2:35:31
+
+Instructor
+কনভার্ট, সিগনালে
+2:35:31
+
+Speaker 4
+কনভার্ট হয়। বাইনারি ডাটাটা আসলে কখন মানে,
+2:35:35
+
+Instructor
+ন্যাশনে
+2:35:36
+
+Speaker 4
+তো অ্যাডি থাকে,
+2:35:37
+
+Instructor
+তাই না? একচুয়ালি যদি বলি, বাইনারিটা আসলে ট্রান্সপোর্ট লেয়ারে বাইনারি হয়ে যায়। এটুকু জন্তো রাডাটা থাকে, ট্রান্সপোর্টেই হচ্ছে যে, রিয়াল ডাটা বাইনারিতে কনভার্ট হয়ে যায়। এগুলো যে অ্যাড হয়, এটাগুলো, এগুলো সবগুলো বাইনারিতে এড হয়। ফাইনালি ফিজিকাল লেয়ারে যেটা হয়, আমার কাছে তো বাইনারিটা আসতে, এই বাইনারিটা হচ্ছে সিগনালে কনভার্ট হয়, ফিজিকাল সিগনালে কনভার্ট হয়। এটা ট্রান্সপোর্ট লেয়ারে কনভার্ট হয়ে যায় বাইনারিতে।
+2:36:02
+
+Speaker 4
+বাট হ্যাঁ, এমনিতে আমাদের মেশিন তো বাইনারি ছাড়া কিছুই বুঝে না। তার মানে আমাদের মেশিন এডি ফাইক
+2:36:08
+
+Instructor
+তো সে। এই জন্যে বসে যে যখন এই এপলিকেশনে যতক্ষণ থাকে ততক্ষণ সেই ডেটা আমার কাছে ডেটা আসে। বাট যখন সে রেম আর ওএস লেভলে চলে গেছে, রেম তো আর ডেটা বুঝে না। রেম তো বাইনারি মেশিন। কারণ এই জিনিসগুলো তো রেমেই হচ্ছে। তাই না? সো ওএস আলে।
+2:36:24
+
+Speaker 4
+হ্যাঁ, ট্রান্সপোর
+2:36:24
+
+Instructor
+লেভেরে সে বাইনারিটা কন্ভার্ট হোয়েছে।
+2:36:26
+
+Speaker 4
+থ্যাংক ইউ। ঠিক
+2:36:29
+
+Instructor
+আছে। আওসকের ক্লাসটা অনেক কম হয়ে গেছে। বাট টপিকটা বলা ছিল এটা অনেক বিশাল টপিক। আমি জাস্ট শর্ট করে যেটুকু আনা পসিবল এটুকু জানে বুঝানো ট্রাই করছি। আরেকটা জিনিস একটু জানার রাখি পোস্ট করার আগে আপনাদের কিছু ল্যাব আপলোড হোয়েছে। একটু জানা দিতে পোস্তা আমারে। এগুলো ছে মোডিউল বেস ল্যাব না। এগুলো ছে
+2:36:51
+
+Instructor
+জাস্ট মোডিউলের বাইরে এক্সট্রা কিছু ল্যাব। এক পানিক করার দরকার না। এগুলো জাস্ট হচ্ছে আপনাকে দেয়া হোয়েছে। তো practice করতে চান করার জন্য, but আপনারা যখন milestone ঠোতে যাবেন, এগুলো automatically চলায়ে। যেমন এগুলো ছাপনে modular lab, milestone lab, এগুলো আপনাদের roadmap এ আছে, এগুলো ছাপ roadmap এর বাইরে কিছু lab দে আছে, যেমন computer network এর fundamentals, তো আজকে class যদি করে নিজেরা practice করেন, যেই যে এগুলো হচ্ছে না, data flow হচ্ছে না, ওগুলো আপনারা এই lab গুলো করে hands on দেখতে পারেন, এই যে R, R
+2:37:21
+
+Instructor
+পে কাজ আছে এখানে, R fundamentals, ঠিক আছে? তার পরে এদে layer 2 traffic forwarding setup, মানে একটা device থেকে আয়টা device এর traffic তা কিভাবে যাচ্ছে, এটা আপনারা আপনাদের PC মধ্যে, PC মধ্যে মতো lab এর মধ্যে এটাকে এই করতে পারে,
+2:37:36
+
+Instructor
+simulation করতে পারেন। So এই যে এখানে সবগুলো আছে, layer 4 কিভাবে forward হচ্ছে, layer 3 তে কিভাবে forward হচ্ছে, তারপর এই যে R কিভাবে কাজ করে, ঠিক আছে? এবং দুইটা subnet network কিভাবে routing করে নিজেদের মধ্যে, এই যে এটা দেখসলাম না, যে দুইটা router এর মধ্যে,
+2:37:53
+
+Instructor
+আমার যদি দুইটা network থাকে, এই যে এখানে দুইটা network আছে। উইথ এন্ড প্রাক রাউটার ইউজ করে কিভাবে কমিউনিকেশন করতেছে, তো এই জিনিসটাই এই ল্যাবের মধ্যে আছে। যে বিটা সাবমেট নেটওয়ার্ক রাউটার ইউজ করে কিভাবে কমিউনিকেশন করতেছে। এগুলো কিছু ল্যাব দে আছে। আমি বলব প্র্যাকটিস করার জন্য, কারণ এগুলো মজা লাগবে। যখন আপনারা থিওরিটা পড়ে, অ্যাকচুয়ালি দেখবেন যে আসলে ডেটা প্যাকেট কিভাবে দুইটা ডিভাইসের মধ্যে ট্রাভেল করতেছে ইয়ের ভিতরে। যদিও রিয়াল ডিভাইস না, এগুলো হচ্ছে ভার্চুয়াল ডিভাইস, বাট বুঝতে সুবিধা হবে। তো এই ল্যাবগুলো আপনারা যদি চান, না বুঝলেও সমস্যা নেই বলে বললাম। এগুলো হচ্ছে
+2:38:23
+
+Instructor
+ম্যান্ডাটরি না, বাট আপনারা পড়লে, যদি আপনারা অল্প কিছুও বুঝেন, 50% ও বুঝেন, এটা ইওল। বাট এগুলো আসবে। যখন আপনারা আমরা যখন মাইলস্টোন ফলো করে করে যাবো, এই টপিকগুলো আসতে থাকবে। জাস্ট দিয়ে দেওয়া হয়েছে, কারো যদি ও ক্রেম প্র্যাকটিস করতে ইচ্ছা, বা ও ক্রেম কিছু জানা ইচ্ছা, তাহলে একটু গোছো করলেন, বাট এটা আমাদের মেইন প্রোতে না, মেইন প্রোতে এগুলো আসবে। অর্থাৎ এগুলো আরো পরের টপিক, বিভিন্ন জায়গার টপিক, ওগুলো তখন আসবে।
+2:38:53
+
+Speaker 3
+হ্যাঁ,
+2:38:54
+
+Instructor
+কারণ এই র‍্যাকগুলো আমাদের রেডি আছে তো, এজন্য আমরা জাস্ট আপনাদের যদি প্র্যাকটিস করতে চান এজন্য আমরা আপুড করেছি। পরে যদি আমাদের রোডম্যাপ ফলো করতে করতে যেখানে আসে, ওইখানে আমরা এটা চেক ইন করে দেব।
+2:39:03
+
+Instructor
+ঠিক আছে, ভালো থাকবেন সবে। নেক্সট ক্লাসে দেখা হচ্ছে।
