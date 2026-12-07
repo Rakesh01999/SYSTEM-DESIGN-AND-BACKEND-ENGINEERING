@@ -1,15 +1,8 @@
 # 🔌 API Design — REST, GraphQL, gRPC, SSE, WebSocket & WebRTC
 
-> **Course:** System Design and Backend Engineering with AWS
-> **Section:** Distributed Systems Abstractions, Consistency & Failure Models → Class 2 (≈ 2 hr 3 min live class)
-> **Topic:** কোন situation-এ কোন API design / communication protocol ব্যবহার করবেন — এবং কেন
-> **Language / ভাষা:** Bengali + English (যেভাবে ক্লাসে পড়ানো হয়েছে)
-> **Sources / সোর্স:** live-class transcript (`raw content/script.txt`) · lecture screenshots (`raw content/1.png … 11.png`) · lecture note (`2 - API design.docx`)
-
-> **এই README কীভাবে পড়বেন:**
-> • **মূল অংশ** = instructor যা পড়িয়েছেন (transcript ও screenshot-এর ভিত্তিতে)।
-> • 🟦 **Supplementary** চিহ্নিত ব্লক = পাঠকের বোঝার সুবিধার জন্য যোগ করা অতিরিক্ত ব্যাখ্যা বা উদাহরণ — **ক্লাসে বলা হয়নি**।
-> • Transcript auto-generated, তাই কিছু শব্দ ভুল ধরা পড়েছে (যেমন "REST" অনেক জায়গায় "recipe", ".proto" → "ডট পোটো")। প্রসঙ্গ দেখে সংশোধন করা হয়েছে — তালিকা [§22](#22-source-notes-corrections--open-points)-এ।
+> Which API style or communication protocol to choose for a given situation, and why: REST design conventions, GraphQL, gRPC, Server-Sent Events, WebSocket and WebRTC.
+>
+> 🟦 **Supplementary** blocks mark explanations and runnable examples added for clarity; everything else follows the original lecture material.
 
 ---
 
@@ -17,7 +10,7 @@
 
 1. [Overview](#1-overview)
 2. [Learning Objectives & Outcomes](#2-learning-objectives--outcomes)
-3. [Course Orientation (ক্লাসের শুরুর আলোচনা)](#3-course-orientation-ক্লাসের-শুরুর-আলোচনা)
+3. [Context & Roadmap](#3-context--roadmap)
 4. [Core Concepts: Protocol, Client–Server, Socket](#4-core-concepts-protocol-clientserver-socket)
 5. [The Big Picture — কোন protocol কখন?](#5-the-big-picture--কোন-protocol-কখন)
 6. [REST API](#6-rest-api)
@@ -36,13 +29,13 @@
 19. [Interview Questions & Answers](#19-interview-questions--answers)
 20. [Revision Notes & Cheat Sheet](#20-revision-notes--cheat-sheet)
 21. [Key Takeaways](#21-key-takeaways)
-22. [Source Notes, Corrections & Open Points](#22-source-notes-corrections--open-points)
+22. [Notes & Caveats](#22-notes--caveats)
 
 ---
 
 ## 1. Overview
 
-**English.** The lecture is a **guided tour of API design protocols** — the different ways a client and a server (or two services) can talk to each other. It does not go deep into implementation; the instructor's stated goal is to give an *overview of which protocol to follow in which situation*, with a hands-on lab (REST vs gRPC in Node.js) to remove confusion about Protocol Buffers. The tour follows one idea: **start from the default (REST) and move to something else only when a specific problem forces you to.**
+The lecture is a **guided tour of API design protocols** — the different ways a client and a server (or two services) can talk to each other. It does not go deep into implementation; the instructor's stated goal is to give an *overview of which protocol to follow in which situation*, with a hands-on lab (REST vs gRPC in Node.js) to remove confusion about Protocol Buffers. The tour follows one idea: **start from the default (REST) and move to something else only when a specific problem forces you to.**
 
 ```
 REST  →  (problem: many round trips / over-fetching)  →  GraphQL
@@ -52,21 +45,18 @@ REST  →  (problem: continuous updates, two-way)  →  WebSocket
 REST  →  (problem: live audio/video between clients)  →  WebRTC
 ```
 
-**বাংলা।** এই ক্লাসে আমরা শিখি **API design-এর বিভিন্ন protocol** — client-server বা দুইটা service একে অপরের সাথে কীভাবে কথা বলতে পারে। Instructor-এর কথায়: আজকের উদ্দেশ্য শুধু *"কোন situation-এ কোনটা follow করব"* তার overview; implement করার সময় বিষয়গুলো আরও extensive হবে। প্রতিটা protocol-এর জন্য **কেন এলো (কোন সমস্যা সমাধানে), কীভাবে কাজ করে, drawback কী, কখন ব্যবহার/skip করবেন** — এই কাঠামোতেই এগোনো হয়েছে।
+### 🗺 Topics at a Glance
 
-### 🗺 ক্লাসের প্রবাহ (Teaching Flow)
-
-| # | বিষয় | মোটামুটি সময় |
-|:-:|-------|---------------|
-| 1 | Module 1 recap, lab/TA/AWS নির্দেশনা, milestone roadmap, student feedback | 0:00 – 32:10 |
-| 2 | Protocol কী; REST (Layer 7, HTTP, কেন popular) | 33:30 – 44:00 |
-| 3 | REST in practice: DevTools demo, resource/endpoint, verbs, naming, query parameters | 44:00 – 57:40 |
-| 4 | Complex filtering, POST-query, QUERY method (Q&A) | 57:40 – 1:04:10 |
-| 5 | REST-এর drawbacks → **GraphQL** (কেন, কীভাবে, drawback, কখন) | 1:04:10 – 1:19:30 |
-| 6 | Q&A: over-fetching, latency, **p99** | 1:19:40 – 1:23:50 |
-| 7 | **gRPC / RPC**: microservice, API gateway, binary, `.proto`; Q&A | 1:23:50 – 1:42:59 |
-| 8 | **SSE, WebSocket, WebRTC**; selection order | 1:42:59 – 1:54:40 |
-| 9 | **Lab** walkthrough (REST vs gRPC); schedule; next class | 1:54:40 – 2:03:09 |
+| # | Topic | Covers |
+|:-:|-------|--------|
+| 1 | Protocol & REST | What a protocol is; REST at Layer 7 over HTTP; why it is the default |
+| 2 | REST in practice | Resources, endpoints, verbs, naming, query parameters |
+| 3 | Complex filtering | POST-based queries and the HTTP `QUERY` method |
+| 4 | GraphQL | Why it exists, how it works, drawbacks, when to skip it |
+| 5 | Latency | Over-fetching and **p99** |
+| 6 | gRPC | Microservices, API gateway, binary Protobuf, `.proto` |
+| 7 | Real-time | Polling, **SSE**, **WebSocket**, **WebRTC** and the selection order |
+| 8 | Lab | REST vs gRPC in Node.js |
 
 ---
 
@@ -87,53 +77,37 @@ By the end you can / এই ক্লাস শেষে আপনি পার�
 
 ---
 
-## 3. Course Orientation (ক্লাসের শুরুর আলোচনা)
+## 3. Context & Roadmap
 
-> ক্লাসের প্রথম ~৩২ মিনিট API design নয় — course logistics ও roadmap। সম্পূর্ণতার জন্য সংক্ষেপে রাখা হলো (transcript + lecture note অনুযায়ী)।
+### 3.1 Prerequisites (Module 1 recap)
 
-### 3.1 Module 1 recap
+| Topic | What you should already know |
+|-------|------------------------------|
+| **Requirements → design** | How to break a requirement down into a **High-Level Design** — for example the **URL Shortener system brief** |
+| **Networking fundamentals** | TCP connections and IP assignment come back later in Docker/Kubernetes (Cluster IP, internal Pod networking and ports) |
+| **The three most important layers** | **Application (L7)**, **Transport (L4)** and **Network (L3)**; the other layers matter only in special cases |
 
-| বিষয় | instructor যা বলেছেন |
-|-------|----------------------|
-| **Module 1-এ ৪টা lab** | একটা requirement ধাপে ধাপে ভেঙে (tear down) whiteboard-এ একটা **High-Level Design**-এ আনার উদাহরণ — যেমন **URL Shortener system brief**। এগুলো "usual practical"-এর চেয়ে বেশি **interview বা architecture document**-এর জন্য |
-| **Networking fundamentals** | TCP connection, IP assignment ইত্যাদি বারবার ফিরে আসবে — Docker/Kubernetes-এ (যেমন Cluster IP, Pod-গুলোর internal network ও port design) |
-| **৩টা সবচেয়ে গুরুত্বপূর্ণ layer** | **Application (L7)**, **Transport (L4)**, **Network (L3)** — বাকি layer বিশেষ প্রয়োজনে |
-
-### 3.2 Labs ও সহায়তা
-
-- **Network simulator:** ভৌত router/switch নেই, তাই Ubuntu-র ভেতরে ছোট simulator। যেমন **ARP lab**: Host `H1`-এর **ARP cache**-এ IP → hardware (MAC) address কীভাবে থাকে, Router `R1` কীভাবে set হয় — *"আমরা তো theoretical করেছিলাম, কিন্তু আসলে ARP cache-এ কীভাবে থাকে"*।
-- **Lab sequence:** Module 1 শেষ না করে Module 2 নয় — ক্রমানুযায়ী। Module-এর বাইরের কিছু standalone lab (যেমন **Merkle Tree, Microservice Networking, Computer Network Fundamentals**) আগে আপলোড করা — **এখনই mandatory নয়**।
-- **TA support:** lab বা concept-এ আটকালে TA-কে জানান; অনেকে একই জায়গায় আটকালে সেটা live class-এ দেখানো হবে।
-- **Live class-এ lab কেন করানো হয় না:** instructor একটানা ৩ ঘণ্টায় theory শেষ করেন; lab self-explanatory।
-
-### 3.3 AWS lab ও AI-assisted learning
-
-- AWS lab-এ server activate করলে **২ ঘণ্টার temporary credentials** — সরাসরি AWS-এ practice।
-- ইংরেজি নির্দেশনা (যেমন *"create a VPC"*, *"public subnet"*) না বুঝলে: সবটা একবারে নয় — **ছোট ছোট অংশ AI tool-এ (ChatGPT/Gemini/Claude) দিয়ে বাংলায় ব্যাখ্যা চান**: "VPC কী?", "public subnet কী?" — ধাপে ধাপে। কারণ: recording/live class-এর সময় limited; AI প্রতিটা প্রশ্নে বাড়তি তথ্য দিতে পারে।
-
-### 3.4 Course Roadmap (৬ Milestone — lecture note অনুযায়ী)
+### 3.2 Course Roadmap (six milestones)
 
 ```mermaid
 flowchart LR
-    M1["M1 — System Design Overview<br/>(shallow, theoretical)"] --> M2["M2 — Software Architecture & Backend API<br/>(Node.js দিয়ে API)"]
+    M1["M1 — System Design Overview<br/>(shallow, theoretical)"] --> M2["M2 — Software Architecture & Backend API<br/>(building APIs with Node.js)"]
     M2 --> M3["M3 — Database Design<br/>(distributed DB)"]
     M3 --> M4["M4 — Distributed Building Blocks<br/>Docker · Kubernetes · RabbitMQ · Kafka"]
     M4 --> M5["M5 — Cloud Deployment<br/>(AWS System Design)"]
     M5 --> M6["M6 — Observability, Monitoring<br/>& Real-World Case Studies"]
 ```
 
-| Milestone | বিষয় |
+| Milestone | Focus |
 |-----------|-------|
-| 1 | System design overview — theoretical, গভীর practical নয় |
-| 2 | **Software architecture ও Backend API** — Node.js দিয়ে API লেখা (practical শুরু) |
-| 3 | **Database design** — ভালো design ও distributed system-এ DB কীভাবে কাজ করে |
-| 4 | **Distributed building blocks** — Docker, Kubernetes, RabbitMQ, Kafka ("এগুলো ছাড়া microservice architecture কীভাবে বানাবেন?") |
-| 5 | **AWS system design** — তৈরি করা service কীভাবে deploy ও manage |
-| 6 | **Observability/monitoring** (performance কোথায় choke করছে, **p99** response time) ও **real-world case study / project exam** (যেমন **Rate Limiter**) |
+| 1 | System design overview — theoretical |
+| 2 | **Software architecture and Backend API** — writing APIs with Node.js |
+| 3 | **Database design** — good schema design and how databases behave in distributed systems |
+| 4 | **Distributed building blocks** — Docker, Kubernetes, RabbitMQ, Kafka |
+| 5 | **AWS system design** — deploying and operating the services you build |
+| 6 | **Observability and monitoring** (finding bottlenecks, **p99** response time) and **real-world case studies** (for example a **Rate Limiter**) |
 
-- প্রতিটা milestone-এর শেষে exam/project। Instructor: *"একটা application নয়"* — microservice ৫–১০টা application হতে পারে; সবকিছু এক project-এ দেখানো যায় না।
-- 🗣 **Student feedback:** নিয়মিত assignment/quiz (marks সহ) চাওয়া হয়; instructor বলেন exam আছে কিন্তু আরও ঘন ঘন হবে, group-এ জানানো হবে; পরের meeting-এ module/milestone ভিত্তিক assignment নিয়ে আলোচনা।
-- 📝 **Study tip (class discussion):** প্রতিটা module শেষে শেখা বিষয় **নিজের ভাষায় blog আকারে লিখুন** — মনে থাকে, interview-র প্রস্তুতিও হয়।
+> 💡 **Study tip:** after each module, write up what you learned in your own words (for example as a short blog post). It improves retention and doubles as interview preparation.
 
 ---
 
@@ -225,12 +199,12 @@ flowchart TD
 - HTTP request/response-এর structure ঠিক করে দেয়:
   - **POST** → কিছু **তৈরি** করা
   - **GET** → কিছু **আনা (fetch)**
-  - **PUT** → **update** করা *(transcript-এ শব্দটা অস্পষ্ট; প্রসঙ্গে PUT/PATCH)*
+  - **PUT** → **update** করা *(PUT অথবা PATCH)*
 - Server (FastAPI/Python হোক বা Node.js) জানতে হয় request-এর ধরন কী, এবং সেই অনুযায়ী action নিতে হয় — GET এলে চাওয়া ডেটা ফেরত, POST এলে তৈরি।
 
 ![REST: Client ও Server JSON আদান-প্রদান করে; SOAP (XML) আগের standard](raw%20content/1.png)
 
-*Screenshot 1 — Instructor-এর whiteboard: **REST** মানে Client ↔ Server-এ **JSON**; ওপরে **SOAP (XML)** — আগের জনপ্রিয় API standard।*
+*Figure — Whiteboard: **REST** মানে Client ↔ Server-এ **JSON**; ওপরে **SOAP (XML)** — আগের জনপ্রিয় API standard।*
 
 ### 6.2 Data format: JSON বনাম SOAP/XML
 
@@ -279,13 +253,13 @@ sequenceDiagram
 
 ![DevTools Network tab (Fetch/XHR): frontend-এর REST call-এর তালিকা](raw%20content/2.png)
 
-*Screenshot 2 — **Chrome DevTools → Network → Fetch/XHR** ফিল্টার। সারিতে endpoint-এর নাম: `workspaces`, `collections`, `version`, `user`, `users`, `contents`, `metadata`, `unread`, `scenes?workspace=…`, `can-use-ai`, `profile`, `comments`, `library`, `last-scene` …; সবগুলো Status `200`, Type `fetch`, সাথে Size ও Time (≈ 275 ms – 1.7 s)। নিচে "33 / 136 requests, 629 kB transferred"। বাম পাশে whiteboard-এ `user` লেখা। প্রতিটা সারি = একটা **backend endpoint**-এ frontend-এর GET।*
+*Figure — **Chrome DevTools → Network → Fetch/XHR** ফিল্টার। সারিতে endpoint-এর নাম: `workspaces`, `collections`, `version`, `user`, `users`, `contents`, `metadata`, `unread`, `scenes?workspace=…`, `can-use-ai`, `profile`, `comments`, `library`, `last-scene` …; সবগুলো Status `200`, Type `fetch`, সাথে Size ও Time (≈ 275 ms – 1.7 s)। নিচে "33 / 136 requests, 629 kB transferred"। বাম পাশে whiteboard-এ `user` লেখা। প্রতিটা সারি = একটা **backend endpoint**-এ frontend-এর GET।*
 
-> 🔎 **Screenshot থেকে অতিরিক্ত পর্যবেক্ষণ:** তালিকায় `socket.io/?token=…` নামেও কিছু request (Type `xhr`) আছে — অর্থাৎ ওই app REST ছাড়াও real-time যোগাযোগের একটা library ব্যবহার করে। এটা instructor বলেননি; শুধু ছবিতে দেখা যাচ্ছে।
+> 🔎 **অতিরিক্ত পর্যবেক্ষণ (ছবি থেকে):** তালিকায় `socket.io/?token=…` নামেও কিছু request (Type `xhr`) আছে — অর্থাৎ ওই app REST ছাড়াও real-time যোগাযোগের একটা library ব্যবহার করে। এটা instructor বলেননি; শুধু ছবিতে দেখা যাচ্ছে।
 
 ![`contents` endpoint-এর JSON response (Preview tab)](raw%20content/3.png)
 
-*Screenshot 3 — `contents` endpoint-এর **Preview** ট্যাব: server-এর JSON response (`type: "excalidraw"`, `version: 2`, `source: "https://app.excalidraw.com"`, `elements`, `appState` …)। এটাই REST-এর debugging সুবিধা — যা গেল ও এলো সরাসরি পড়া যায়।*
+*Figure — `contents` endpoint-এর **Preview** ট্যাব: server-এর JSON response (`type: "excalidraw"`, `version: 2`, `source: "https://app.excalidraw.com"`, `elements`, `appState` …)। এটাই REST-এর debugging সুবিধা — যা গেল ও এলো সরাসরি পড়া যায়।*
 
 ### 6.5 REST API Design — Step by Step
 
@@ -303,13 +277,13 @@ Base URL        : https://www.poridhi.com/api/v1/
 পরের version    : https://www.poridhi.com/api/v2/        (breaking change হলে)
 ```
 
-- সব endpoint এই base link-এ জোড়া হয়; version বদলালে বাকিটা একই থাকে। ডোমেইনটা transcript-এ অস্পষ্ট ("পরিদি.com"); lecture note-এ `poridhi.com`।
+- সব endpoint এই base link-এ জোড়া হয়; version বদলালে বাকিটা একই থাকে। ডোমেইন: `poridhi.com`।
 
 #### Step 3 — HTTP Verb দিয়ে Action
 
-![Instructor-এর whiteboard: users resource-এর ওপর GET / POST / PUT-PATCH / DELETE](raw%20content/4.png)
+![Whiteboard: users resource-এর ওপর GET / POST / PUT-PATCH / DELETE](raw%20content/4.png)
 
-*Screenshot 4 — Instructor যা লিখেছেন (বাম পাশে ডানে verb-তালিকা: `GET`, `POST`, `PUT/PATCH`, `DELETE`):*
+*Figure — Whiteboard-এ (বাম পাশে ডানে verb-তালিকা: `GET`, `POST`, `PUT/PATCH`, `DELETE`):*
 
 ```http
 GET    users/                 # সব user-এর list
@@ -336,7 +310,7 @@ DELETE users/{user_id}        # নির্দিষ্ট user মুছে �
 
 ![Good vs bad naming এবং query parameter উদাহরণ](raw%20content/5.png)
 
-*Screenshot 5 — Instructor-এর whiteboard (ওপর থেকে নিচে): **ভালো** URL-গুলো → মাঝখানে **খারাপ** `/getUser`, `/createOrder` → নিচে **query parameter** উদাহরণ। (শেষ লাইনের `sort=-` লেখার মাঝপথে ধরা পড়েছে।)*
+*Figure — Whiteboard (ওপর থেকে নিচে): **ভালো** URL-গুলো → মাঝখানে **খারাপ** `/getUser`, `/createOrder` → নিচে **query parameter** উদাহরণ। (শেষ লাইনের `sort=-` লেখার মাঝপথে ধরা পড়েছে।)*
 
 | ✅ Good (noun, consistent) | ❌ Bad (URL-এ verb) |
 |-----------------------------|---------------------|
@@ -420,7 +394,7 @@ Facebook যখন mobile app scale করছিল, REST-এ একটা feed 
 - Frontend একটা **POST request**-এ **schema/query** পাঠায় — "আমার ঠিক এই এই field লাগবে।"
 - Backend সেই schema অনুযায়ী **on-demand** ডেটা এনে **এক round trip**-এ ফেরত দেয়।
 - **ফল:** এক ধাক্কায় (ক্লাসের উদাহরণে ~২০ জন) user-এর শুধু দরকারি field; অপ্রয়োজনীয় ডেটা নেই; backend-এ প্রতিবার নতুন endpoint বানানোর overhead কমে।
-- ক্লাসে instructor একটা GraphQL query screen-এ দেখিয়েছিলেন (~1:10–1:12) — "এখানে আমি choose করতে পারি" — কিন্তু সেই মুহূর্তের কোনো screenshot এই directory-তে নেই *(`raw content/6.png` ও `7.png` খালি — [§22](#22-source-notes-corrections--open-points))*। তাই নিচের diagram ক্লাসের ব্যাখ্যার ওপর আমাদের পুনর্গঠন।
+- Lecture-এ একটা GraphQL query দেখানো হয়েছিল ("এখানে আমি choose করতে পারি"), কিন্তু তার কোনো ছবি উপলব্ধ নেই। তাই নিচের diagram ব্যাখ্যার ওপর ভিত্তি করে পুনর্গঠিত।
 - Instructor-এর কথা: *"অনেক কিছু বুঝবেন না — it's fine; কীভাবে কাজ করে এটুকু বুঝলেই হবে।"*
 
 ```mermaid
@@ -509,9 +483,9 @@ Average ≈ প্রায় একই (খুব একটা বাড়ে
 
 **কেন internal call-এ REST/GraphQL ভারী?** — এগুলো **text (JSON)** ডেটা পাঠায়; সাথে **security token, header**, request/response ডেটা সামলানো — আসল ডেটার বাইরে বাড়তি জিনিস। JSON text-এর size-ও বড়। অথচ order আর payment service-এর কথাবার্তা **বাইরের কেউ কখনো দেখে না** — তাই JSON/header-এর overhead-এর দরকার নেই।
 
-![Instructor-এর whiteboard: User → API Gateway → order / products; internal .proto call](raw%20content/8.png)
+![Whiteboard: User → API Gateway → order / products; internal .proto call](raw%20content/8.png)
 
-*Screenshot 8 — Instructor-এর আঁকা architecture: **User** → **API Gateway** → **order** ও **products** service; `order` → `permission` service; প্রতিটা internal service-এর পাশে **`.proto`**, আর মাঝখানে `getPayment()` — অর্থাৎ internal call মানে **একটা function call**-এর মতো। সবকিছু একটা বড় বাক্সে = "আমার microservice distributed system"। (Instructor প্রথমে "load balancer" বলেন, পরে ওই বাক্সটাকে **API gateway** বলেন — যে বিভিন্ন service-এ request route করে এবং চাইলে request reject করতে পারে।)*
+*Figure — Architecture diagram: **User** → **API Gateway** → **order** ও **products** service; `order` → `permission` service; প্রতিটা internal service-এর পাশে **`.proto`**, আর মাঝখানে `getPayment()` — অর্থাৎ internal call মানে **একটা function call**-এর মতো। সবকিছু একটা বড় বাক্সে = "আমার microservice distributed system"। (Instructor প্রথমে "load balancer" বলেন, পরে ওই বাক্সটাকে **API gateway** বলেন — যে বিভিন্ন service-এ request route করে এবং চাইলে request reject করতে পারে।)*
 
 ```mermaid
 flowchart LR
@@ -524,7 +498,7 @@ flowchart LR
     end
 ```
 
-*(উপরের Mermaid ক্লাসের ছবি ও ব্যাখ্যার ওপর ভিত্তি করে পুনর্গঠন: Screenshot 8-এ `order → permission` ও `getPayment()` আছে; payment service-এ order-এর call-এর কথা transcript ও lecture note-এ আছে।)*
+*(উপরের Mermaid ক্লাসের ছবি ও ব্যাখ্যার ওপর ভিত্তি করে পুনর্গঠন: ছবিতে `order → permission` ও `getPayment()` আছে; payment service-এ order-এর call-এর কথা lecture note-এও আছে।)*
 
 ### 9.2 gRPC কীভাবে কাজ করে?
 
@@ -551,9 +525,9 @@ sequenceDiagram
     O-->>C: REST response — client-কে JSON-ই দিতে হয়
 ```
 
-> 🗣 **Q&A (Speaker 4):** *"Order service ভেতরে gRPC দিয়ে ডেটা আনছে, কিন্তু client-কে তো response JSON-ই দিতে হবে?"* — Instructor: **হ্যাঁ।** Client-facing response JSON; **internal communication-এ JSON দরকার নেই।**
-> 🗣 **Q&A (Speaker 7):** *".proto file service কীভাবে ব্যবহার করে? Permission service-এর ডেটা আমার DB update/সিদ্ধান্তে কীভাবে কাজে লাগে?"* — Instructor: এটা চাওয়া মানে **রূপান্তরিত হয়ে আপনার দরকারি value হয়ে আসে**; ভালো বুঝতে নিজে একটা gRPC service বানান — তাই lab (§12)।
-> 🗣 **Q&A (Speaker 7):** *".proto parse করতে হয় না?"* — Instructor: "সবকিছুই তো file" — প্রতিটা approach-এই কিছু ফাইল parse হয়; তারপর প্রশ্ন তুলেছেন: *binary parse বেশি সময় নেয়, নাকি binary parse করে JSON-এ convert করা?* (তার পরের বাক্য transcript-এ কাটা — সরাসরি উত্তর রেকর্ডে নেই; তবে সারমর্ম: JSON-এ রূপান্তরই বাড়তি খরচ, [§9.3](#93-grpc-কেন-এত-fast))।
+> 🗣 **Q&A:** *"Order service ভেতরে gRPC দিয়ে ডেটা আনছে, কিন্তু client-কে তো response JSON-ই দিতে হবে?"* — Instructor: **হ্যাঁ।** Client-facing response JSON; **internal communication-এ JSON দরকার নেই।**
+> 🗣 **Q&A:** *".proto file service কীভাবে ব্যবহার করে? Permission service-এর ডেটা আমার DB update/সিদ্ধান্তে কীভাবে কাজে লাগে?"* — Instructor: এটা চাওয়া মানে **রূপান্তরিত হয়ে আপনার দরকারি value হয়ে আসে**; ভালো বুঝতে নিজে একটা gRPC service বানান — তাই lab (§12)।
+> 🗣 **Q&A:** *".proto parse করতে হয় না?"* — Instructor: "সবকিছুই তো file" — প্রতিটা approach-এই কিছু ফাইল parse হয়; তারপর প্রশ্ন তুলেছেন: *binary parse বেশি সময় নেয়, নাকি binary parse করে JSON-এ convert করা?* (এর সরাসরি উত্তর lecture-এ স্পষ্ট নয়; সারমর্ম: JSON-এ রূপান্তরই বাড়তি খরচ, [§9.3](#93-grpc-কেন-এত-fast))।
 
 ### 9.3 gRPC কেন এত Fast?
 
@@ -590,7 +564,7 @@ REST ও GraphQL-এ **request → response → request → response** — প�
 
 ![REST = 1 new request; বিকল্প: SSE, WebSocket, WebRTC](raw%20content/9.png)
 
-*Screenshot 9 — Instructor-এর whiteboard: **"REST ⇒ 1 new request"** (প্রতি update-এ), আর যেখানে continuous real-time ডেটা দরকার সেখানে তিনটা বিকল্প: **Server-Sent Events (SSE), WebSocket, WebRTC**।*
+*Figure — Whiteboard: **"REST ⇒ 1 new request"** (প্রতি update-এ), আর যেখানে continuous real-time ডেটা দরকার সেখানে তিনটা বিকল্প: **Server-Sent Events (SSE), WebSocket, WebRTC**।*
 
 ### 10.1 সমস্যা: Polling
 
@@ -634,7 +608,7 @@ sequenceDiagram
 
 ![SSE (ওপরে, one-way, EventSource API auto-reconnect) বনাম WebSocket (নিচে, two-way)](raw%20content/10.png)
 
-*Screenshot 10 — **ওপরে SSE:** Client ← Server শুধু এক দিকে ("oneway"), নিচে লেখা **"EventSource API auto-reconnect"**। **নিচে WebSocket:** Client ↔ Server "two-way"।*
+*Figure — **ওপরে SSE:** Client ← Server শুধু এক দিকে ("oneway"), নিচে লেখা **"EventSource API auto-reconnect"**। **নিচে WebSocket:** Client ↔ Server "two-way"।*
 
 ### 10.4 Resource Cost — কেন অযথা ব্যবহার করবেন না
 
@@ -650,7 +624,7 @@ sequenceDiagram
 
 ![WebRTC: Client-গুলো প্রথমে Server-এর সাথে যোগাযোগ করে, তারপর পরস্পরের সাথে সরাসরি](raw%20content/11.png)
 
-*Screenshot 11 — Whiteboard শিরোনাম **"WebRTC peer-to-peer"**: কয়েকটা **Client** ও একটা **Server**। Client-গুলো Server-এর সাথে তীর দিয়ে যুক্ত (শুরুর সমন্বয়), আর Client ↔ Client-এর মধ্যে সরাসরি তীর (পরের ডেটা)।*
+*Figure — Whiteboard শিরোনাম **"WebRTC peer-to-peer"**: কয়েকটা **Client** ও একটা **Server**। Client-গুলো Server-এর সাথে তীর দিয়ে যুক্ত (শুরুর সমন্বয়), আর Client ↔ Client-এর মধ্যে সরাসরি তীর (পরের ডেটা)।*
 
 | বিষয় | ব্যাখ্যা |
 |-------|----------|
@@ -728,7 +702,7 @@ flowchart TD
 ### 12.2 কীভাবে চালাবেন (instructor-এর নির্দেশ)
 
 1. **নিজের PC-তে** অথবা lab-এর **browser-based VS Code**-এ কাজ করুন (দুটোর terminal একই)।
-2. `code` ফোল্ডারে গিয়ে **নতুন folder ও ফাইল** বানান — lab নির্দেশ করে `proto/user.proto`। *(transcript-এ নাম "photo"/"user.photo" শোনা গেছে — অস্পষ্ট; lecture note-এ `proto/user.proto`।)*
+2. `code` ফোল্ডারে গিয়ে **নতুন folder ও ফাইল** বানান — lab নির্দেশ করে `proto/user.proto`। *(নাম: `proto/user.proto`)*
 3. Lab যেখানে যা paste করতে বলে, সেখানে সেটা paste করুন।
 4. Terminal-এ command চালিয়ে test করুন।
 5. **শেষে latency command** চালিয়ে REST আর gRPC-র সময় তুলনা করুন (ফলাফল আপনার মেশিনের ওপর নির্ভর)।
@@ -936,7 +910,7 @@ message GetPaymentResponse { string order_id = 1; string status = 2; int64 amoun
 
 | Tool / Command | কী করে | কোথায় ব্যবহার |
 |----------------|--------|-----------------|
-| **Chrome DevTools → Network → Fetch/XHR** | frontend-এর REST call দেখায়; Preview/Response ট্যাবে JSON | REST debugging (Screenshot 2–3) |
+| **Chrome DevTools → Network → Fetch/XHR** | frontend-এর REST call দেখায়; Preview/Response ট্যাবে JSON | REST debugging (Figure §6.4) |
 | **Excalidraw** | ক্লাসে diagram আঁকার tool *(ছবিতে `app.excalidraw.com` দেখা যায়)* | whiteboard + demo app |
 | `curl -s URL` | silent GET | §13 |
 | `curl -i` | response header সহ | status line / `Content-Type` দেখতে |
@@ -1211,48 +1185,17 @@ PICK ORDER   REST → SSE (one-way live) → WebSocket (two-way) → WebRTC (P2P
 
 ---
 
-## 22. Source Notes, Corrections & Open Points
+## 22. Notes & Caveats
 
-### 22.1 Transcription সংশোধন (প্রসঙ্গ দেখে)
+- **GraphQL query syntax and the lab's `.proto` file** are not reproduced from the original material; §7 and §12 describe them conceptually, and the runnable examples in §13 are 🟦 supplementary.
+- **HTTP `QUERY` method:** it exists and accepts a request body, but caching and client-library support (for example React Query) were left unconfirmed in the lecture — verify before relying on it.
+- **WebSocket cost:** keeping a connection open consumes server resources, so avoid it unless two-way real-time communication is genuinely required.
+- **`.proto` parsing:** how `.proto` definitions are parsed and compiled is covered only partially in the lecture; §9.2 marks that gap.
+- **Lecture-note details:** the expanded REST definition, `sort=-rating`, and some comparison-table columns (for example gRPC "HTTP/2 over TCP") come from the lecture note; they are flagged in §6.5 and §11.
 
-| Transcript-এ | সংশোধন | কারণ |
-|--------------|---------|------|
-| "recipe", "রেস্ট", "রেস্টেপিআই" | **REST / REST API** | নানা জায়গায় বারবার; প্রসঙ্গ (HTTP, JSON, layer 7) স্পষ্ট |
-| "ডট পোটো", "proto.proto" | **`.proto`** | gRPC/Protobuf প্রসঙ্গ |
-| "এসএসি / SSC / ACP" | **SSE (Server-Sent Events)** | ক্লাসে full form বলা হয়েছে |
-| "N1 round trip" | **N+1 round trip** | N+1 সমস্যার বিবরণ |
-| "photo" / "user.photo" | সম্ভবত **`proto` / `user.proto`** | lecture note-এ `proto/user.proto`; প্রায় নিশ্চিত |
-| "পরিদি.com" | **poridhi.com** (lecture note অনুযায়ী) | course platform-এর নাম |
-| "দস সেকন" | **দশ সেকেন্ড** | polling interval |
-| update verb-এর অস্পষ্ট শব্দ | **PUT** (PATCH-ও) | HTTP verb তালিকা |
 
-### 22.2 Screenshot তালিকা ও ব্যবহার
-
-| ফাইল | বিষয় | কোথায় |
-|------|-------|--------|
-| `1.png` | REST (JSON) ও SOAP (XML) | §6.1 |
-| `2.png` | DevTools Network — Fetch/XHR তালিকা | §6.4 |
-| `3.png` | `contents` endpoint-এর JSON Preview | §6.4 |
-| `4.png` | `users` resource ও HTTP verb | §6.5 |
-| `5.png` | Good/bad URL ও query parameter | §6.5 |
-| `6.png`, `7.png` | **খালি (সম্পূর্ণ স্বচ্ছ) ছবি** — কিছু দেখা যায় না। সম্ভবত GraphQL-সংক্রান্ত capture, কিন্তু content নেই | ব্যবহার করা হয়নি (§7.2-এ উল্লেখ) |
-| `8.png` | API Gateway → order/products, `.proto`, `getPayment()` | §9.1 |
-| `9.png` | REST ⇒ 1 new request; SSE/WebSocket/WebRTC | §10 |
-| `10.png` | SSE (one-way) বনাম WebSocket (two-way) | §10.3 |
-| `11.png` | WebRTC peer-to-peer | §10.5 |
-
-### 22.3 Open points / সতর্কতা
-
-- **GraphQL on-screen demo** (~1:10–1:12) ও **lab page** (~1:55–2:02) transcript-এ উল্লেখ আছে, কিন্তু সংশ্লিষ্ট screenshot এই directory-তে নেই — তাই সেগুলোর বিস্তারিত (query syntax, lab command, `.proto` ফাইল) এখানে পুনর্গঠন করা হয়নি; §7 ও §12-এ শুধু ক্লাসের মৌখিক ব্যাখ্যা।
-- **HTTP `QUERY` method:** ক্লাসে বলা হয়েছে বিদ্যমান ও body নেয়; cache/React Query সাপোর্ট instructor নিজে নিশ্চিত নন।
-- **WebSocket-এর খরচ:** transcript-এ এক জায়গায় ("WebSocket আমরা করব না কারণ it is expensive") অস্পষ্ট; সারমর্ম হলো — প্রয়োজন ছাড়া ব্যবহার নয়। (lecture note-ও তাই বলে।)
-- **`.proto` parse-এর Q&A:** instructor-এর উত্তর আংশিক (প্রশ্ন তুলে পরের অংশ transcript-এ কাটা); §9.2-এ সেটা স্পষ্টভাবে চিহ্নিত।
-- **Milestone সংখ্যা/নাম:** transcript-এ monitoring-এর milestone নম্বর অস্পষ্ট; §3.4 lecture note-এর ছয়-ধাপ তালিকা অনুসরণ করে।
-- **পরের class:** এই রবিবার ক্লাস নেই (তারিখ অস্পষ্ট — "৬ তারিখ"); তার পরের রবিবারে। সম্ভাব্য বিষয় **CAP theorem** — instructor syllabus দেখে নিশ্চিত করবেন।
-- **Lecture note-এর তথ্য ব্যবহার:** REST-এর পূর্ণরূপ, `sort=-rating`, তুলনা-টেবিলের কিছু কলাম (যেমন gRPC "HTTP/2 over TCP") lecture note থেকে; transcript-এ সরাসরি নেই। তাই §6.5, §11-এ চিহ্নিত।
-
-### 22.4 যাচাই
+### Verification
 
 - §13-এর `api-demo.js` ও `size-demo.js` **Node.js v24 / Windows**-এ চালানো হয়েছে; দেখানো output আসল।
 - §13.3-এর `.proto` নমুনা **কোনো tool-এ চালানো হয়নি**।
-- 🟦 চিহ্নিত সব অংশ ক্লাসের বাইরে সংযোজন।
+- 🟦 চিহ্নিত সব অংশ মূল lecture-এর বাইরে সংযোজন।

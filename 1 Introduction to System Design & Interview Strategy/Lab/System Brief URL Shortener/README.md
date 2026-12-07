@@ -1,12 +1,6 @@
 # 📘 Lab: System Brief — URL Shortener
 
-> **Course:** System Design and Backend Engineering with AWS
-> **Module:** Introduction to System Design & Interview Strategy → Lab (capstone of Labs 1–3)
-> **Level / লেভেল:** Beginner → Intermediate
-> **Deliverable / জমা:** `system-brief.md` — একটা document, যা পড়ে নতুন engineer সরাসরি কাজ শুরু করতে পারে
-> **Stack (reference code):** Node.js · HTTP · TCP · SQLite (`node:sqlite`) · `curl`
-> **Language / ভাষা:** English + বাংলা (সহজ ভাষায়)
-> **Sources / সোর্স:** `raw content.docx` (original lab) · `System Brief URL Shortener.docx` (Bengali explainer)
+> Capstone lab: consolidate requirements, an observed network failure and a system spec into a single `system-brief.md`, with a tested Node.js reference implementation (HTTP, TCP, SQLite).
 
 > *"It is small enough to read in five minutes and start coding. Anything not listed here is out of scope for v1."*
 > — পাঁচ মিনিটে পড়া যায়, পড়েই কোড শুরু করা যায়। এখানে যা নেই, তা v1-এর বাইরে।
@@ -50,7 +44,6 @@
 
 ## 1. Executive Summary
 
-**English.**
 This lab consolidates three earlier labs into one **System Brief** for a **URL Shortener** (like bit.ly):
 
 | From | Contributes | Answers |
@@ -60,9 +53,6 @@ This lab consolidates three earlier labs into one **System Brief** for a **URL S
 | **Lab 3** — System Spec | 4 components, 2 flows, 4 APIs, 1 table, 7 decisions | **How** is it built? |
 
 The result is a short document a new engineer can read in five minutes and start building from. This README explains every line of that brief, the networking theory under it, a **tested reference implementation**, and interview-ready notes.
-
-**বাংলা।**
-এই Lab তিনটা আগের Lab-কে এক করে একটা **System Brief** বানায় — **URL Shortener**-এর জন্য (bit.ly-এর মতো)। Lab 1 বলে **কী** করতে হবে ও **কতটা ভালো**; Lab 2 দেখায় **কোথায় ভাঙে** (বাস্তব network-এ পরীক্ষা করে); Lab 3 বলে **কীভাবে** বানাতে হবে। শেষে এমন একটা সংক্ষিপ্ত document পাওয়া যায়, যা পাঁচ মিনিটে পড়ে কাজ শুরু করা যায়।
 
 ### 🎯 One-paragraph mental model
 

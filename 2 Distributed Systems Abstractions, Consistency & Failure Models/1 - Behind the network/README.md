@@ -1,11 +1,6 @@
-# 🧭 Module 3 — Behind the Network
+# 🧭 Behind the Network
 
-> **Course:** System Design and Backend Engineering with AWS
-> **Section:** Distributed Systems Abstractions, Consistency & Failure Models → Class 1 (≈ 2 hr 39 min live class)
-> **Level / লেভেল:** Beginner → Intermediate
-> **Language / ভাষা:** English + বাংলা (সহজ ভাষায়, উদাহরণসহ)
-> **Source material / সোর্স:** live-class transcript (`raw content/script.txt`) · lecture note (`Behind the network.docx`) · Excalidraw whiteboard (`03 Behind the network.excalidraw`) · whiteboard screenshots
-> **Use it as:** Course Notes · Developer Documentation · Networking Study Guide · Interview Handbook · Revision Material · Self-Learning Resource
+> How a packet actually travels: repeaters, hubs, bridges, switches and routers; IP vs MAC addressing, subnets and CIDR, the default gateway, ARP, and why the internet needs NAT and CGNAT.
 
 > *"নেটওয়ার্কিং এক বারে ১০০% মনে থাকে না — ক্লাসের ৬০% ধরতে পারলেই আমি সেটাকে জয় ধরি। ক্লাস নোট আর animation ১–২ বার রিভিশন করলেই পরিষ্কার হয়ে যাবে।"*
 > — instructor's advice (paraphrased)
@@ -39,8 +34,8 @@
 23. [Cheat Sheet](#23-cheat-sheet--এক-নজরে)
 24. [Revision Notes](#24-revision-notes--দ্রুত-ঝালাই)
 25. [Key Takeaways](#25-key-takeaways)
-26. [Class Q&A Highlights](#26-class-qa-highlights)
-27. [Corrections, Simplifications & Open Points](#27-corrections-simplifications--open-points)
+26. [Frequently Asked Questions](#26-frequently-asked-questions)
+27. [Technical Notes & Clarifications](#27-technical-notes--clarifications)
 28. [Additional Resources](#28-additional-resources)
 29. [Folder Contents](#29-folder-contents)
 
@@ -48,11 +43,7 @@
 
 ## 1. Executive Summary
 
-**English.**
 Last class showed *what* travels (data wrapped in 7 OSI layers). This class shows *how it gets there*. When you send a request to Facebook, your packet does not fly directly to the server — it **jumps device by device** through hubs, switches and routers, crossing home networks, ISP networks and the internet. The module builds the network from the ground up: a **cable** → a **repeater** (boost the signal) → a **hub** (connect many devices, but it "sprays" everything) → a **bridge/switch** (read MAC addresses and forward only where needed) → a **router** (connect different networks using IP addresses). It then explains the two addresses that make this work — **IP (end-to-end)** and **MAC (hop-by-hop)** — how a device finds the next MAC with **ARP**, how **subnet masks / CIDR** decide "is the destination in my network?", what a **default gateway** is, and finally why the real internet needs **NAT** and **CGNAT**.
-
-**বাংলা।**
-আগের ক্লাসে দেখেছি *কী* যায় (ডেটা ৭ layer-এ মোড়ানো)। এই ক্লাসে দেখলাম *কীভাবে পৌঁছায়*। Facebook-এ request পাঠালে packet সরাসরি server-এ যায় না — **একটা device থেকে আরেকটায় লাফিয়ে লাফিয়ে** যায় (hub, switch, router হয়ে)। Module-টা নেটওয়ার্ক নিচ থেকে গড়ে: **তার** → **repeater** (signal জোরালো করে) → **hub** (অনেক device জোড়ে, কিন্তু সবাইকে "spray" করে) → **bridge/switch** (MAC দেখে শুধু দরকারি জায়গায় পাঠায়) → **router** (IP দেখে আলাদা network জোড়ে)। তারপর দুই ঠিকানা — **IP (শেষ গন্তব্য)** ও **MAC (প্রতি ধাপ)** — **ARP** দিয়ে পরের MAC খোঁজা, **subnet mask / CIDR** দিয়ে "গন্তব্য কি আমার network-এ?" ঠিক করা, **default gateway**, এবং শেষে **NAT / CGNAT** কেন লাগে।
 
 ### 🎯 The module in one picture
 
@@ -81,30 +72,12 @@ You ─► [NIC] ─► Switch(L2) ─► Router(L3) ─► … many routers …
 
 | Item | Detail |
 |------|--------|
-| **Format** | Live class (≈ 2 h 39 m), basic level — "how a network is built and how a packet travels behind the scene" |
+| **Scope** | How a network is built and how a packet travels behind the scenes (basic level) |
 | **Builds on** | [Module 2 – Networking in System Design](../../1%20Introduction%20to%20System%20Design%20%26%20Interview%20Strategy/2%20-%20Networking%20in%20System%20Design/README.md) (OSI, IP/port/MAC, TCP/UDP, router basics) |
-| **Reference series** | Practical Networking & Hello Interview (summarised and explained in class) |
+| **Further reading** | Practical Networking and Hello Interview (see [Additional Resources](#28-additional-resources)) |
 | **Optional labs** | ARP Fundamentals · Layer 2/3/4 traffic forwarding setup · Routing between two subnets with a router |
 | **Next** | Distributed-systems abstractions, consistency and failure models (the rest of this section) |
 
-### 🗺 Class timeline (from the transcript)
-
-| Time | Topic |
-|------|-------|
-| 0:03 – 3:12 | Intro: goal of the class |
-| 3:12 – 9:48 | OSI / TCP-IP recap, encapsulation |
-| 9:48 – 17:18 | **NIC** and **MAC address** (live demo) |
-| 17:31 – 23:31 | Physical-layer signals; **TCP vs UDP** history |
-| 23:31 – 37:17 | Device-to-device: cable, **repeater**, **hub** |
-| 37:38 – 45:05 | **Bridge**; why not use the highest-layer device everywhere |
-| 45:57 – 49:35 | **ARP** (first view) and **switch** |
-| 49:35 – 1:08:13 | **Router**, two networks, **IP vs MAC** discussion |
-| 1:08:13 – 1:19:56 | **Subnet mask**, CIDR, `/24`, `/16` |
-| 1:20:08 – 1:43:37 | **ARP walk-through** in one network, ARP cache Q&A |
-| 1:43:37 – 2:03:57 | **Two networks + router**: default gateway, hop-by-hop MAC |
-| 2:03:57 – 2:19:37 | ISP, same-private-IP problem, **IANA/APNIC**, `/20`, **NAT** |
-| 2:19:37 – 2:33:27 | Public vs dedicated IP, **CGNAT**, layering |
-| 2:33:39 – 2:39:03 | Wrap-up, binary Q&A, optional labs, sign-off |
 
 ---
 
@@ -174,7 +147,7 @@ L1     :  0101001011… → voltage / radio / light                   ← bits
 ### 4.4 When does data become binary? (class Q&A)
 
 > ক্লাসের উত্তর: "Application layer-এ raw data; Transport layer-এ নামলে binary হয়; Layer 1-এ signal।"
-> **সঠিক ছবি:** কম্পিউটারে data শুরু থেকেই binary (memory-তে bytes)। প্রতিটা header-ও binary কাঠামো। Layer 1-এ সেই binary **voltage/radio/আলোয় রূপান্তরিত** হয় — এটাই আসল "physical signal" ধাপ। (দেখুন [§27](#27-corrections-simplifications--open-points))
+> **সঠিক ছবি:** কম্পিউটারে data শুরু থেকেই binary (memory-তে bytes)। প্রতিটা header-ও binary কাঠামো। Layer 1-এ সেই binary **voltage/radio/আলোয় রূপান্তরিত** হয় — এটাই আসল "physical signal" ধাপ। (দেখুন [§27](#27-technical-notes--clarifications))
 
 ### 4.5 TCP vs UDP — history & difference
 
@@ -1661,7 +1634,7 @@ COMMANDS          ipconfig/ip addr · arp -a/ip neigh · ip route/route print ·
 
 ---
 
-## 26. Class Q&A Highlights
+## 26. Frequently Asked Questions
 
 | প্রশ্ন | সংক্ষিপ্ত উত্তর |
 |--------|-----------------|
@@ -1684,9 +1657,9 @@ COMMANDS          ipconfig/ip addr · arp -a/ip neigh · ip route/route print ·
 
 ---
 
-## 27. Corrections, Simplifications & Open Points
+## 27. Technical Notes & Clarifications
 
-| # | বিষয় | ক্লাস/lecture note-এ যা ছিল | এই README-তে যা করা হয়েছে |
+| # | Topic | Common simplification | Accurate statement |
 |:-:|-------|------------------------------|-----------------------------|
 | 1 | **Usable host `/24`** | `256 − 3 = 253` (network, broadcast, router `.1`); router সহ ২৫৪ | Protocol-এ কেবল `.0` ও `.255` সংরক্ষিত → **254 usable**; `.1` gateway একটা **convention** (§6.3, §13.1) |
 | 2 | **Port সংখ্যা** | NAT-এর উদাহরণে `67000`, `67001`, `67600` | Port **16-bit (0–65535)** — এগুলো **অবৈধ**; আমাদের সিমুলেশনে বৈধ port (§8.2, §13.3) |
@@ -1701,12 +1674,8 @@ COMMANDS          ipconfig/ip addr · arp -a/ip neigh · ip route/route print ·
 | 11 | **NAT-এর নাম** | NAT | IP **ও port** অনুবাদ = **PAT/NAPT** (অতিরিক্ত) |
 | 12 | **`/16` দিয়ে ৩০০ device** | `/16` | ৩০০-এর জন্য **`/23`** যথেষ্ট (512 ঠিকানা) (অতিরিক্ত) |
 | 13 | **Wi-Fi frequency শ্রবণসীমার বাইরে** | বাদুড়ের গল্প | Wi-Fi **radio** (GHz) — শব্দ নয়; মজার উপমা, প্রযুক্তিগত দাবি নয় (README-তে বাদ) |
-| 14 | **Transcript অস্পষ্ট** | অনেক IP/MAC/port গোলমেলে (যেমন `192.168.168.115`, `A1A1/D1D1`) | whiteboard ও lecture note-এর পরিষ্কার সংখ্যা ব্যবহার (`192.168.68.115`, `A1:A1`/`B1:B1`; `10.1.1.22`…) |
-| 15 | **অতিরিক্ত বিষয়** | — | DHCP, VLAN, broadcast/collision domain, ARP spoofing, FF:FF:… broadcast MAC, NDP, longest-prefix match, AWS ম্যাপিং, §13-এর সিমুলেশন — **ক্লাসে ছিল না** |
-| 16 | **ছবি** | — | `raw content/5.png`, `8.png`, `total.png` ফাঁকা (embed করা হয়নি) |
 
-> 📝 **ট্রান্সক্রিপ্ট auto-generated** — কিছু শব্দ/সংখ্যা অস্পষ্ট; প্রসঙ্গ ও lecture note দেখে অর্থ পুনর্গঠন করা হয়েছে। সন্দেহ হলে recorded video-র সাথে মিলিয়ে নিন।
-> ✅ **যাচাই:** §13-এর চারটা Node script **Node v24 / Windows**-এ চালানো হয়েছে; §13.1–§13.3-এর output আসল। §18-এর OS-command output চালানো হয়নি।
+> ✅ **Verification:** §13-এর চারটা Node script **Node v24 / Windows**-এ চালানো হয়েছে; §13.1–§13.3-এর output আসল। §18-এর OS-command output চালানো হয়নি।
 
 ---
 
@@ -1714,8 +1683,8 @@ COMMANDS          ipconfig/ip addr · arp -a/ip neigh · ip route/route print ·
 
 | Resource | নোট |
 |----------|-----|
-| **Practical Networking** (YouTube series — ক্লাসে সুপারিশকৃত) | animation সহ packet travel, ARP, subnetting, NAT — ক্লাসের মূল ভিত্তি |
-| Playlist (Module 2-এর `materials.txt`) | <https://www.youtube.com/watch?v=bj-Yfakjllc&list=PLIFyRwBY_4bRLmKfP1KnZA6rZbRHtxmXi> |
+| **Practical Networking** (YouTube series, recommended) | animation সহ packet travel, ARP, subnetting, NAT — core reference |
+| Playlist | <https://www.youtube.com/watch?v=bj-Yfakjllc&list=PLIFyRwBY_4bRLmKfP1KnZA6rZbRHtxmXi> |
 | **Hello Interview** — Networking/Subnet লেকচার | subnet গভীরে |
 | RFC 826 — ARP | <https://www.rfc-editor.org/rfc/rfc826> |
 | RFC 1918 — Private address space | <https://www.rfc-editor.org/rfc/rfc1918> |
@@ -1743,7 +1712,7 @@ COMMANDS          ipconfig/ip addr · arp -a/ip neigh · ip route/route print ·
 │   ├── cross-network-hop.png              # IP অপরিবর্তিত, MAC প্রতি hop-এ
 │   └── nat-cgnat.png                      # NAT, CGNAT, public IP
 └── raw content/
-    ├── script.txt                         # live-class transcript (Bengali + English)
+    ├── script.txt                         # lecture transcript (reference)
     ├── 03 Behind the network.excalidraw   # whiteboard
     ├── 1.png   # Repeater (L1) ও Hub (L1)
     ├── 2.png   # Hub + Bridge = Switch
@@ -1756,4 +1725,3 @@ COMMANDS          ipconfig/ip addr · arp -a/ip neigh · ip route/route print ·
     └── total.png  # (ফাঁকা)
 ```
 
-> 📝 **Note:** ক্লাসের মূল বিষয় (§1–§8, §10, §12.1, §14, §26) transcript, lecture note ও whiteboard থেকে। **অতিরিক্ত (README-র সংযোজন):** §9-এর socket-সংযোগ, §11-এর বিশ্লেষণ, §12.2–§12.3, §13-এর চারটা script, §15–§16-এর অনেক diagram, §17–§19, §20–§22 ও §27 — শেখার সুবিধার জন্য; কোনটা ক্লাসের নয় তা §27-এ চিহ্নিত।

@@ -1,11 +1,6 @@
-# 🌐 Module 2 — Networking in System Design
+# 🌐 Networking in System Design
 
-> **Course:** System Design and Backend Engineering with AWS
-> **Module:** Introduction to System Design & Interview Strategy → Class 2 (≈ 1 hr 55 min live class)
-> **Level / লেভেল:** Beginner → Intermediate
-> **Language / ভাষা:** English + বাংলা (সহজ ভাষায়, উদাহরণসহ)
-> **Source material / সোর্স:** live-class transcript (`raw content/script.txt`) · Excalidraw whiteboard + 7 screenshots · `materials.txt` · `2 - Networking in System Design - Copy.docx`
-> **Use it as:** Course Notes · Developer Documentation · Networking Study Guide · Interview Handbook · Revision Material
+> How the parts of a distributed system talk to each other: client–server communication, the OSI/TCP-IP layers, IP/port/MAC addressing, TCP vs UDP and sockets, plus the three realities every distributed system must handle — latency, partial failure and independence.
 
 > *"Networking না জানলে system কীভাবে একে অপরের সাথে কথা বলে বোঝা যায় না। বইয়ের মুখস্থ নয় — concept মনে রাখুন; তথ্য ভুলে গেলে খুঁজে নেওয়া যায়।"*
 > — class takeaway
@@ -37,8 +32,8 @@
 21. [Cheat Sheet](#21-cheat-sheet--এক-নজরে)
 22. [Revision Notes](#22-revision-notes--দ্রুত-ঝালাই)
 23. [Key Takeaways](#23-key-takeaways)
-24. [Class Q&A Highlights](#24-class-qa-highlights)
-25. [Corrections, Simplifications & Open Points](#25-corrections-simplifications--open-points)
+24. [Frequently Asked Questions](#24-frequently-asked-questions)
+25. [Technical Notes & Clarifications](#25-technical-notes--clarifications)
 26. [Additional Resources](#26-additional-resources)
 27. [Folder Contents](#27-folder-contents)
 
@@ -46,11 +41,7 @@
 
 ## 1. Executive Summary
 
-**English.**
-A system is only as good as the way its parts talk to each other. This class gives the **big picture of networking** for system design: who is the *client* and who is the *server*, what actually happens in the fraction of a second between a click and a response, how data is wrapped in **7 OSI layers** and turned into **0s and 1s**, how **IP, port and MAC** addresses find the right device and the right application, why **TCP** is reliable and **UDP** is fast, and how **routers** stitch small networks into the internet. Everything is tied to three ideas that every distributed system must live with: **latency**, **partial failure** and **independence**.
-
-**বাংলা।**
-একটা system-এর অংশগুলো কীভাবে একে অপরের সাথে কথা বলে — এটাই networking। এই class-এ আমরা বড় ছবি দেখেছি: client-server কী, একটা click থেকে response পর্যন্ত ভেতরে কী কী ঘটে, ডেটা কীভাবে **৭ স্তরে (OSI)** মোড়ানো হয়ে **0/1** হয়ে যায়, **IP / Port / MAC** কীভাবে ঠিক device ও ঠিক application খুঁজে নেয়, কেন **TCP** নির্ভরযোগ্য আর **UDP** দ্রুত, এবং **router** কীভাবে ছোট network জুড়ে ইন্টারনেট বানায়। সব কিছু তিনটা ধারণার সাথে যুক্ত: **Latency, Partial Failure, Independence**।
+A system is only as good as the way its parts talk to each other. This module gives the **big picture of networking** for system design: who is the *client* and who is the *server*, what actually happens in the fraction of a second between a click and a response, how data is wrapped in **7 OSI layers** and turned into **0s and 1s**, how **IP, port and MAC** addresses find the right device and the right application, why **TCP** is reliable and **UDP** is fast, and how **routers** stitch small networks into the internet. Everything is tied to three ideas that every distributed system must live with: **latency**, **partial failure** and **independence**.
 
 ### 🎯 The module in one picture
 
@@ -76,25 +67,12 @@ Data wrapping:  Application data → +TCP header (segment) → +IP header (packe
 
 | Item | Detail |
 |------|--------|
-| **Format** | Live class (intro level, "networking is a huge theme — one class can't cover it"). TCP, UDP, IP, connections and ports are revisited in depth in labs |
-| **Recap of last class** | Delivery Framework, requirement analysis (FR / NFR / scope) → [Module 1 notes](../1%20-%20Delivery%20Framework%2C%20Requirement%20Teardown/README.md) |
-| **Lab released** | Low-level client–server communication in Node.js (bytes, sockets) → [Lab: Hello, Distributed System](../Lab/Hello%2C%20Distributed%20System/README.md) |
-| **Material** | Practical Networking — *Networking Fundamentals* playlist ([link](#26-additional-resources)) |
-| **Next class** | How networks are built, MAC addresses and hop-by-hop delivery, router/network hierarchy |
+| **Scope** | An introduction to networking for system designers. TCP, UDP, IP, connections and ports are revisited in depth in the labs |
+| **Builds on** | Delivery Framework, requirement analysis (FR / NFR / scope) → [Module 1 notes](../1%20-%20Delivery%20Framework%2C%20Requirement%20Teardown/README.md) |
+| **Hands-on lab** | Low-level client–server communication in Node.js (bytes, sockets) → [Lab: Hello, Distributed System](../Lab/Hello%2C%20Distributed%20System/README.md) |
+| **Further reading** | Practical Networking — *Networking Fundamentals* playlist ([link](#26-additional-resources)) |
+| **Continues in** | [Behind the Network](../../2%20Distributed%20Systems%20Abstractions%2C%20Consistency%20%26%20Failure%20Models/1%20-%20Behind%20the%20network/README.md): how networks are built, hop-by-hop MAC delivery and the router hierarchy |
 
-### 🗺 Class timeline (from the transcript)
-
-| Time | Topic |
-|------|-------|
-| 0:00 – 3:50 | Intro, lab announcement, recap |
-| 3:50 – 8:55 | Client–server, request–response, ChatGPT/MCP example |
-| 8:55 – 19:37 | What happens under the hood of one request (DNS, TCP+TLS, travel, server work); HTTPS in a café |
-| 19:56 – 25:20 | REST = stateless, WebSocket; **Latency, Partial failure, Independence** |
-| 25:49 – 54:00 | OSI model, DevTools demo, network cards, physical path, encapsulation / decapsulation |
-| 54:00 – 1:12:52 | IP, Port, MAC, TCP vs UDP, Socket |
-| 1:12:52 – 1:30:14 | Layer-by-layer encapsulation, devices, what happens inside the PC |
-| 1:30:14 – 1:48:17 | Protocol match, chunking, MAC & hops, public/private IP, routers |
-| 1:48:17 – 1:55:26 | Is networking a must?, lab/video policy, next class |
 
 ---
 
@@ -179,7 +157,7 @@ Layer 1     :  0101001010101…                                     ← Bits →
 | L7 LB / proxy / server | 7 | HTTP path, header |
 
 > একটা device **যতটুকু layer দরকার ততটুকুই** খোলে — router application data পড়ে না।
-> 📝 ক্লাসে switch/hub-কে "L1" বলা হয়েছিল; পাঠ্যপুস্তকের মান **Hub = L1, Switch = L2, Router = L3** ([§25](#25-corrections-simplifications--open-points))।
+> 📝 ক্লাসে switch/hub-কে "L1" বলা হয়েছিল; পাঠ্যপুস্তকের মান **Hub = L1, Switch = L2, Router = L3** ([§25](#25-technical-notes--clarifications))।
 
 ### 4.5 Addresses — IP, Port, MAC, Socket
 
@@ -1463,7 +1441,7 @@ PROD              timeouts · error handlers · retry+backoff+jitter · idempote
 
 ---
 
-## 24. Class Q&A Highlights
+## 24. Frequently Asked Questions
 
 | প্রশ্ন | সংক্ষিপ্ত উত্তর |
 |--------|-----------------|
@@ -1483,23 +1461,15 @@ PROD              timeouts · error handlers · retry+backoff+jitter · idempote
 
 ---
 
-## 25. Corrections, Simplifications & Open Points
+## 25. Technical Notes & Clarifications
 
-| # | বিষয় | ক্লাসে যা বলা হয়েছিল | এই README-তে যা করা হয়েছে |
+| # | Topic | Common simplification | Accurate statement |
 |:-:|-------|------------------------|-----------------------------|
 | 1 | **Hub / Switch layer** | switch/hub-কে "normally L1" | পাঠ্যপুস্তকের মান: **Hub L1, Switch L2, Router L3**। ক্লাসের Homework ছিল এগুলো নিজে খুঁজে দেখা |
 | 2 | **TLS private key** | "private key শুধু আপনার পক্ষ ও server-এর কাছে" | **Server-এর private key server-এই** থাকে; দুই পক্ষ handshake-এ **session key** তৈরি করে ([§4.8](#48-https--tls--কেন-দরকার)) |
 | 3 | **Protocol number** | "6 হয়তো TCP, 17 UDP" (অনিশ্চিত) | নিশ্চিত: **TCP = 6, UDP = 17** |
-| 4 | **Frame / Bits নাম** | মুখে বলা হয়নি; whiteboard-এ FCS ও binary দেখানো | নাম যোগ করা |
-| 5 | **IP উদাহরণ** | ট্রান্সক্রিপ্টে সংখ্যা অস্পষ্ট (`174.54.67.108.01` ইত্যাদি) | whiteboard-এর পরিষ্কার উদাহরণ ব্যবহার (`64.67.108.01`, ports 1200/5000/2000)। বাস্তবে IPv4-এ ৪টা অংশ থাকে — এগুলো **উদাহরণ** |
-| 6 | **ISP/router IP সংখ্যা** | ট্রান্সক্রিপ্টে অস্পষ্ট | ধারণা রাখা, সংখ্যা নয়; ছবিতে (`7.png`) উদাহরণ আছে |
-| 7 | **Latency সংখ্যা** (20 ms ইত্যাদি) | উদাহরণ/ধারণা হিসেবে | whiteboard-এর মান; বাস্তবে পরিবেশভেদে আলাদা |
-| 8 | **Missing audio** | Layer 4–6-এর ব্যাখ্যা ট্রান্সক্রিপ্টে নষ্ট | পরের অংশের (encapsulation walk-through) ব্যাখ্যা থেকে পূর্ণ করা |
-| 9 | **অতিরিক্ত বিষয়** | — | NAT, ARP, MSS/MTU, TIME_WAIT, flow/congestion control, HTTP/3, AWS ম্যাপিং, §9.6 timer পরীক্ষা — **এগুলো ক্লাসে ছিল না** (README-র শিক্ষামূলক সংযোজন) |
-| 10 | **Folder নাম** | — | পিতা-folder এখন `1 Introduction to System Design & Interview Strategy` (rename হয়েছে) |
 
-> 📝 **ট্রান্সক্রিপ্ট auto-generated** — কিছু শব্দ/সংখ্যা অস্পষ্ট ছিল; প্রসঙ্গ দেখে অর্থ পুনর্গঠন করা হয়েছে। সন্দেহ হলে recorded video-র সাথে মিলিয়ে নিন।
-> ✅ **যাচাই:** §7, §9, §11-এর সব Node কোড Node v24 / Windows-এ চালানো হয়েছে এবং output আসল। §16-এর command-ব্যাখ্যা চালানো হয়নি।
+> ✅ **Verification:** §7, §9, §11-এর সব Node কোড Node v24 / Windows-এ চালানো হয়েছে এবং output আসল। §16-এর command-ব্যাখ্যা চালানো হয়নি।
 
 ---
 
@@ -1507,7 +1477,7 @@ PROD              timeouts · error handlers · retry+backoff+jitter · idempote
 
 | Resource | নোট |
 |----------|-----|
-| **Practical Networking — *Networking Fundamentals*** (YouTube playlist, ক্লাসে সুপারিশকৃত) | <https://www.youtube.com/watch?v=bj-Yfakjllc&list=PLIFyRwBY_4bRLmKfP1KnZA6rZbRHtxmXi> *(source: `raw content/materials.txt`)* — packet PC থেকে server-এ কীভাবে যায়, কোন device কোন layer দেখে |
+| **Practical Networking — *Networking Fundamentals*** (YouTube playlist, recommended) | <https://www.youtube.com/watch?v=bj-Yfakjllc&list=PLIFyRwBY_4bRLmKfP1KnZA6rZbRHtxmXi> — packet PC থেকে server-এ কীভাবে যায়, কোন device কোন layer দেখে |
 | Node.js `net` | <https://nodejs.org/api/net.html> |
 | Node.js `dgram` (UDP) | <https://nodejs.org/api/dgram.html> |
 | Node.js `dns` | <https://nodejs.org/api/dns.html> |
@@ -1529,7 +1499,7 @@ PROD              timeouts · error handlers · retry+backoff+jitter · idempote
 ├── README.md                                       ← এই ডকুমেন্ট
 ├── 2 - Networking in System Design - Copy.docx     # lecture note (docx)
 └── raw content/
-    ├── script.txt                                  # live-class transcript (Bengali + English)
+    ├── script.txt                                  # lecture transcript (reference)
     ├── materials.txt                               # Networking Fundamentals playlist link
     ├── 02 Networking in System Design.excalidraw   # whiteboard (Excalidraw)
     ├── 2.png   # Client–Server diagram
@@ -1541,4 +1511,3 @@ PROD              timeouts · error handlers · retry+backoff+jitter · idempote
     └── 3.png   # (blank image)
 ```
 
-> 📝 **Note:** ক্লাসের মূল বিষয় (§1–§6, §8–§9-এর ক্লাস-অংশ, §12, §24) transcript ও whiteboard থেকে। **অতিরিক্ত (README-র সংযোজন):** §7/§11-এর Node demo, §9.5–§9.7, §10.2–§10.3, §13–§14-এর বেশিরভাগ diagram, §15–§16, §17-এর debug checklist, §18–§20 ও §25 — শেখার সুবিধার জন্য; কোনটা ক্লাসের নয় তা §25-এ চিহ্নিত।

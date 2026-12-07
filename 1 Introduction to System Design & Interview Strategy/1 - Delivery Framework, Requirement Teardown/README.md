@@ -1,15 +1,12 @@
-# 📘 Module 1 — Delivery Framework & Requirement Teardown
+# 📘 Delivery Framework & Requirement Teardown
 
-> **Course:** System Design and Backend Engineering with AWS
-> **Class type:** Live Class #1 (Introduction to System Design & Interview Strategy)
-> **Language / ভাষা:** English + বাংলা (সহজ ভাষায়, উদাহরণসহ)
-> **Source / সোর্স:** Live class transcript ([`raw content/script.txt`](raw%20content/script.txt)), board screenshots ([`raw content/`](raw%20content/)) and the lecture note `.docx` in this folder.
+> A structured approach to system design: the five-step delivery framework, and how to turn a vague idea into precise functional requirements, non-functional requirements (with numbers) and an explicit scope.
 
 ---
 
 ## 📑 Table of Contents / সূচিপত্র
 
-1. [Big Picture — এই ক্লাসে কী শেখা হলো?](#1-big-picture--এই-ক্লাসে-কী-শেখা-হলো)
+1. [Big Picture](#1-big-picture)
 2. [System Design Knowledge vs Interview Strategy](#2-system-design-knowledge-vs-interview-strategy)
 3. [The Delivery Framework (5 Steps)](#3-the-delivery-framework-5-steps)
 4. [HLD vs LLD](#4-hld-vs-lld-high-level-vs-low-level-design)
@@ -20,8 +17,8 @@
 9. [FR vs NFR — Side-by-Side](#9-fr-vs-nfr--side-by-side)
 10. [NFR Trade-offs (Negotiation)](#10-nfr-trade-offs-negotiation)
 11. [Scope In / Scope Out](#11-scope-in--scope-out)
-12. [Student Q&A Highlights](#12-student-qa-highlights)
-13. [How to Learn in This Course](#13-how-to-learn-in-this-course)
+12. [Frequently Asked Questions](#12-frequently-asked-questions)
+13. [How to Study This Material](#13-how-to-study-this-material)
 14. [Cheat Sheet / এক নজরে](#14-cheat-sheet--এক-নজরে)
 15. [Practice Checklist](#15-practice-checklist)
 16. [Glossary](#16-glossary)
@@ -29,7 +26,7 @@
 
 ---
 
-## 1. Big Picture — এই ক্লাসে কী শেখা হলো?
+## 1. Big Picture
 
 | # | Topic | এক লাইনে |
 |---|-------|----------|
@@ -45,7 +42,7 @@
 
 ## 2. System Design Knowledge vs Interview Strategy
 
-ক্লাসে দুইটা আলাদা skill-এর কথা বলা হয়েছে:
+দুইটা আলাদা skill আছে:
 
 | | System Design Knowledge (Depth) | Interview Strategy |
 |---|---|---|
@@ -430,7 +427,7 @@ Constraints + Dependencies মিলে ঠিক করে দেয় কী 
 
 ---
 
-## 12. Student Q&A Highlights
+## 12. Frequently Asked Questions
 
 | প্রশ্ন | সংক্ষিপ্ত উত্তর |
 |--------|-----------------|
@@ -442,21 +439,17 @@ Constraints + Dependencies মিলে ঠিক করে দেয় কী 
 
 ---
 
-## 13. How to Learn in This Course
+## 13. How to Study This Material
 
-| উৎস | অবদান | ভূমিকা |
-|------|-------|--------|
-| 🧪 **Lab** | **৮০–৯০%** | মূল জ্ঞান — *"Lab must!"* |
-| 🎥 Recorded video + Live class | ১০–২০% | Helper (theory ও আলোচনা) |
+| Activity | Why |
+|----------|-----|
+| 🧪 **Hands-on labs** | The main source of understanding — repeat them more than once instead of only following the written steps |
+| 🎥 Videos and discussion | Helpers for theory and context |
 
-**টিপস:**
-- সব lab **একাধিকবার** করুন, শুধু lab-এর লেখা follow করবেন না।
-- AI/Claude-কে প্রশ্ন করে বুঝুন। Split-screen: এক পাশে lab, অন্য পাশে AI। AI-কে diagram বানাতে বলুন, Excalidraw-তে আঁকুন।
-- Live class নিয়মিত নয় — আলোচনাভিত্তিক বিষয়ে হয়। Pure theory recorded video-তে।
-- AWS lab-এ temporary credential পাবেন (১–২ ঘণ্টার জন্য)।
-
-**পরের ধাপ:** *Requirement Teardown* (২টা session) — একটা prompt থেকে কীভাবে FR / NFR / Scope বের করতে হয় তার আরও structured অনুশীলন। Module 1-এর lab শুধু এই structure practice করা (কোনো command নেই)।
-
+**Tips:**
+- Ask an AI assistant to explain unclear parts, and keep the lab and the explanation side by side.
+- Redraw each diagram yourself (for example in Excalidraw) until you can do it from memory.
+- Practise the framework on a fresh prompt each time — **Requirement Teardown** is the structured next step for deriving FR / NFR / Scope from a single prompt.
 ---
 
 ## 14. Cheat Sheet / এক নজরে
@@ -554,7 +547,7 @@ Cost to fix : Requirements 1x · Design 5x · Coding 10x · Testing 25x · Produ
 ├── README.md                                           ← এই ডকুমেন্ট
 ├── 1 -Delivery Framework, Requirement Teardown Lecture Note.docx
 └── raw content/
-    ├── script.txt          # Live class transcript (Bengali + English)
+    ├── script.txt          # lecture transcript (reference)
     ├── Screenshot.2png.png # Delivery Framework diagram
     ├── images.png          # HLD vs LLD
     ├── Screenshot4.png     # Cost of late fixes graph
@@ -567,4 +560,3 @@ Cost to fix : Requirements 1x · Design 5x · Coding 10x · Testing 25x · Produ
     └── Screenshot1.png     # (blank image)
 ```
 
-> 📝 **Note:** The transcript is auto-generated and some Bengali words are garbled, so a few terms were reconstructed from context. Examples include "Motijheel", "GPS" and "shall". Please cross-check with the recorded video if anything looks unclear.

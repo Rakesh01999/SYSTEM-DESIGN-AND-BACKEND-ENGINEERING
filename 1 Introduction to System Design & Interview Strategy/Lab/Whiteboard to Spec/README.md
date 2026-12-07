@@ -1,12 +1,6 @@
 # 📝 Lab: Whiteboard to Spec
 
-> **Course:** System Design and Backend Engineering with AWS
-> **Module:** Introduction to System Design & Interview Strategy → Lab
-> **Level / লেভেল:** Beginner (শুরুর স্তর)
-> **Type / ধরন:** Design & Documentation lab (কোনো code লিখতে হয় না — spec লিখতে হয়)
-> **System specced:** URL Shortener (bit.ly / tinyurl / t.co-এর মতো)
-> **Language / ভাষা:** English + বাংলা (সহজ ভাষায়)
-> **Sources / সোর্স:** `raw content.docx` (original lab) · `Whiteboard to Spec.docx` (Bengali explanation)
+> Design and documentation lab: turn a whiteboard architecture of a URL Shortener into a structured system spec covering components, data flow and APIs. No code is required.
 
 > *"A good spec is one a new engineer can read once and start building from."*
 > — ভালো spec হলো এমন, যা নতুন engineer একবার পড়েই কাজ শুরু করতে পারে।
@@ -54,11 +48,7 @@
 
 ## 1. Overview / সংক্ষিপ্ত পরিচিতি
 
-**English:**
 This lab teaches you to turn a **hand-drawn whiteboard architecture** into a **structured, reviewable system spec** — a plain-text document that describes the system's **components**, **data flow** and **APIs**. The example system is a **URL Shortener**. There is no code to write; the deliverable is a spec (`system.specs.md`) clear enough that a new engineer can read it and **redraw the architecture from memory**.
-
-**বাংলা:**
-এই Lab-এ আপনি শিখবেন whiteboard-এ আঁকা architecture-কে কীভাবে **পরিষ্কার, লিখিত, review-যোগ্য spec**-এ রূপান্তর করতে হয়। Spec-এ থাকবে **component**, **data flow** ও **API**। উদাহরণ হিসেবে নেওয়া হয়েছে **URL Shortener**। এখানে code লেখা নেই — আপনার কাজ একটা spec (`system.specs.md`) লেখা, যেটা পড়ে একজন নতুন engineer পুরো architecture **মুখস্থ না করেই নিজে এঁকে ফেলতে** পারবে।
 
 ```
  Whiteboard (মাথার idea)  ──►  System Spec (লিখিত blueprint)  ──►  Code (বাস্তব software)
@@ -1400,11 +1390,7 @@ curl          -i (headers) · -s (silent) · -X POST · -H · -d · -L (follow r
 
 ## 30. Summary / সারসংক্ষেপ
 
-**English:**
 You turned a four-box whiteboard sketch of a **URL Shortener** into a **complete, reviewable spec**: four components (Client, Load Balancer, stateless App Server, Database), two flows (shorten, redirect), four APIs with exact request/response shapes and status codes, a one-table data model, nine justified design decisions, and an explicit out-of-scope list. A six-point checklist tells you when the spec is good enough for a new engineer to build from.
-
-**বাংলা:**
-আপনি whiteboard-এর ৪-box **URL Shortener** স্কেচকে একটা **সম্পূর্ণ, review-যোগ্য spec**-এ রূপান্তর করলেন: ৪টা component (Client, Load Balancer, stateless App Server, Database), ২টা flow (shorten, redirect), ৪টা API (request/response ও status code সহ), ১টা table-এর data model, ৯টা যুক্তিসহ design decision ও স্পষ্ট out-of-scope তালিকা। ছয় প্রশ্নের checklist বলে দেয় spec যথেষ্ট ভালো কিনা।
 
 > 🏁 *A good spec is one a new engineer can read once and start building from. If this document clears the checklist, it is ready to render into real code.*
 

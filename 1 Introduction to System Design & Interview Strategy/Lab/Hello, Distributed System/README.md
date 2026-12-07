@@ -1,12 +1,6 @@
 # 🛰️ Lab: Hello, Distributed System
 
-> **Course:** System Design and Backend Engineering with AWS
-> **Module:** Introduction to System Design & Interview Strategy → Lab
-> **Level / লেভেল:** Beginner (শুরুর স্তর)
-> **Duration / সময়:** ≈ 1 hr 39 min
-> **Stack:** Node.js (≥ v18) · TCP (`net` module) · Bash · Ubuntu 20.04
-> **Language / ভাষা:** English + বাংলা (সহজ ভাষায়)
-> **Sources / সোর্স:** `raw content.docx` (original lab: code, commands, outputs) · `Distributed System.docx` (Bengali explanation)
+> Hands-on lab in Node.js (TCP `net` module, Bash): build a minimal two-process system, measure latency, and deliberately break it to observe partial failure.
 
 > *"The wire makes it distributed, not the number of machines."*
 > — তার (network) টাই system-কে distributed বানায়, machine-এর সংখ্যা নয়।
@@ -44,11 +38,7 @@
 
 ## 1. Overview / সংক্ষিপ্ত পরিচিতি
 
-**English:**
 In this lab you build a tiny *distributed system* from scratch: **two independent Node.js programs** (`server.js` and `client.js`) that talk over **one TCP connection** on `127.0.0.1:4000`. Each program has its **own memory, timer and process ID (PID)**. They chat until one of them "walks away mid-sentence" — and that is exactly when the real problems of distributed systems appear.
-
-**বাংলা:**
-এই Lab-এ আপনি নিজের হাতে একটা ছোট *Distributed System* বানাবেন। দুইটা আলাদা Node.js program (`server.js` ও `client.js`) **একটা TCP connection**-এর মাধ্যমে কথা বলবে। দুই program-এর **নিজস্ব memory, timer ও PID** আছে। এরা কথা বলতে বলতে হঠাৎ একজন "চলে যাবে" — আর তখনই distributed system-এর আসল সমস্যাগুলো চোখের সামনে দেখা যাবে।
 
 ![Distributed System — Node A and Node B exchanging messages](assets/distributed-system.gif)
 
@@ -616,7 +606,7 @@ process.on("SIGINT", () => server.close(() => process.exit(0)));
 [server pid=4810] received "hello-3"
 [server pid=4810] client hung up      ← (বা idle timeout log, যেটা আগে ঘটে)
 ```
-*(শেষ দুই লাইন কোড অনুযায়ী প্রত্যাশিত আচরণ; screenshot-এ শুধু প্রথম লাইন দেখানো হয়েছে।)*
+*(শেষ দুই লাইন কোড অনুযায়ী প্রত্যাশিত আচরণ; lab-এ শুধু প্রথম লাইন দেখানো হয়েছে।)*
 
 **গুরুত্বপূর্ণ API / Concept:** `net.createServer`, `server.listen`, `socket.write`, events `data` / `end` / `error`, `setTimeout`/`clearTimeout`, **loopback**, **framing**, **idle timeout**।
 
@@ -752,7 +742,7 @@ socket.on("error", (err) => {
 | `socket.on("error")` | Connection error (যেমন `ECONNRESET`, `ECONNREFUSED`) → stderr-এ লিখে **exit 1** |
 | `fs.writeSync(2, msg)` | `process.exit()`-এর আগে error message হারিয়ে না যায় তাই **synchronous** লেখা (stderr = fd 2) |
 
-**Expected behavior (screenshot-এর output):**
+**Expected behavior (lab-এর output):**
 ```
 [client pid=5118] connected to 127.0.0.1:4000
 [client pid=5118] heard greet from server pid=4810
@@ -1294,11 +1284,7 @@ BEST PRACTICE
 
 ## 23. Summary / সারসংক্ষেপ
 
-**English:**
 You built two independent Node.js processes that talk over a single TCP connection. By measuring RTT before and after injecting a 200 ms delay you *felt* **latency**. By killing the server with `SIGKILL` while the client kept running you *saw* **partial failure**. By inspecting PIDs, timers and memory you confirmed **independence**. These three problems appear in every distributed system, and every later topic — timeouts, retries, replication, load balancing, queues, consensus — exists to handle them.
-
-**বাংলা:**
-আপনি দুইটা স্বাধীন Node.js process বানিয়ে একটা TCP connection-এ কথা বলালেন। ২০০ ms delay বসিয়ে RTT মেপে **latency** অনুভব করলেন; client চলাকালীন `SIGKILL` দিয়ে server মেরে **partial failure** দেখলেন; PID, timer ও memory আলাদা দেখে **independence** নিশ্চিত করলেন। এই তিন সমস্যা প্রতিটা distributed system-এ থাকবেই — আর পরের সব বিষয় (timeout, retry, replication, load balancing, queue, consensus) এগুলো **সামলানোর** জন্যই।
 
 > 🏁 *In this lab you turned one program into two programs on a wire. That is a distributed system.*
 
