@@ -1,0 +1,17 @@
+{
+  "name": "rpc-vs-rest",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lab 1 - RPC vs REST comparison",
+  "scripts": {
+    "rest": "node rest-server.js",
+    "grpc": "node grpc-server.js",
+    "size": "node measure-size.js"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.10.0",
+    "@grpc/proto-loader": "^0.7.10",
+    "express": "^4.19.2",
+    "protobufjs": "^7.3.0"
+  }
+}
