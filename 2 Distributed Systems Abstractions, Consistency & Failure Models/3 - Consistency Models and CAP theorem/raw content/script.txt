@@ -1,0 +1,988 @@
+Transcript
+Summary
+Templates
+
+0:58
+
+Instructor
+Hello, hello, আমার voice শোনা যাচ্ছে?
+1:02
+
+Speaker 2
+জি, শোনা যাচ্ছে।
+1:04
+
+Instructor
+আচ্ছা, hopefully screen share দেখা যাচ্ছে। Okay, so আজকে আমরা যে জিনিসটা নিয়ে discuss করবো, সেটা হচ্ছে consistency models, and এরপরে লাস্টে আমরা cap theorem নিয়ে একটু discuss করবো। আচ্ছা, so
+1:21
+
+Instructor
+consistency models discuss করার আগে, first এ আমরা তো বুঝার চেষ্টা করি যে consistency কী?
+1:32
+
+Instructor
+This is a very
+1:34
+
+Instructor
+important topic, distributed system এক্ষেত্রে। ক্যাসে? consistency টা।
+1:42
+
+Instructor
+তো আমরা আগে বুঝার চেষ্টা করি যে consistency কী?
+1:46
+
+Instructor
+So consistency হচ্ছে যে আমি যখন কোনো কিছু read করব কোন একটা distributed system এর, কাছে? So আমি let's say সেটা Facebook হতে পারে, সেটা কোনো banking system হতে পারে,
+2:03
+
+Instructor
+সেটা কোনো chat application হতে পারে, যে কোনো type এর system, যেটি distributed, সেখানে যখন আমি read করব,
+2:13
+
+Instructor
+তখন আমি আমাকে, আমি, ধরেন আমি যদি উল্টা দিক থেকে চিন্তা করি, যে আমি যদি ডে঵লাপার হই বা আমি যদি ইঞ্জিনেয়ার হই, ইউজার যখন আমার সিস্টেমটা রিড করবে, আমার সিস্টেমটা একন ডেটা রিড করবে, তাহলে আমি কিশের গারান্টি দেবো যে সে কোন ডেটা দেখতে পাবে?
+2:34
+
+Instructor
+এটা খুবি অনবিগিয়স লাগতেছে, ডেফিনিশনটি শুনতে, যখন আমরা একস্পলেন করবো তখন এটা আরো মেক সেন্স করবে. সো, কন্সিস্টেনতি মানে হচ্ছে যে ডেটা দেখানোর গারান্টি, যে তাকে, যে কারেক্ট ডেটা আমরা দেখাচ্ছি, সেটার গারান্টিটা কিশের উপর ডিপেন্ড
+2:58
+
+Instructor
+করতেছে. যখন এটা heavy read system হাবে, অনেক জন মানুষ continuously system তে read করতেছে, ঠিক আছে?
+3:25
+
+Instructor
+সে জমন Facebook, Facebook এ তো আমরা continuously আমরা news read করতেছে, আমরা video দেখতেছে, আমরা ছবি দেখতেছে, কোটি কোটি মানুষ the same time করতেছে. So এটা যদি হয়, তাহলে একটা database দিয়ে কখনো এটা serve করা possible হয়না. সমাজেদে কোনো একটা database থাকে, তাহলে আমার যেই database টা আছে, ওইটার অনেকগুলু replica আমাকে create করতে হাবে.
+4:00
+
+Instructor
+আমার database র replica আমাকে create করতে হাবে, আমি shortcut দিবিলিছে.
+4:08
+
+Instructor
+যেগুলু usually read replica.
+4:16
+
+Instructor
+রিড টেপটিকার কিউ মানে হচ্ছে, তো আমি যদি আমার নারমালি একটা সিস্টেমের কথা চিন্তা করি, তাহলে
+4:26
+
+Instructor
+রিড অপরেশন বেশি হয়, জমন ফেস্বুক ইজে রিড হেভি সিস্টম, যুটিউব রিড হেভি সিস্টম,
+4:34
+
+Instructor
+কারণ এখানে জতো তুকু ডেটার রাইট হচ্ছে, তাছে বিশে রিড হচ্ছে, নারমালি, ইউজ্যলি, এই ধরনে রিড হেভি সিস্টম যেটা করা হয়, যে কোনো একটা ডেটা বেজকে মাস্টার রাখা হয়, যেটা হচ্ছে আমার মুল ডেটাবেজ যেখানে রাইট করা হয়, এবং জখনি রাইট করা হয়, তখন ওই ডেটাগুলো রেপলিকেশন ডেটাবেজে, রেপলিকা ডেটাবেজে চলে যান। এখন জখন যুজারার রিড করবে, তখন রিড করা সমে তারা রেপলিকা ডেটাবেজ গুলো থেকে রিড করবে, তালে যেটা হবে আমার টাসটা ডিস্ট্রিবিউট হোয়েজেছে, সব ট্রাফিক আমার একটা ডেটাবেজ আসতেছে না,
+5:04
+
+Instructor
+এই ডেটাবেজে জাস্ট রাইট ট্রাফিক গুলো আসতেছে, সেগুলো রাইট করতেছে, এবং ওই আপডেট গুলা এটার জেই নিচের ডেটাবেজ আছে, সেগুলো তে চলে যাচ্ছে। So,
+5:17
+
+Instructor
+replicate হোয়ে যাচ্ছে data. তিকাছে? জখনি write হোছে, তকনি replicate হোয়ে যাচ্ছে। এখন replicate কি ভাবে হবে, বা replication টা কি ভাবে আমরা maintain করো। This is a whole other discussion, জে কি ভাবে replicate করলে আমি কোনো data miss হবার chance নাই, বা কিছু হবার chance নাই। But এখন আমরা যেটা দেখো, সেটা হোছে যে আমার তো ধরে নিবো যে আমার database application হোছে। তিকাছে? এবং user এখন তেকে write রিড করতেছে, আর এখানে data write হোছে।
+5:45
+
+Instructor
+So, এখন যদি কোনো user request করে, let's say যে আমার একটা data এখানে আছে, just for example ধরলাম যে একটা international banking system, বা international payment app, তেপাল বা যেখানে heavy user base আছে, বা wise, যেখানে ওখানে একটা user এর account এর balance হলো 100। তিকাছে?
+6:12
+
+Instructor
+এখন balance hundred সে কি করলো balance টাকে update করে hundred থেকে
+6:18
+
+Instructor
+বা কোনো কারণে কোনোটা payment হইসে hundred থেকে balance টা update হয়ে 50 তে চলে গালো.
+6:27
+
+Instructor
+এটা কোন জাগা হলো এটা এখানে হলো. আমার এই জে write database সেখানে.
+6:37
+
+Instructor
+এখন master database সে সে write করলো. But read হবে
+6:44
+
+Instructor
+replication গুলু থেকে. Okay. তো
+6:49
+
+Instructor
+আমার distributed system যেটা হয় database গুলা হতে পারে যে বিভিন্ন machine এ বিভিন্ন region ছডায় থাকতে পারে. Okay.
+6:59
+
+Instructor
+পথবাদ
+7:02
+
+Instructor
+payment হল হইসে আমার লেসে কোনাক তার কোনাকটা subscription আসে. অনেকটা অ্যাপলিকেশনে, এসে Netflix subscription আসে, সেকি হোতেছে তার Wise account তাকে payment, তার Wise card টা এট করে এসে Netflix. So Netflix এট করার কারণে প্রতি মাশে মাশে তার থেকে তাকা কাট. So জখন, let's say, 12 ডলার প্রতি মাশে তার থেকে কাট দে. So সেপ্টেম্বর মাশ জুকলো, তার payment কাটলো, Netflix কেটে নিলো, এখান থেকে.
+7:31
+
+Instructor
+এবং এটা এই database আপলেট হলো, যে এখান আমি write করতে সি, ওই database আপলেট হলো.
+7:39
+
+Instructor
+And
+7:42
+
+Instructor
+এরপর, যে user এর তাকা কাটসে, সে তার balance check করতে জাছে, সে balance check করার সমে read করে, যেকনটা replica database থেকে, সেটা থেকে read করলো. এখন, চিন্তা করেন, যে ধরেন, যে write data আসে, যে এখান write বা master database আসে, সেটা একটা জাগে আসে, replica হচ্ছে, ধরেন, এটা অন্য একটা server বা অন্য একটা PC তে আসে. এখন Network communication হচ্ছে unpredictable. আপনে কখনোই বলতে পারবেন
+8:12
+
+Instructor
+না যে কখন কি হয়. যেমন আপনি ধরেন কখনো guarantee করতে পারবেন না যে আপনার একটা trust bit আপনার packet পাঠালেন, packet টা গিয়ে একটা নিদেশ্র সংমদে ফেরত আজ্বে.
+8:41
+
+Instructor
+আমরা probability বলতে পারে যে হেইটা আশা চ ঠিক আছে, যত কম সময় হোক টাইম লাগবে।
+9:09
+
+Instructor
+এখন দেখা গেলো যে যূজার যদি এই ডিবিটা চেক করে, অথে যূজার তার অকাউন্ট ব্যালেন্স চেক করে, এবং এই ডিবি থেকে রাইট করে, যদি ততক্ষণে আমার রেপলিকেশনটা আপডেট না হয়, তেছতে এখানে আমার 90 হলো, 100 থেকে,
+9:29
+
+Instructor
+এখানে স্টিল আমার 100 আছে,
+9:35
+
+Instructor
+এখানে স্টিল আমার 100 আছে, এখানে স্টিল আমার 100 আছে, ঠিক আছে, এটা হচ্ছে আমার ব্যালেন্স।
+9:45
+
+Instructor
+সো এখানে 90 আপডেট হোয়ে গেছে, এটা এখনো আগের পুরান ডেটা, এটা এখনো পুরান ডেটা, এখনো পুরান ডেটা, এখন এই 90 টা এই তিনটা রেপলিকেশনে কপি হোতে হবে, রেপলিকার ডেটাবেজে কপি হোতে হবে, যে ডেটাটা আমার আপডেট হোতে হবে। এখন এই আপডেটটা হওয়ার আগে যদি যুজার তার অকাউন্ট ব্যালেন্স চেক করে তাহলে সে কত দেখতে পাবে? মস্ট সে হান্ডেড দেখতে পাবে. ঠিকাছে? Which is not a real
+10:12
+
+Instructor
+data তার actual data না. কারণ তার already কিন্তু data আপডেট হয়েছে.
+10:19
+
+Instructor
+এখন এটাই হচ্ছে যে consistency যে আমি তাকে কোন data টা দেখাবো? তাকে কি যেটা আমার কাছে আছে ওইটাই দেখাবো? নাকি আমি wait করাবো তাকে যতক্ষণ না পরজন্ত এই data টা এই replica তে update হয় সেটা. তো এই জিনিসটা এই এই যে data দেখানোর guarantee আছে তাকে আমি কট্টু consistent data দেখাবো. কারণ এটা তো inconsistent data. কারণ সে যদি এখন তার এখানে পেমেন্ট তার থেকে দস ডলার
+10:49
+
+Instructor
+কেটে নিসে, তার নাইটি ডলার হয়ে গেছে, কিন্তু সে যদি ডেটা রিট করে সে দেখবে তার কাসে একসো ডলার আসে। তো এটা তো ইনকন্সিস্টেন্ট কারণ তার ধরেন সে অলেডি মেল পেয়ে গেছে নেটকিপ্সের কাসেকে যে তাকে নপোই ডলার কাসেকে দস ডলার ডিটাট করা হসেতা, সাপ্সক্ষন পিকেটে নামে সে অলেডি নেটকিপ্সের কাসেকে মেল পেয়ে গেছে, কিন্তু তার ডেটাবেজ রিট করতে গিয়ে দেখা যে তার
+11:19
+
+Instructor
+এখন আ হান্ডেড ডলার। তো এখন এটা তো কন্সিস্টেন্ট না। তো এই কন্সিস্টেন্ট না। কারণ এখানে কোনো yes no নাই যে তাকে হান্ডেট ডলার দেখানো যাবে কি দেখানো যাবে না।
+11:50
+
+Instructor
+এটা কমপ্লিটলি ডিপেন্ড করবে আমার reuse case এর উপর বা আমার business logic এর উপর। So আমাকে এটা find out করতে হবে যে তাকে inconsistent data দেখালে আমার কতটুক খতি হচ্ছে বা কতটুক লাভ হচ্ছে সেটা।
+12:09
+
+Instructor
+এবং find out করে এরপর আমার systemটা ওভাবে design করতে হবে যে আমি কি inconsistent data দেখাবো নাকি consistent data দেখাবো। এবং প্রশ্ন আসতে পারে যে কেন আমি তাকে inconsistent দেখাবো। consistent data দেখালে সমস্যাটা কি? সমস্যা আছে। সব system এ আসলে আমি যদি সব সময় consistent data দেখাতে যাই তাহলে আমার অনেক system fail করবে। So আমরা ওই দিক কাছনে আসতে যাবো।
+12:39
+
+Instructor
+তারে consistency, এটা গেল consistency, আর consistency model টাকি, consistency model হচ্ছে একটা rule book,
+12:47
+
+Instructor
+যেটা define করে, যে আমি user কে কোন data দেখাবো, based on data update, বা continuous data update হচ্ছে আমার, উইটার উপর depend করা আমি user কে কোন ধরনে data দেখাবো, এটাই হচ্ছে consistency model.
+13:03
+
+Instructor
+So,
+13:06
+
+Instructor
+এখন আমাদের consistency model কেন দরকার? সেটা বলি। So, আমাদের যে distributed system আছে, আমরা যদি distributed system design করি, তো এটার কিছু characteristic আছে।
+13:27
+
+Instructor
+আমরা কোন একটা system কে distributed কেন করি? তো আমরা monolith বা একটা just single data,
+13:35
+
+Instructor
+database, single backend, single content দিএ কেন করি না? আমরা করি, প্রথম যেটা রিজন, সবচেয়ে মেইন রিজন সেটাছে হাই অভেলেবিলিটি ডুনি।
+13:46
+
+Instructor
+কারন, ধরেন, ফেস্বুক যদি ডিস্ট্রিবিটেট না করতো তাদে সিস্টেমটা, তাহলে US-র মানুষ যতো ফাস্ট, যদি US-র সার্বার থাকে, ওখানে মানুষ যতো ফাস্ট যেটা রিড করতে পারতে সে, আমরা ওই সার্঵িসটা, ওই অতো কম লেটেনসি পেতাম না, আমাদের অনেক বেশি টাইম লাগতো, বা আমরা এতো স্মুস সার্঵িসটা পেতাম না, এই জনো কি করতো সে ওদের পুরা রিজন ভাক করে ফেলতে সে, বিভিনো
+14:15
+
+Instructor
+জাগ
+14:36
+
+Instructor
+আমার ডেটা,
+14:39
+
+Instructor
+আমি সবচেপ ফাস্ট পাবো সিঙাপুর সার্বার থেকে। সো ওইখানে আমার ডেটাটে লেপলিকা দরকার। এবং US সার্বারে কি আমার ডেটা লেপলিকা অপলিকেশনে আসে। কিন্তু জখন ডেটা আপডেট হবে, ফেস্বুক এটা স্টাই করবে যাতে সিঙাপুরের আপডেটটা, সিঙাপুরের অপলিকেশনটা তাতারি হয়। কারন যেতো আমি বাংলাদেশে এবং আমি
+15:05
+
+Instructor
+সিঙাপুর সার্বার থেকে আমার আকাউনটা আতে, আকাউন তো ফেস্বুকে মেইন সার্বার আতে, পাট সিঙাপুর কাছে আমাদের আমরা ইন্টেরনের সাথে কানেক্টে সিঙাপুরে থ্রোতে, সাবমেইন কেবল দিয়ে।
+15:35
+
+Instructor
+সিঙাপুর সার্ভারের রিভিউন্টার তো ওখানে যাতে হাইলি অভিলেবল থাই, তালে যতা হবে আমার ফ্রেন্ডরা জখন আমি কোনো কিছে অপ্ডেট
+15:49
+
+Instructor
+করবো, জখন আমি কোনো কিছে
+16:17
+
+Instructor
+আপত So, এগুলো হচ্ছে decision, এগুলো কখনো, এখানে কখনো yes, no বা 100% correct, 100% wrong হয়না। এখানে trade off করতে হয়। আছা, তালে আমার একটা mole distributed system কেন করতে হয়? আমার high availability জন্য, যাতে region এর কারণ
+16:47
+
+Instructor
+পিথিবে একটা বিশাল জাগা, region এ ভাগ করা। So, আমাকে region wise চিন্তা করতে হবে, যাতে দিভিন্ন region মানুষ ওই জাগাই first service টা পায়।
+16:58
+
+Instructor
+তারপর হচ্ছে better performance।
+17:06
+
+Instructor
+better performance কি? better performance হচ্ছে ধরেন, 1000 জন মানুষ একসাথে কোনাটা data read করতে চাছে, বা 1 million মানুষ একসাথে data read করতে চাছে। So, আমার replica আমার যতো বেশি থাকবে। আমি ততো distribute করে দিতে পারবো, ততো fast তারা read করতে পারবে। So, এটা একটা better performance, এটা একটা reason কেন আমরা distributed system build করি। তারপর হচ্ছে fault tolerance, এটা most important জিনিশ। Fault
+17:43
+
+Instructor
+tolerance। Fault tolerance কি? Fault tolerance হচ্ছে যে ultimately এগুলো সবকুলোই তো hardware কোনো না কোনো তিক্কে চলতেছে। এবং hardware crash করতে পারে, data center আগুন ধরে যেতে পারে, data center destroy হয়ে যেতে পারে, data center কারণ চলে যেতে পারে, PC destroy হয়ে যেতে পারে, RAM নষ্ট হয়ে যেতে পারে, hard drive crash করতে পারে, হাজার রকমের problem থাকে যখন hardware ইয়ে হয়। software কিন্তু predictable, hardware কিন্তু unpredictable। software কিন্তু আপনে জানেন যে আপনি
+18:13
+
+Instructor
+একটা code লিখলে এটা আপনে একশো বার চালালে codeটা same একশো বার same ভাবে চলবে। কিন্তু hardware আপনি জানেন না যে আপনি এই RAM এর মধ্যে এক লাখ operation চালালে কোন operation টা crash তে গিয়ে RAM টা crash করতে পারে। বা এই PC টা চললে যে এটা এক বছর ধরে চলতেছে এটা যে আরো এক বছর ধরে চলবে এটার কোনো guarantee আপনি দিতে পারবেন না। বা কোনো accident এগুলো কোনো guarantee নেই। hardware এ কোনো guarantee নেই। তো ইয়ে হতেই পারে, crash করতেই পারে, fault হতেই পারে system এ।
+18:43
+
+Instructor
+তো ওই fault টাকে আমাকে distributor system এ কারণে করতে হবে যাতে এটা tolerate করা যায়। আমার system টা যাতে fault টা tolerate করতে পারে। tolerate কেমনে করতে পারবে? ধরেন আমার replica আছে তিনটা তিন data center এ। একটা replica যদি কোনো কারণে down হয়ে যায়। ঠিক আছে? আমি যাতে বাকি replica গুলো দিয়ে করতে পারি। service দিতে পারি। অথবা যদি আমার মাস্টার ডেটাবেজে ক্র্যাশ করে, তাহলে আমার রেপ্লিকাগুলোর মধ্যে একটাকে মাস্টার ডেটাবেজ বানা দিতে হবে। এটাই হয়। নারমালি মাস্টার ডেটাবেজ থাকে
+19:13
+
+Instructor
+এবং উটার মাল্টিপল রেপ্লিকা থাকে। কোনো কারণে যদি মাস্টার ডেটাবেজ ক্র্যাশ করে বা ডাউন হয়, তাহলে রেপ্লিকাগুলোর মধ্যে এক জনে এসে উটার পোজিশন নিয়ে নেয়। তারপর আরেকটা নতুন
+19:26
+
+Instructor
+সার্঵ার
+19:31
+
+Instructor
+স্টার্ট করা হয় যেটা রেপ্লিকার জাগায় আসে।
+20:05
+
+Instructor
+বা ইউরোপ থেকে ওনা। কারণ হচ্ছে, obviously, geological location একটা বড় effect। যতই আলোর গতিতে travel করুক, still আলোরকে তো এক জাগা থেকে আরে জাগা পোছাতে ও time লাগে। So, lower latency কখন হবে? যখন আমি যে server থেকে data receive করতে সি, সেটা যাতে আমার সবচেয়ে closest থাকে। তখনে আমার সবচেয়ে lower latency পাবার chance আছে আমার। দুরে থাকলে time বেশি লাগবে। So, distributor system এ আমি যদি আমার user base এর উপরে depend করে server টে distribute করে দিতে পারি, ওভাবে place করতে পারি geological অনুযায়ী,
+20:35
+
+Instructor
+তাল আমার latency টা কোমে জাবে পোনো particular user এর জন্য। তাপর scalability, এটা already আমরা জানি। তাপর scalability হচ্ছে যে আমরা large number of user যাতে serve করতে পারে। তথাদে user এর সংখা বাল্লে যাতে আমার server ও ওভাবে করে আমার system ও যাতে ওভাবে করে support দিতে পারে। মানে আমার রেপ্লিকা কেন করি? যে আমার ডেটার একি ডেটার মাল্টিপল রেপ্লিকা
+21:04
+
+Instructor
+রেপ্লিকেশন কেন করি? এই গুলো হচ্ছে এটার রিজন।
+21:10
+
+Instructor
+আছা, বাট এটার প্রভ্লেম ও আসে। ঠিক আছে? প্রভ্লেম তা কি? যে আমি যখন রেপ্লিকেশন করবে এটা প্রভ্লেম ও আসে। প্রভ্লেম তা হচ্ছে যে আমার ডেটা যতো আমি রেপ্লিকা করবো ততো আমার টাইম বেশি লাগবে ওই রেপ্লিকা গুলুকে সিংক্রনাইস করতে আমার মুল ডেটাবেজের সাথে। এই যে 90 ডলারের এক্জাম্পলটা দিলাম যে আমার এখান তিনটা ডেটাবেজ আসে, তিনটা রেপ্লিকা আসে, তিনটা রেপ্লিকা তিনটা রিজন হতে পারে। সো আমার যখন মেইন ডেটাবেজটা আপডেট হবে, মাস্ট
+21:40
+
+Instructor
+ডেটাবেজ যখন আপডেট হবে, I have to make sure যে প্রত্যেকটা রিজনের রেপ্লিকা যাতে same valueটা আপডেট হয়, আপডেট পায়। ঠিক আছে? same valueটা যাতে আপডেট পায়। এখন এটা করতে গেলে যতো রেপ্লিকা আমার বেশেবে ধরন
+22:07
+
+Instructor
+আমাদের দস্টার রেপ্লিকা থাকে তাহলে আমার দস্টার রেপ্লিকার হানেল কোত্তারে যাতে ওরা
+22:34
+
+Instructor
+পোত্তেকে Okay, তো যখন এটা নিলো, April user আরেকাউন চেক করতে গেলো, তখন আপডেট হয়নে, তারমানে তখন সে ডেটা দেখতে বারে না, তাকে হয়তো loading screen দেখালাম বা তাকে একটা ইয়ে দিলাম যে এখনো ready না, কোনাকটা message দিলাম, এটলো fronted handle করবে না, যে কিভাবে ডেটা show করবে based on response, তো backend থেকে response গেলো যে এখনো ডেটা ready না, কারণ একটা update হয়সে, ওই update টা এখনো replicate পোছাই নি,
+23:04
+
+Instructor
+so replicate তে finally যখন পোছাবে, তখন সে ডেটা দেখতে পালো, তো এটা করতে গিয়ে দেখা গেলো যে যখন তার, যদি আমি তাকে যা আসে তা দেখা দিতাম, তখন যদি তার latency হতো, let's say 50 millisecond, এখন তাকে wait করাতে গিয়ে আমার latency হয়গাসে, let's say ধরেন 1000 millisecond, তাকে 1 second wait করাতো, এটা কি problem? depends on the system, জে আমাকে এখন ডিপেট করতে হবে যে কোন
+23:34
+
+Instructor
+ধরনের সিস্টেমে লেটেনসি দিলেও সমস্যা নাই, কোন ধরনের সিস্টেমে লেটেনসি দিলেও সমস্যা নাই। কেমান যদি একটা ব্যাংকিং সিস্টেমে
+24:00
+
+Instructor
+এই লেটেনসিটা দিই সমস্যা নাই। যুজার তার
+24:16
+
+Instructor
+ব্যালেন্সটে কোতে দেশ সেকান
+24:28
+
+Instructor
+আপনার যত application হবে, তত আপনাকে network communication রক্ষা করতে হবে। তাহলে চিন্তা করেন, এগুলো সবগুলো আপনাকে maintain করতে হবে, এই সবগুলো connection with different machines, এগুলো প্রত্যেকটা তো different machine, different node, distributor system এ প্রত্যেকটা machine কে node বলে normally, প্রত্যেকটা একটা PC বা server, একটাকে আপন node বলতে পারেন। তাহলে আপনার complexity বেড়ে যাচ্ছে, আপনার যতগুলো আপনার application বাড়াবেন, তত আপনার connection maintain করতে হবে। তারপর obviously এগুলোর সাথে সাথে কি বারবে? complexity
+24:56
+
+Instructor
+বারবে। complexity কিভাবে handle করবেন? সেটা system system vary করে। ঠিক আছে?
+25:08
+
+Instructor
+আর
+25:10
+
+Instructor
+এরপর
+25:13
+
+Instructor
+Higher availability জনো করতেছে, অনেক সময় কিছু system-এ দেখা যাবে যে availabilityটা কমে যেতে পারে। So, এটা হচ্ছে problem যে আমি যদি distributed system করতেছে, আমি এই জিনিসগুলার জন্য, এইগুলা এচিট করার জন্য, ওটা করতে গিয়ে আমার দেখা গেছে এই problem-গুলা arise করতেছে। এজন্যই আমাদের consistency model দরকার। So, consistency model হচ্ছে is a decision যে আমি user-কে কোন data দেখাবো। যে আমি user-কে
+25:40
+
+Instructor
+$100 দেখা দিবো, নাকি wait করাবো, $90 এখানে update করার জন্য, তারপর দেখাবো।
+25:50
+
+Instructor
+So, এটার উপর depend করে আসলে কিছু trade-off আমাদের করতে হয়। আছে। So,
+25:59
+
+Instructor
+এখন আসা যাক
+26:02
+
+Instructor
+যে consistency models আছে, ওখানে কয়েকটা model আমরা আলোচনা করবো। So, প্রথম যেটা আলোচনা করবো, সেটা হচ্ছে strong consistency. আছে. So, এটা এটার পাশে বসেই তালে, example দেখাতে সুবিধা হবে.
+26:31
+
+Instructor
+আছে.
+26:46
+
+Instructor
+So, চিন্তা করেন যে আপনার replica গুলো geological distribution টা আমরা একটা geological distribution চিন্তা করে আমার যে replica গুলো আছে ওইটা. Let's
+26:59
+
+Instructor
+say, ধাকা থেকে শুরু হইছে. ঠিক আছে? আপনি ধাকাতে আপনি বসে আছেন. আপনি এটা কা থেকে আপনা দেখবেন। So first day, তো এটা international কিছু হয়, যদি আমাদের বাংগলাদেশি কোনো server যদি এটা host না করে, তো international কোনো server আছে। So সাবে গোয়ে প্রথমে traffic জাবে সিঙাপুর।
+27:21
+
+Instructor
+Okay? এরপর let's say আরেকটা server আছে, যেটা হচ্ছে যে, মানে replication আছে, যেটা হচ্ছে দেন লন্ডন।
+27:35
+
+Instructor
+Main company তা ধরেন লন্ডনের,
+27:38
+
+Instructor
+ওদে ওখানে server আছে, আপনার পুরা traffic জাছে সিঙাপুর হোয়ে লন্ডনে। Okay? এটা হচ্ছে আপনার geological server সাথে user এর geological জে geography সেটা, যে server আছে লন্ডনে, ধাক আপনি আসেন ধাকায়, কিন্তো আপনার communication তা হোতে হবে সিঙাপুর ছতে, কারণ আপনার সিঙাপুর ছতে internet সাথে connected। আছে। এখন first of all, যদি ক্লাইন্ট একটা রিকোয়েস্ট করে, এটা ধরেন ক্লাইন্ট,
+28:10
+
+Instructor
+ক্লাইন্ট রিকোয়েস্ট করলো।
+28:19
+
+Instructor
+সো ধরেন সিঙ্গাপুরে ওরা কোন একটা ডেটাবেস রাখবে।
+28:32
+
+Instructor
+এখন অথবা ধরেন সিঙ্গাপুর না, লন্ডনের ডেটাবেস ধরি, দাও সিঙ্গাপুর হয়ে যেতে হবে।
+28:40
+
+Instructor
+মেইন ডেটাবেস যেটা, যেটাতে রাইট হবে, ওটা লন্ডনে। এবং রিডের ডেটাবেসটা, সে সিঙ্গাপুরে।
+28:50
+
+Instructor
+রেপ্লিকেশনটা। সো আপনার ডেটাবেস, আপনি যখন কোনো কিছু আপডেট করবেন, তখন লন্ডনের ডেটাবেস যেটা আপডেট হলো, ঠিক আছে? এরপর ওইটা
+29:01
+
+Instructor
+রেপ্লিকাটা যাবে। সিঙাপুরো ডেটাবেজে এবং সিঙাপুরো ডেটাবেজে আপডেট হয়ার পরে ফাইনালি আপনেরটা কন্ফারমেশন পাবেন যে ডেটা আপডেট হোষে লন্ডনে রিট করার সাথে সাথে কন্ফারমেশন পাবেন না কারণ কি যদি আপনে কন্ফারমেশন পেয়ে যান তখন যদি আপনে চেক করেন তখন যদি আপনার আপডেট না হয় তাল আপনে চেক করলে ভুল ডেটাবেজ পাবেন কারণ যদি আপনে
+29:26
+
+Instructor
+সিঙাপুর থেকে পরে থাকে So, আপনার travel কতগুলো, এখানে তো just আমি তিনটা node দেখাইছি, but এখানে আরো অনেকগুলো node হতে পারে, অনেকগুলো replica হতে পারে. আমি তো একটা replica দেখাইছি, এখানে আরো দশটা replica থাকতে পারে. So, আপনার dataটা, সবগুলো replicaটা update হতে একটা time লাগবে. So, এই পুরা
+29:55
+
+Instructor
+connectionটা, যেটা হতে পারতো, just হচ্ছে আপনার client থেকে London পরজন্ত, এবং অখান থেকে আপনে পরজন্ত. এই connectionটাতে যে latency আজবে, আপনার এই পুরা round trip-এর latency আরো বেশি আজবে. But, এটা strong consistent, মানে কি, এই system-এ আপনার ভুল data দেখার কোনো chance নাই, কারণ আপনে তখনই confirmation পাইছেন, যখন সবগুলো replica ready আছে.
+30:20
+
+Instructor
+Okay? So, এটা হচ্ছে strong consistency. But, trade-offটা কি? Trade-off হচ্ছে বেশি network connection করতে হচ্ছে, ঠিক আছে?
+30:31
+
+Instructor
+বেশি network communication করতে হচ্ছে, এবং latency অনেক বেড়ে গেছে. But, banking system-এ লেটেন্সি বাল্লো, সমস্যা হয় না, যে আপনি একটা ট্রান্জেক্ষন করছেন, আপনি তখনি নটিফিকেশন পেলেন, জখন একচুয়লি সবগুলো রেপ্লিকাতে ওইটা রিফ্লেক্টেড হোয়সে, যাতে আপনার ধুকে চেক করলে যাতে এক্জাক্ট রেজালটা দেখতে পানে. Netflix আপনার থেকে ব্যালেন্স কেটে নিতে 90 ডলার, কিন্তু আপনার সাথে সাথে নটিফিকেশন পেলেন না, কোথা থেকে, Wise থেকে, Netflix তো কেটে নিসে, ঠিক আছে, আপনি এটা ধরেন সিস্টেম তোছে Wise
+31:02
+
+Instructor
+একটা International Payment Gateway, Payment সিস্টেম, Wise, so Netflix জখন আপনার এখান থেকে 10 ডলার কেটে নিলো, Wise তো জানে জাপনার ডেটাবেস থেকে 10 ডলার কেটে নেয়া হোয়সে, সে আপনাকে সাথে সাথে নটিফাই করোবে না, he will make sure জে আপনার সবগুলো রেপ্লিকা যাতে এই 90 ডলারটা রিফ্লেক্টেড হোয়, জখন রিফ্লেক্টেড হবে 90 ডলার জখন সব জাগায় আজবে, 10 এর জাগায়, 100 এর জাগায় তখন হচ্ছে সে একটা আপনাকে নোটিফিকেশন দেবে যে তোমার থেকে টেন ডলার ডিডাট করা হইছে। তারপোর আপনি জখন ধুক্বেন তখন
+31:32
+
+Instructor
+আর পেরা নাই কারণ আপনি তখন যেই এপলিকা থেকে ইরিট করেন না কেন
+32:01
+
+Instructor
+আপনি রিয়াল ভালুটাই
+32:12
+
+Instructor
+দেখেন।
+32:22
+
+Instructor
+বা কীভাবে data return করবো? বা user যদি আমার system read করে, তাহলে সে কোন data দেখতে পাবে? সে কি after date data দেখতে পাবে নাকি তাকে invalid data দেখালো আমার সমস্যা নাই? So, এই situation আমাকে invalid data দেখানো যাবে না, especially banking type এর, payment type এর situation গুলোতে, কারণ এটা
+32:42
+
+Instructor
+sensitive. এখানে তো just আমি 90 dollar দেখাচ্ছি অল্প টাকা, but এটা it can be 9000 dollar, ইজনো transaction এ, can be million dollar, ইজনো transaction এ.
+32:54
+
+Instructor
+So, এই জাগায় আপনার decision টা হবে, জাপনে আমন ভাবে system টা distribute design করবেন, distribution যাতে এটা strong consistency follow করে. So, এটার সমস্যাটাকে এটা trade off টা হচ্ছে, time বেশি লাগবে. Okay? এখন, তার মানে কি strong consistency আমার একটা জিনিশ কমাই দেশে হচ্ছে, availability কমাই দেশে. Availability কমাই দেশে মানে কি? ধরেন এই যে, এখন যেটি সেশ করলাম যে 90 ডলার হলো আপডেট হয়ে, ডিবি এখানে রিট করতে একটু টাইম লাগতেছে।
+33:24
+
+Instructor
+তখন যদি আপনি চেক করতে যান, তখন যদি সে আপডেটের প্রসেসে থাকে, তখন হয়তো
+33:31
+
+Instructor
+সে আপনাকে কি কোন একটা
+33:35
+
+Instructor
+ভুল ডেটা, ইনাকুরেট ডেটা দেখাতে পারবো না, ইন্঵েলিড ডেটা দেখাতে পারবো না, তাকে কারেক্ট ডেটা দেখাতে হবে। এটা দেখাতে গিয়ে আমাকে কোনটা কি সাক্রিফাই করতে হবে অনেক সময়, টাইম সাক্রিফাই করতে হবে। ঠিক আছে? সো এটার প্রভ্লেমটা হচ্ছে যে, বাই এনি চান্স যদি রেপ্লিকেশন করতে ফেল হয়, যে কানেক্ষন, ডিবি কানেক্ষন ফেল হয়, ঠিক আছে? তো ওই সময় যদি যুজার দেখে, তাহলে হচ্ছে যে যুজার তখন হয়তো নাও দেখতে পারে। তখন সে যখন ব্যালেন্স চেক করতে চাচ্ছে, সে তখন চেক নাও করতে পারে। তাকে হয়তো
+34:05
+
+Instructor
+ইন্঵েলিড রিকোয়েস্ট অথবা বলে ডিলে অন রিকোয়েস্ট বা পিস ট্রাই এগেন লেটার, তাকে কিছু একটা দেখাতে হবে। এটাই একটা প্রভ্লেম যে, অ্যাভেলিবিলিটিটা আমার কমে যায়। কারণ হচ্ছে, তাই আমার তো মেঞ্চের কত্ত বেশি কারেক ডেটা দেখতে। আপনে মনে রাখবেন, জতোই আপনি কন্সিস্টেন ডেটা দেখাতে চাবেন, আপনাকে অভিলেবিলিটি বা লেটেনসি সেক্রিফাইস করতে হবে।
+34:27
+
+Instructor
+ঠিক আছে? সো
+34:30
+
+Instructor
+এখানে ট্রেড ওফটা কি? এখানে আমার যদি আমি এটা চিন্তা করি, সেটা হচ্ছে যে স্ট্রাং কন্সিস্টেনটি হলে আমার জতো বেশি স্ট্রাং কন্সিস্টেনটি হবে, ততো বেশি আমার কোঅর্ডিনেশন করতে হবে, ততো বেশি আমার কানেক্ষন রক্ষা করতে হবে, ততো বেশি আমার লেটেনসি বাড়ে এবং আমাকে অভিলেবিলিটি সেক্রিফাইস করতে হবে। ঠিক আছে? আছে। এটার কাউন্টারটা কি? এখন কথা হচ্ছে, ঠিক আছে? এটা একটা ব্যাংকিং এপ। মা, financial app, যেটাতে অনেক heavy user আছে, so আমার,
+35:00
+
+Instructor
+but আমার অনেক গুলো replica আছে, but আ user কামি উল্টা বাল্টা data দেখাতে পার্বুনা, যেতো এটা sensitive, আমাকে correct data দেখাতে আবে, কারণ আমি strong consistency follow করো, আমি আমন ভাবে system ডেজাইন করো, যাতে হোতে final সবগুলো replication এ data চলে জাবার, replication এ data চলে জাবার পরি, যাতে user update পায়, যে data update হোতে এবং যাতে সে পোট্তে পারে। But সব system এ কি এটা দরকার আছে? জামন ধরেন Facebook,
+35:28
+
+Instructor
+আপনি আপনার profile picture update করলেন, কিকাছে? বা আপনি আপনার নামটা update করলেন profile এ, কিকাছে? আপনি ধরে nickname add করলেন শেশে। এখন এটা করতে গিয়ে,
+35:44
+
+Instructor
+আপনার nickname টা, তার মানি master database থেকে সব replica তে update হোতে হবে, এবং এটা হোতে background এ।
+35:55
+
+Instructor
+ব্যাকগ্রাউন্ডে আপডেট হচ্ছে। এখন যদি ফেইস্বুক বলে যে আপনার ফ্রেন্ড আপনার প্রফাইল দেখতে চাচ্ছে, আমি ধরন আমি আপনার ফেইস্বুক ফ্রেন্ড, আমি আপনার প্রফাইল দেখতে চাচ্ছি, কিন্তু তখনো কিন্তু সব রেপ্লিকা আপডেটেড ডেটা পাই নি। তো ফেইস্বুক যদি আমারে বলে যে
+36:12
+
+Instructor
+তুমি এখন ওর প্রফাইল দেখতে পাবো না কখন, কারণ এটা আপডেট ইন প্রগ্রেস সিস্টেম, তাহলে এটাকে কোনাকটা ভালো এক্সপেরিয়ন্স হবে আমার জন্য? হবে না। কারণ কি? কারণ হচ্ছে ফেইস্বুক ইজে সোশাল মিডিযা প্লাটফম, এখানে অত্তো সেন্সিটিব ডেটা নাই, যেটা যদি আমি আপনার ভুল নাম দেখি, বা আপনার যদি পুরানো কোনো ডেটা দেখি, এটা যে মহাভারত আসুদ্ধু হেজাবে এটিন
+36:41
+
+Instructor
+পিশোনা।
+36:54
+
+Instructor
+আমি যখন দেখতে যাবা, আমি পড়বো রেপ্লিকা থেকে। তো রেপ্লিকাতে তো কোনো আপডেটটা পৌঁছায় নাই। তো না পৌঁছালে তখন আপনি কি করবেন? তখন আপনি যদি স্ট্রঙ্ক কন্সিস্টেন্সিতে থাকেন, তখন কি আপনি একটা ভালো সিস্টেম বানাতে পারবেন? পারবেন না। তারমনি এই
+37:22
+
+Instructor
+সিনারিয়তে এসে আমার স্ট্রঙ্ক কন্সিস্টেন্সি কুড নাট বি এ গুড চয়েস।
+37:51
+
+Instructor
+কিছু কিছু সিস্টেম আছে, like social media, যেখানে আমার stale data বলে এটাকে, ঠিক আছে? আমে, এটাকে বলোছে stale data, stale data মানে হচ্ছে যে data টা এখনো update হয়নি, yet to be updated, ঠিক আছে? stale data দেখালেও আমার problem নাই, ঠিক আছে? so এই ধরনের system গুলোতে আসলে strong consistency দরকার পরে না,
+38:17
+
+Instructor
+এই ধরনের system এ
+38:20
+
+Instructor
+দরকার পরে হচ্ছে আমার
+38:23
+
+Instructor
+eventual consistency,
+38:28
+
+Instructor
+so
+38:30
+
+Instructor
+এর আগে বললাম strong consistency, এটা হচ্ছে eventual consistency, eventual মানে ধিরে ধিরে, so সে background রেপলিকা গুলো update করতে চায় থাকবে, আপনার ধরেন 5000 ফ্রেন্ড আছে পেত্মুকের ফ্রেন্ড লিস্টে। আপনি আপনার নাম আপডেট করলেন। 5000 এর মধ্যে হয়তো দেখা যাবে যে প্রথম এক ঘন্টায় 1000 জন লেটেস ডেটাটা দেখলো। পরবর্তে এক ঘন্টায় বাকি 3000 জন দেখলো। এবং কয় ঘন্টা পাস
+39:00
+
+Instructor
+হওয়ার পর দেখা যাবে যে সবাই আপনার লেটেস নামটা দেখতে পাছে। তাদে মানে কি ইভেঞ্চুয়লি আপডেট হচ্ছে। ঠিক আছে? সো
+39:09
+
+Instructor
+স্ট্রাং কোসিস্টেন্সির সোজা ডেফিনেশন হচ্ছে আফ্টার
+39:16
+
+Instructor
+এ সক্সেসফুল রাইট
+39:22
+
+Instructor
+সক্সেসফুল রাইট
+39:27
+
+Instructor
+সাবসেক্যোন্ট
+39:30
+
+Instructor
+রিভস পি দা লেটেস
+39:36
+
+Instructor
+বেলো সাবসেক্যোন্ট মানে হচ্ছে ওই
+39:40
+
+Instructor
+একটা right হওয়ার পরে, এর পরবর্তী যতগুলো read request আজবে, ধরেন এই 90 ডলারটা update হওয়ার পরে, যদি যতগুলো read request আছে, সবগুলো যাতে 90 ডলার দেখে, এটা হচ্ছে strong consistency definition, যে একটা right হওয়ার পরে, যতগুলো read request আজবে, সবাই ওই updated value টাই দেখে, ঠিক আছে? So, এটার জন্য আমাকে কি করতে হবে? আমাকে আরেকটু make sample system টা ওভাবে design করতে হবে, যতকনা পরজন্ত সবগুলু replica update হচ্ছে, ততকন পরজন্ত আমি user কে কি দেখাবনা, পুরান value টা দেখাবনা, অথাত হয় আমি right value
+40:10
+
+Instructor
+দেখাবনা, আমাকে দেখাবনা, ওটার বন্দে কি দেখাবো, এটা হচ্ছে business decision, যে তখন product manager কে design করতে হবে, ওকে, যদি ওই মাছখানে gap এ তাকে user কে আমি কি দেখাবো, তাকে কি আমি wait করতে বলবো, তাকে কি বলবো, যে পরে try করতে, balance available না এখন, এটা হচ্ছে UX team এর বা business team এর decision, যে user কে কি দেখাবে, but তাকে পুরান value দেখানো জাবনা, invalid value দেখানো জাবনা, okay? এটার example গুলো কি কিছু যদি আমরা example চিন্তা করি যে কোন ধরনের system গুলা হোছে যে আমার
+40:41
+
+Instructor
+ইয়া হয়, একটা হোছে already বললাম bank, bank balance বা banking system, তাপর হোছে
+40:49
+
+Instructor
+payment processing,
+40:51
+
+Instructor
+একি distributor system ভিত্রো কিন্তো multiple model থাকতে পারে,
+40:58
+
+Instructor
+let's say আপনাটে e-commerce আসে, e-commerce আপনা payment system আসে, product inventory আসে, product image আসে, আপনি ধরন product ছবি upload ছবি change করলেন, নতুন কিছু ছবি upload করলেন, product আগে পাস্টা ছবি ছিল, নতুন দস্টা ছবি add করলেন, তো এখন সব user কে যদি আপনে নতুন ছবিটা replica হোয়া জনো জো wait করেন, তালে সেটা একটা bad experience হবে, তো আপনে এখানে eventual consistency দেপারেন, জখন আপনার user আপনার catalog দেখবে, তখন
+41:28
+
+Instructor
+replica তে জা আসে তাই দেখবে, আস্তাত্তে পরে update হলে, তখন হচ্ছে সে
+41:34
+
+Instructor
+Real value টা দেখবে। But price র ক্ষেত্রে এটা too sensitive. অথবা payment র ক্ষেত্রে কিন্তু এটা আপনি করতে পারেন. যখন payment করবে সে যাতে actual তার এখন থেকে কাটার পর, replica তে তার balance update হবার পরে তারপর যাতে আমি তাকে দেখাই. তো একই distributor system এবিদর কিন্তু বিভিন্ন module এ বিভিন্ন model আমরা follow করতে পারি. আছে তারপর আরেক জাগাই eventual strict consistency দরকার সেটা হচ্ছে seat reservation.
+42:04
+
+Instructor
+যারন এই যে trainer seat আমরা reserve করি.
+42:10
+
+Instructor
+নিয়ারলাইন ticket book করা. সেখানে already একজন reserve করে ফেলসে. তো আমি
+42:17
+
+Instructor
+যদি
+42:19
+
+Instructor
+অন্যজন কে পুরান value দেখাই, সে যদি তখন দেখাই তিটখালি সে book করার জনে initiative মিলো. এটা এটা bad experience user will be mad. যে আমাকে দেখাচ্ছে তো আমি book করতে পাতাসি না কেন. তো এই ক্ষেত্রে কি করতে আমাকে obviously
+42:43
+
+Speaker 3
+ইভেন্ট্যাল কনসিস্টেন্সি নাই, হানে স্ট্রাং কনসিস্টেন্সি আমাকে ফলো
+43:13
+
+Speaker 3
+করতে হবে। ওকে, কারণ এটা একলো সেন্সিটিভ জিনিশ।
+43:26
+
+Instructor
+Uh, user যদি নিজের order place হইছে কিনা, ওইটা check করতে যায়, ওইটা eventually করতে পারবেন. But আপনার একটা order place হবার পর আপনার inventory update টা কিন্তু strongly maintain করতে হবে.
+43:41
+
+Speaker 3
+কারণ
+43:41
+
+Instructor
+হচ্ছে update করে দিলো, stock off হইগলো, কিন্তু অন্য user still
+43:52
+
+Instructor
+দেখতে
+43:56
+
+Instructor
+সে যে stock এ আছে. So it will be a conflict.
+44:19
+
+Instructor
+type definition আলোচক কোন কোন ক্ষেত্রে আমি করতে পারি? যেমন account permission এর ক্ষেত্রো, let's say আপনি Facebook এ, যেমন Facebook এই তো একনে example দিতে পারি, যেমন Facebook এর post profile এগুলো ক্ষেত্রে আপনি eventual consistency করতে পারেরেন, but let's say আপনি একটা page চলান, Facebook এ একটা ব্যাপসার page চলান, page আপনে multiple admin বিভিন্ন category ইরি রাক্ আপনার পাঁচ ছ জন মিলে একটা পেজ চালান, আপনি এডমিন, তাপর
+44:49
+
+Instructor
+বিভিন্ন জন, আমি এক্জাক্লি টার্ম গুলো জানি না যে পেজ চালাতে
+45:03
+
+Instructor
+কি কি রোল আসে, কেও
+45:12
+
+Instructor
+জদি অন্লাইন বিশনস করে থাকেন হয়তো জানতে পারেন, তো
+45:31
+
+Instructor
+বিভিন্ন রোল আসে, এমন কিছু করতে পারবে যেটার জনে সে অলাউড না। এখেত্রে আপনাকে করতে আবে স্ট্রাং
+46:00
+
+Instructor
+কন্সিস্টেন্সিতে যেতে আবে কারন কি যাতে সে পারমিশনটা আপনে রাইট করা সাথে সাথে তাকে লগ
+46:30
+
+Instructor
+করেতে আবে
+46:32
+
+Instructor
+So, eventual consistency already, তো strong consistency থেকে যদি আমরা একটু সরে আসি, তারা এটাছে eventual consistency মধে দে. এখান একটা মনো রাগেন, গুলোছে spectrum. spectrum মানে হোছে আপনি
+46:44
+
+Instructor
+পনো কিছু fully strong, fully eventual, এটা অনেশ সমা করা পথিবর না. কিছু আপনাকে মাঝে intersect হয়. কিছু জিনিস দেখা যায় যে eventual রাখতে হচ্ছে, কিছু জিনিস strong এ জিতে হচ্ছে, কিছু জিনিস দেখা যায় যে দুইটা
+47:08
+
+Instructor
+মিলাই করতে হচ্ছে.
+47:31
+
+Instructor
+দুদা,
+47:33
+
+Instructor
+latest value, conversion rate বানা হচ্ছে, সবকুরে এপলিকা আস্ততে latest value টাতে update হোয়ে যে. So, update হয়ার পর এরপর eventually সবাই same data ই দেখতে পাবেন. কিনে জতকনা পরজন্ত হোছে না, ততকন পরজন্ত আসলে সে দেখতে পাবেন. So, এটা হোছে eventually
+47:51
+
+Instructor
+consistency definition. So, banking একিন্তু এটা করতে পারেবন. Already আমরা example করছে, but এটা কোথাই কোথাই করতে পারেবন, সবচে সুইটেবল হোছে social media. Social media তে let's say, আপনে like count দেখাবেন. User কয়টা like
+48:20
+
+Instructor
+পাইসেন. Eventually করলেই করেন.
+48:31
+
+Instructor
+Analytics data, যেকোন আপনি কিছু অনেক analytical কিছু দেখতে যাচ্ছেন। তো এখানে সব সমাই আসলে latest value আছে না কারণ আতো data generator, তাবো recommendation এই ধরনের system গুলোতে আপনি করতে পারেবেন, eventual consistency follow করতে পারেবেন। আছে, so এটা হচ্ছে mainly দুইটা জিনিস যেটা আসলে সবকিছুকে cover করে। এছাড়াও এগুলোকে একটু tweak করে করে অনেকগুলো type define করা যায়। But mainly হচ্ছে এই দুইটা, strong আর eventual, বাকি এর মাজখানে অনেক কিছু আপনি করতে পারেন,
+49:01
+
+Instructor
+একটু tweak করে যে এটা একটু eventually এদিকে একটু strong করলাম, এটা depends on different type। But এটা same, আপনার main এহ হচ্ছে আমি কি user কে
+49:15
+
+Instructor
+replication এর পরে update করবো, যেটা দেখাবো, replication সাথ পাবার পরে যে আমি latest দেখা দেখাবো নাকি আমি তাকে যা আছে তা দেখাবো আস্তাস্তা update করবো। So eventual consistency main strong point আকি, উটা অনেক highly available। যে আপনি একটিকাকে ওয়েট করতে হচ্ছে না, লেটের যেটার জন্য, একটিকা যা আছে তাই দেখাই দিছে। তিকাছে তো লেটেনসি কম আশে, তো এটা আছে যে সক্ষে স্ট্রাং পোয়ন্ট। এই পোয়ন্টা কেটে স্টেইল দেটা দেখাই, যেটা পুরান দেটা দেখাই, যদি
+49:45
+
+Instructor
+তার কাছে নতুন দেটা না থাকে। আছে।
+49:49
+
+Instructor
+তো আরেকটা এই আপে, বেসিকলি ই঵েঞ্চুযালের মতোয়, সেটা হচ্ছে রিড যোর রাইটস
+50:14
+
+Instructor
+কন্ফিটেন্সি। আপনার তো আপনার latest update টা দেখানো উচিত, দেখা উচিত, তাই না? নাকি Facebook তে দেখুন বলে যে না, যতক্ষণ না replica মানে
+50:36
+
+Instructor
+replica থেকে পুরাণ যা আছে তাই দিয়ে দাও, এরকম তো এটা না করলেও হয়. আপনি যেহেতু update করতেছেন, আপনার account, আপনার profile, আপনাকে
+50:48
+
+Instructor
+latest data টা start করে দেবা ইরিয়ার, কারণ আপনি just write করলেন, write database থেকেই আপনাকে একটা response দিয়ে দিলো, যে update হয়ে গেছে. তাপর front end ওটা অনুযায়ী কি করলো? resize করলো. So, আমার যদি এরকম হয়, যে এটা let's say আমার DB, এটা হচ্ছে আমার
+51:06
+
+Instructor
+master DB, ঠিক আছে? আপনি হচ্ছে client,
+51:13
+
+Instructor
+আপনি আপনার নিজের profile update করলেন. profile টা এখানে update হওয়ার পরে সাথে সাথে আপনাকে একটা response দিদেলো যে, পোবার update successful. এটা হয়ার পরে আপনি কি করলেন, আপনি client কে সাথে সাথেই update টা দেখা দিলেন. তাকে আর replica রিড করতে আর উচ্ছে না. কিন্তু আপনি যেটা করতেন যে ঠিক আছে, সে write করবে এখানে, কিন্তু read করবে replica থেকে. ঠিক আছে,
+51:43
+
+Instructor
+write করবে মাস্টারে, কিন্তু read করবে replica থেকে, তখন কিন্তু সে update করলেও পুরান data দেখবে. ধরেন তার নাম হলো, ধরেন John, সে এখানে John ছিল, সেটাকে update করে John Lennon করলো.
+52:02
+
+Instructor
+এখন এখানে কিন্তু still John আছে. সে নিজের নাম, নিজের profile, update করে John Lennon করলো. এখানে still John আছে. তো সে যদি write করে এখানে, এখানে update করে, read করে replica থেকে, তালে still কিন্তু সে জানলে দেখতে পাবে, জানলে দেখতে পাবে না, কারণ replica তো তখন data জাইনি. But এভাবে না করে, আমি যদি করি যে সে data তে
+52:34
+
+Instructor
+ইয়ে
+52:45
+
+Instructor
+করসো, এখান তেকে তাকে ফিট্তে একটা response
+53:02
+
+Instructor
+দিয়ে দি
+53:10
+
+Instructor
+বাকি যারা print-এন আছে, তারা এটা পরে দেখবে, দেখবে সমস্যা নেই। So, এটার definition হচ্ছে after I successfully write something, যে আমি successfully কিছু রেখার পরে,
+53:27
+
+Instructor
+I should be
+53:30
+
+Instructor
+able to see my own update. তে আমি successfully লেখা update করা পরে, এরপর আমি আমার data দেখতে পাবো। আমাকে আর বাকিদের মতো replica জুনো wait করবো, যার data শেশে দেখতে পাবো। So, এটা হচ্ছে আরেক ধরনের consistency। এটা one kind of eventual consistency, একটু এখানে twist আছে, সেটা হচ্ছে যে কি, আমি আমারটা আমি দেখবো, বাকিরা eventually পরে দেখো। তুই user profile, ধরেন আপনি একটা comment করলেন কোথা, আপনি দেখতে পাবেন যে
+54:00
+
+Instructor
+আপনার comment আছে, বাকিরা comment পরে দেখো, সমস্যা নেই। আপনি কোনো settings change করলেন, আপনারটা আপনার ওখানে দেখতে হবে।
+54:10
+
+Instructor
+আচ্ছা, এর পরে এটা গেলো, আচ্ছা, আরেকটা আছে, আরেকটা টাইপ আছে, most important
+54:20
+
+Speaker 4
+হচ্ছে
+54:22
+
+Instructor
+...
+54:23
+
+Speaker 4
+এখানে যখন এই read your writes র ক্ষেত্রে, যখন client এর data টা database সেভলো, সে যদি পরে refresh তে, তাহলে আমার server জানবে কি ভাবে যে, কোন database সেভ হয়েছে এবং কোন database এ নিয়ে আসবে, যদি সে old replica তে অন্য একটা replica থেকে নিয়ে আসে, যেখানে হতো এখন সেভ হয় নাই, update হয় নাই, তখন এটা কি ভাবে জানবে?
+54:44
+
+Instructor
+আচ্ছা, এটা হচ্ছে internal আপনাকে policy বা আপনার ওই write পাত্তা হবে করতে হবে যে, ও কোন server থেকে data আনতেছে, এটা এটা আলাদা discussion, but এটা just theory টা এখন দেখেন, তখন আমাকে system design র ভিতরে আলোচনা আগেটা, but এটা exist করে, আপতোতে এটা মাথে রাখেন, but আমরা যখন system design নিয়ে করবে, তখন আপনি বুঝবেন যে, actually এটা কি ভাবে করে। জি,
+55:08
+
+Speaker 4
+তো,
+55:09
+
+Speaker 3
+হ্যাঁ, আমার কাছে মনে হয় জিনিসগুলা একটু, আ, ফেসবুক টেকনিকালি হ্যান্ডেল করে, রাইট? লাইক মনে করেন যে, ফেসবুক তো অনেক কিছুই আমাদের, আ, ফোন মেমোরি যে অনেক কিছু হোল্ড করে রাখে, রাইট? আ, সো, আ, লোকালেস্ট, অনেক সময় ক্যাশ ইন করার ক্ষেত্রে, মোস্টলি,
+55:22
+
+Instructor
+মোস্টলি যেটা করে, সেটা হচ্ছে ক্যাশ থেকে পার্প করে।
+55:24
+
+Speaker 3
+বাট
+55:25
+
+Instructor
+ইস সিল ক্যাশ যদি আপনি ইনভালিডেট করে দেন, তখন ও ফেসবুকের ইন্টারনাল কিছু ব্যাপার আছে, যাতে হচ্ছে, হিউল মেক শিওর যে, আপনার প্রোফাইলের লেটেস যেটা যাতে আপনি পান। সেতো এটা ডিফারেন্সিয়েট করতে পারে, রাইট? যে, আপনি আপনার প্রোফাইলের ডেটা চাচ্ছেন, নাকি আপনি আরেকজনের প্রোফাইলের ডেটা চাচ্ছেন। তো, হিউল মেক শিওর যে, আপনি যখন নিজের প্রোফাইলের ডেটা চাচ্ছেন, আপনি যাতে লেটেস ডেটাটা পান। অন্যজন যখন আপনার প্রোফাইলের ডেটা দেখতে চাবে, ওইটা তাকে পুরান ডেটা দেখালো, সমস্যা নাই। সো, আপ, এটা চিন্তা করেন যে, যখন আপনার কোনো
+55:55
+
+Instructor
+ফ্রেন্ড আপনার প্রোফাইল দেখতে চাবে, সে জেনেরিক ভাবে হ্যান্ডেল করবে, যে যেই রেপ্লিকা থেকে রিড করো, তাকে দিয়ে দাও। বাট আপনি যখন আপনার নিজের প্রফাইল দেখবেন, তখন সে এটা হ্যান্ডেল করবে যে যেহেতু সে নিজের ডেটা দেখতে চাইছে, he should see the latest data, তাহলে তাকে এমন রেপ্লিকা থেকে দাও যে রেপ্লিকাটা latest।
+56:14
+
+Instructor
+বুঝাতে পারছি যে question করছেন, এটা simply এই ভাবে বোঝানো possible, বা ভিতর অনেক technicality আছে, যে কিভাবে সে select করে, যে কিভাবে সে track রাখে, যে user যেটা থেকে send কোথায় এই রেপ্লিকাটাই updated, এগুলো Facebook এর বা যেকোনো distributed system এর একটা system design এর part যে আমি কিভাবে বুঝবো যে কোন রেপ্লিকাটা latest যেটা পাচ্ছে, কোন রেপ্লিকাটাতে এখনো stale data আছে। এটা identify করাও একটা itself is a system market, but ওই ভাই যেটা বলছিলেন, এটটুকুই বুঝতে পারছেন যে,
+56:44
+
+Instructor
+at least Facebook এটটুকু তো identify করতে পারে যে user নিজে data চাচ্ছে নাকি আরেকজনের চাচ্ছে।
+56:51
+
+Instructor
+Have I added a clear?
+56:52
+
+Speaker 4
+Have I added a clear?
+56:53
+
+Instructor
+So, এটা identify করতে পারলে এরপর Facebook এর কাছে তো easy, যে সে replica, কোন replica থেকে data পাঠাবে, সে কি latest data তে কোন replica থেকে পাঠাবে, নাকি হচ্ছে যে কোনো any replica, কারণ random choose করলে,
+57:06
+
+Instructor
+right data ও পেতে পারে, wrong data ও পেতে পারে, বা wrong না, পুরানো data ও পেতে পারে, but যদি আমি determine ভিজে তাকে random data দেয়া যাবে না, তখন হচ্ছে তাকে আমাকে particular চানেল
+57:22
+
+Speaker 3
+করতে হবে, যাতে সে latest data তে কোন replica থেকে ছাড়বে।
+57:39
+
+Instructor
+এটা আপনার, আ, ডেটাবেজের ডিসিশন গুলো হচ্ছে যে আপনার ইনফ্রা লেভেলে চিন্তা করতে হবে। অর্থাৎ, আপনি যখন, আ, লেট সে, যখন কুবারনেটিসে ক্লাস্টার লিকবেন, তখন আপনাকে কয়টা রেপ্লিকা হবে, কি হবে, না হবে, ওগুলো ছোভাবে আপনাকে সেট করতে হবে। কিছু কম্পনেন্ট আছে যেগুলো অটমেটিকলি এগুলো ইয়ে করে। যেমন ধরেন আপনি যখন একটা লোড ব্যালেন্সার বসাই দিলে, লোড ব্যালেন্সার অটমেটিকলি রাউন্ড ড্রগ ইন করে হচ্ছে যে রেপ্লিকা চুজ করে। That's fine. But আপনাকে যখন কোনো এক্সট্রা কিছু করতে হবে, তখন আপনাকে হচ্ছে যেটা কোড লেভেলে একটা,
+58:09
+
+Instructor
+এটা চিন্তা করতে হবে। যখন যমন ধরেন ওই ভাই যেটা এক্জাম্পল বললো, যে নিজের ডেটা যাতে সব সময়, যমন দেখলে, যেকনো এটা ইভেঞ্চল কন্সিস্টেন্সি নারমালি সারকলে, that's fine. আর যখন আপনি রিডিও রাইট যখন ডিজাইন করতে জাবেন, তখন আপনাকে কিছু স্পেশাল কোড লেভেলে আপনাকে হয়তো
+58:23
+
+Speaker 3
+লিকতে
+58:28
+
+Instructor
+হতে
+58:32
+
+Instructor
+পারে।
+58:39
+
+Instructor
+আচ্ছা। So,
+58:44
+
+Instructor
+okay. এখন আমার strong consistency আর eventual consistency, main difference টা আমরা জানি। So, strong consistency কি? Strong consistency হচ্ছে যে data লিকবে, তারপর সবগুলো replica coordinate করবে যে properly right হইছে, commit হবে। তারপর read করার সময়, যখন commit হয়ে যাবে যে সবগুলো replica, তখন read করার সময় কি latest value টা read হবে। So, strong consistency will guarantee যে latest value টা পাবে। But eventual consistency
+59:14
+
+Instructor
+কি? Guarantee দিবে না যে latest value, eventually সে value গুলো পাবে।
+59:21
+
+Instructor
+আচ্ছা। এটা গেলো, এরপরে আসা যাক আপনাদের next যেটা ইয়ে, যে
+59:30
+
+Instructor
+ক্যাপ থিওরেম, ক্যাপ থিওরেম এটা সাথে কোনো ডিসকাস করতে ছি, কারণ এটা সাথে রিলেটেড আসলে।
+59:37
+
+Instructor
+আছা, সো ক্যাপ, ক্যাপ যদি আমি লিখি,
+59:42
+
+Speaker 4
+এটাকে ভাবে আ ডিরেক্ট কনসিস্টেন্সি মডেল নাকি জাস রিলেটেড ইশেবে বলতখন?
+59:47
+
+Instructor
+ক্যাপ থিওরেম, ক্যাপ থিওরেম মানে হচ্ছে যে কনসিস্টেন্সি মডেল সাথে রিলেটেড, মানে হচ্ছে আপনার এটার সাথে, যে
+59:56
+
+Instructor
+এটা কোনো কোডিং বা কিছু, এটাপে কিছু না, জাস একটা মেন্টাল মডেল, যে আমি কোনটাকে প্রায়ারটাইস করবো, ঠিকাছে? ওই ই঵েঞ্চল কনসিস্টেন্সি আর স্ট্রাং কনসিস্টেন্সি রে একটা ফরমাল রূপার কি? আছা, সো ক্যাপ যদি আমি এ করি, এটার ফুল ফর্ম করি, সো ক্যাপের এই হচ্ছে প্রথম C for consistency, C for হচ্ছে consistency,
+1:00:25
+
+Instructor
+তারপর A for হচ্ছে availability,
+1:00:31
+
+Instructor
+আর কি হচ্ছে? পার্টিশন টলারেন্স। আছা, তো কনসিস্টেন্সি আর অ্যাভেলেবিলিটি অলরেডি আমাদের মাথায় কিছুটা আপে। অনেকে হয়তো পার্টিশন টলারেন্স এতখন বুঝে যাওয়ার কথা। তো প্রথমে আসে যে পার্টিশন টলারেন্সটা কি আসলে? পার্টিশন টলারেন্স হচ্ছে নেটওয়ার্কের দুইটা নোড বা দুইটা সার্ভার যদি কোনো কারণে নিজেদের
+1:01:01
+
+Instructor
+মধ্যে কমিউনিকেট করতে না পায়। তাহলে এটা কি? এটাকে এটা আমার কি হচ্ছে? এটা ফেল হচ্ছে, কমিউনিকেশনটা ফেল হচ্ছে। রাইট? সো
+1:01:15
+
+Instructor
+যখন,
+1:01:18
+
+Instructor
+লেট সে এই যে এখানে, আমার যদি এখানে চলে যাই উপরে, তাহলে এখানে দেখান এখানে কিন্তু একটা নেটওয়ার্ক পার্টিশন হইছে। নেটওয়ার্ক পার্টিশন মানে কি? যখনই আমি আমার সিস্টেম কে একটার বেশি সার্঵ারে ডিস্ট্রিবিউট করবো তখনি নেট্যোর্ক পার্টিশন হোয়ে
+1:01:46
+
+Instructor
+গেছে কারন তাদেরকে কি তারা এখন সেম মেশিনে নাই তারা এখন ওবার দে নেট্যোর্ক
+1:02:15
+
+Instructor
+তাদের কমিনিকেশন করা লাগসে যখনে আমার সিস্টেম দুই বা ততদিক
+1:02:31
+
+Instructor
+divided distribute হোয়ে জাবে, তার মানে আমার সিস্টেমের মধে network partition চলে আস্ছে.
+1:02:36
+
+Instructor
+So, CAP theorem হোছে, main idea, CAP theorem মুল idea হোছে যে,
+1:02:46
+
+Instructor
+when when
+1:02:56
+
+Instructor
+a network
+1:02:59
+
+Instructor
+partition happens,
+1:03:04
+
+Instructor
+a distributed system, যখন একটা network partition হয়,
+1:03:08
+
+Instructor
+system must choose between consistency and availability.
+1:03:27
+
+Instructor
+So, cap theorem বলে যে যখন network partition হবে, যখন network partition হবে, তখন আমাকে either আমার system কে consistent বনাতে হবে, না হলে highly available বনাতে হবে. কখনে আমি দুইটা একসাথে achieve করতে পারবনা. So, আমরা যে consistency, eventual consistency and strict consistency বলসে, ওটারি একটা theory, ওটাকে একটা summarize করে একটা theorem বনাইসে, যে অনেক গবেশনা করার পর, অনেক test করার পর, এটাতে পোছে যে আমরা উপনিত হোইসে, যে
+1:03:58
+
+Instructor
+আমার যদি distributor system থাকে, তালে আমি ওই system তাকে হয় consistent বনাতে পারবো, না হয় available বনাতে পারবো, দুইটা একসাথে বনানো possible
+1:04:10
+
+Speaker 3
+না.
+1:04:13
+
+Instructor
+মানে হচ্ছে এটা এটা একটা স্পেক্টামের মতো যে একটা সিস্টেম জতো অ঵েলেবল হবে ওইটার কন্সিস্টেন্সি স্টেন্ক ততো
+1:04:42
+
+Instructor
+কম্বে একটা সিস্টেম জতো কন্সিস্টেন্ট হবে ওইটার অ঵েলেবলিটি
+1:05:07
+
+Instructor
+Hello. Sorry, question. Okay.
+1:05:36
+
+Instructor
+So,
+1:05:38
+
+Instructor
+either consistent না high availability এবিটা মধ্যে আমাকে trade off করতে হবে। আমি
+1:05:44
+
+Instructor
+partition tolerance আকে কি করতে পারব না? এটাকে কোনো trade off করতে পারব না। কারণ partition থাকলে এটার মধ্যে fail হওয়ার chance আছেই। তো যদি fail হয় তাহলে আমি user কে consistent এটা দেখাবো নাকি user কে high availability দিদে। এটা হচ্ছে আমার main idea. So, already এটা idea, এটার answer কে? এটার answer হচ্ছে যে আমার situation র উপর depend করতেছে. যে আমার যদি এমন system হয় যে এখানে আমি user কে, এই যে এই দুইটার eventual আর strong consistency দিয়ে এটা আপনার answer করতে পারবেন. যে যদি আমার এমন system হয় যে এখানে I have to make
+1:06:14
+
+Instructor
+sure যে
+1:06:17
+
+Instructor
+user latest যেটা দেখে, তখন আমাকে consistency টাকে priority দিচাবে, availability টাকে. availability মানে কি? হয়তো user-র latency বেশি আসবে, হয়তো user immediate এটা দেখতে গিয়ে, এটা দেখতে নাও পারে. Or দেখা যাবে যে user দেটা দেখতে পাতেছে না, বেশকি ধরেন কোনাকটা কিছু crash করছে, let's say, কোনাকটা replica crash করছে, কোনকিছু
