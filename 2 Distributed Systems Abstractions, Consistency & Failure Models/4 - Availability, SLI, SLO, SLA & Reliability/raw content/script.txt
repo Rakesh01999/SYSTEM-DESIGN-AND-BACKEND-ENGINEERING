@@ -1,0 +1,1864 @@
+Transcript
+Summary
+Templates
+
+0:03
+
+Instructor
+Hello, আমার voice শোনা যাচ্ছে?
+0:07
+
+Speaker 2
+জি ভাই, শোনা যাচ্ছে.
+0:08
+
+Instructor
+screen দেখা যাচ্ছে? Yeah. আছা. So, last class এ আমরা discuss করছিলাম হচ্ছে
+0:18
+
+Instructor
+consistency model নিয়ে and different kind of consistency আমরা আমাদের stability system এ যে আমরা
+0:27
+
+Instructor
+depending on our system আমরা consistency টা কিভাবে decide করবো সেই জিনিসটা parameter গুলো আমরা discuss করছি যে
+0:37
+
+Instructor
+কখন কোন ধরনের consistency আমার দরকার and ওটার উপর based করে আমরা একটা theorem discuss করছি সেটা হচ্ছে cap theorem. যা basically consistency র যে model টা আছে, এটাকেই একটা theoretical way তে যদি আমি represent করি, অর্থাৎ tested কোনো একটা structure যদি আমি বলি, সেটা হচ্ছে cap theorem টা। consistency model তো আপনাকে বলে যে, আপনার consistency হচ্ছে tested একটা not a switch বা yes-no answer না, এটা একটা spectrum এর মতো, যে আপনি
+1:06
+
+Instructor
+you have to decide based on your requirement, যে আপনি আপনার system এর consistency টা কোট্টুক রাখবে। আপনি কি খুবই strict রাখবেন, নাকি eventual রাখবেন, নাকি মাঝামাঝি কিছু রাখবেন। So এখানে কোনো right বা wrong answer নাই। এখানে answer হচ্ছে basically, আপনার system এর কি demand করতেছে, আপনার domain কি demand করতেছে, বা আপনার যে client কি demand করতেছে, সেটার উপর depend করে হচ্ছে, আপনার consistency টা আপনাকে
+1:36
+
+Instructor
+decide করতে হবে। And এখানে কোনো মানে কোট্টু consistency দেবে এটা প্রতেকটা পরিমাপ হবে আপনার system এর component এর উপর depend পরে। আপনার system আপনার system কে কিভাবে divide করছেন, আপনার database এর application এর factor টা কতো। একম অনেক গুলো জিনিশে আপনে। আছা, and এটা হচে consistency আ, basically সংগা। এর পরে আপনাদের একটা lab already upload হোইসিলো, সেটা হোছে যে আমরা error,
+2:05
+
+Instructor
+আমরা system এর error গুলো কিভাবে design করবো, এটা কোন parameter, মানে error, different kind of requirement উপর depend পরে, আমরা error কিভাবে
+2:27
+
+Instructor
+handle করবো। discuss করছি high availability, তারপর আমরা SLI এর কথা শুনছি, SLO র কথা শুনছি, SL এই term গুলো আমরা শুনছি। So আজকে আমরা discuss করবো আসলে এই term গুলো কি mean করে, অথবা এই term গুলো দিয়ে আমরা আসলে কি measure করি software engineering এ। So এখন পর্যন্ত এই যে first আপনাদের milestone টা mostly lab গুলো হচ্ছে just আপনাদের একটা simulation, simulation দিয়ে দেখাচ্ছে যে theory গুলাকে just একটা
+2:58
+
+Instructor
+practical দিচ্ছে। But এগুলো আসলে কোনো real world এর কিছু না। এগুলো just হচ্ছে আপনাকে একটা idea দিচ্ছে যে আমরা যে theory গুলা করতেছি, এগুলো যদি আমরা practical একটু test করে দেখতে চাই, তাহলে কিভাবে দেখবো ওইভাবে lab গুলো create করা হইছে।
+3:13
+
+Instructor
+But real world আপনি তখনই বুঝবেন যখন আপনার সবগুলো component আপনি জানেন। সব এগুলো তো এখনো জানেন না। মাত্র আপনে start করছেন। So আপনি এখন just শিখবেন যে system design আপনার একটা bird's eye একদম high level view তে আপনার system design এ ঢোকার চেষ্টা করতেছেন। আপনার at least আরো দুইটা তিনটা milestone এর পরে গিয়ে database আপনি যখন database জানবেন, database এর পরে যখন message queue, broker এই সব জিনিস জানবেন, তারপর কারণ database যখন জানবেন তখন
+3:42
+
+Instructor
+আপনি replication তা চলে আজবে। অর্থাৎ আমরা তো replication এর কথা বলছি right? আমাদের last class এ যে replication এর উপর অনেকে depend করে যে আমার system টা আমি eventual করবো, eventual consistent করবো নাকি হচ্ছে strictly consistent বা হচ্ছে একদম strict রাখবো। So but আমার database application এখন জানি না। সেটা আজবে হচ্ছে আপনাদের milestone 3 তে যে যখন আপনার database সম্পর্কে জানবেন তখন আপনাদের database application তা idea হবে। database application idea যখন হবে তখন আপনারা
+4:12
+
+Instructor
+বুঝবেন যে কিভাবে atomic query করে database বিভিন্ন system বিভিন্ন component আপনে request করে response আজবে। এই ধরনের query গুলো আপনার কোতো আবে। But বড় system আসলে asynchronous query অনেক সময়কাজে দেনা। তখন আপনাকে message queue message broker, এই সব জিনিসগুলো শিখতে হবে। So, step by step একটা কাজ দে। But এখন আমরা যেটা করতেছি, এই milestone সেটা হচ্ছে আমরা যে term গুলো আমরা use করি system designer ক্ষেত্রে বা system distributed system
+4:42
+
+Instructor
+ক্ষেত্রে, যে term গুলো আমরা use করি, ওই term গুলোর সাথে familiar হচ্ছি। আমরা just ABCD গুলা শিখতেছি। এরপর আমরা আস্তে আস্তে deep dive করবো। So, আমাদের sequence টা এরকম যে আমরা theoretical ব্যাপারগুলো milestone 1 এ শিখবো। second আমাদের practical শুরু হবে milestone 2 থেকে যেখানে আপনারা best API, Node.js দিয়ে API backend কিভাবে build করতে হবে, ওই জিনিসটা idea পাবেন। তো ওইটা যখন হবে, তখন আপনাদের একটা basic আপনারা app বা system একটা just let's say just একটা
+5:12
+
+Instructor
+single micro service বাদান, একটা single service system আপনারা বানাতে পারবেন। এরপর আপনাদের আসতে জিনিসগুলাকে কি করা হবে? এর উপর বিল্ড করে সিংগল থেকে মাইক্রোসার্ভিস যাওয়া হবে, তারপর ডেটাবেস, ডেটাবেস থেকে ডেটাবেসে ক্লিকা কিভাবে বিবেক করতে হয়, ডেটাবেস ক্লিকাগুলোর মধ্যে কমিউনিকেশন কিভাবে করতে হয়, কোন ধরনের রেপ্লিকা র উপর ডিপেন্ড করে হচ্ছে আপনার সিস্টেমের রিজিস্টেন কি হবে, এই জিনিসগুলো আপনারা মাইলস্টোন থ্রি তে গিয়ে পাবেন। তো একটা একটা করে আসবে। বাট আমরা ট্রাই করবো আমাদের এই যে মডেলটা মাইলস্টোন ওনটা আস
+5:42
+
+Instructor
+ফাস্ট এস পসিবল শেষ করতে, কারণ এটা থিওরি এখানে, মানে এখানে যা করাচ্ছে এগুলো আসলে হচ্ছে আপনার একটা ওবারাল নলেজ। আপনি এখানে কোনো লো লেবেল কোনো নলেজ নাই যেটা আপনি অ্যাকচুয়ালি গিয়ে ডিমেন্ট করবেন। অ্যাকচুয়ালি গিয়ে যেগুলো ডিমেন্ট করবেন, ওগুলো আপনার শুরু হবে হচ্ছে যে মোস্টলি কিছুটা হবে মাইলস্টোন থ্রু থেকে, তারপর হচ্ছে মোস্টলি মাইলস্টোন থ্রু থেকে যেখানে অ্যাকচুয়ালি ইনস্ট্যাট সিরিয়াস। So, এগুলো শিখতে কেন হবে? কারণ এগুলো শিখতে আপনার, কারণ অনেক terminology আসবে, জখন আপনি সেচেমিজম, interview preparation নেবেন,
+6:12
+
+Instructor
+even জখন interview দেবেন, even আপনি জখন কোনাকটা বোয় পর্তে জাবেন, let's একটা tutorial দেতে আছেন, একটা article পর্তে আছেন, এই term গুলো ঘুরে ফিরে আসতে থাকে, যেগুলো আমরা last কই class ধরে মাইস্টন ওনে পর্তে ছি, consistency, eventual consistency, strict consistency, এসব জিনিসগুলা ঘুরে, requirement, functional requirement, non-functional requirement, এগুলো term গুলো ঘুরে ফিরে আসতে থাকে, so এগুলো সম্পরকে আপনার idea প্রথমে থাকতে হবে, যাতে আপনে পরবর্তিতে গিয়ে জখন আপনাকে আরো কঠিন কিছু দেয়া হবে, যাতে আপনার এগুলোতে আবার
+6:42
+
+Instructor
+ফিরে আসতে না হয় পরার জুনো, যাতে আপনার এগুলো already আপনে এগুলোতে familiar থাকি, আপনাকে এখন vocabulary গুলো শেখানো হচ্ছে, আপনাকে এখন ABCD, alphabet গুলো শেখানো হচ্ছে, যাতে আপনে পরে গিয়ে sentence create করতে পারেন, so আজকের জেটা topic সেটা হচ্ছে availability, actually availability কি? সেটা আমরা জানব। অর্থাৎ industry practice এ availability বলতে আমরা আসলে কী বুঝাতে চাই, সে জিনিসটা আমরা জানব। Okay, so first of all আমাদের
+7:12
+
+Instructor
+প্রথম যেটা topic সেটা হচ্ছে availability যে what is availability? So আমরা যদি start করি।
+7:38
+
+Instructor
+আছো, so এটা হচ্ছে আমাদের
+7:43
+
+Instructor
+প্রথম যেটা আমি terminology তাদে যদি চিন্তা করি, যদি define করতে চাই তাহলে, তাহলে availability হচ্ছে is the percentage of time, মানে আমার system total কত percent সময় operational আছে। এখন এখানে একটা ইয়ে চলে আসছে যে এই সময়টা একটা span নিতে হবে। আমি 30 মাস, 30 দিনে নেব, এক দিনে নেব, এক বছরে নেব। So একটা particular time period এ আমার system
+8:12
+
+Instructor
+টা কতো সময় operational ছিল। ঠিক আছে? So যদি আমি mathematically এটা চিন্তা করি তাহলে আমার availability হবে
+8:26
+
+Instructor
+availability
+8:32
+
+Instructor
+equal to তো আমার formula টা হচ্ছে
+8:36
+
+Instructor
+half time
+8:39
+
+Instructor
+divided by total time
+8:44
+
+Instructor
+multiplied by 100। Okay? So আমি যদি আমার
+8:52
+
+Instructor
+system যদি
+8:56
+
+Instructor
+let's say $100 total যদি আমার time spend হইতে হইলে, 100 ঘন্টার মধ্যে
+9:04
+
+Instructor
+আমার 1 ঘন্টা down ছিল। 100 ঘন্টার মধ্যে 1 ঘন্টা down ছিল, 99 ঘন্টা আমার up ছিল। তাহলে আমার system এর availability হচ্ছে 99%. তো এটা হচ্ছে একদম basic
+9:23
+
+Instructor
+formula availability যে আমার কতক্ষণ up ছিল, এখন এখানে সংখ্যাটা up time divided by total time multiple by 100। তাহলে আমার যদি downtime যদি 1 ঘন্টা হয়, তাহলে এটা যদি আমার downtime হয়,
+9:39
+
+Instructor
+আর এটা যদি আমার total time হয়,
+9:47
+
+Instructor
+তাহলে আমার up time হবে
+9:50
+
+Instructor
+99 hour, তাহলে আমার availability হবে কত? এ হচ্ছে 99%. এটা হচ্ছে একদম basic সংজ্ঞা। এখানে একটা জিনিস চলে আসে, সেটা হচ্ছে যে আমার system যদি, মানে কোন situation তাকে আমরা available হিসাবে count করবো। আমার server চললেই কি এটা available? Let's say
+10:16
+
+Instructor
+আমার server চলতেছে। কিন্তু user যখন একটা get request করলো, let's say user get request করলো যে একটা user কে সে সেচ করবে। এটার response আসলো let's say 500, internal
+10:37
+
+Instructor
+server
+10:40
+
+Instructor
+error।
+10:43
+
+Instructor
+So technically, technically আমার server কিন্তু live আসে। আমার server কিন্তু down হয় না, আমার data center চলতেছে, server চলতেছে, it is live।
+10:55
+
+Instructor
+কিন্তু operation fail হইছে। অর্থাৎ user যেটা করতে চাচ্ছে সেটা সে পাচ্ছে না একটা particular endpoint থেকে। তো user এই request টাকে আমি একটা successful request ইসাবে বলতে পারবো না। হ্যাঁ, যদি 400 error হয়, usually API আমবাবে design করা হয় যে user end এ যদি কোনো ঝামেলা হয়, user এর request যদি invalid হয়, user যে request পস্তো এই request যদি invalid হয়, তাহলে ওগুলোকে normally 400 error এর, 400 এর যে series আসে ওইটাতে ফেলে,
+11:27
+
+Instructor
+402, 400 এ ধরনের series ফেলে। আর server end এরগুলোকে 500 series ফেলে, তার মানে আমার server যদি 500 series রেস্পন্স করে, 500 বা 503 এ ধরনের response করে, তার মানে হচ্ছে যে error টা service end এ, অর্থাৎ আমি provide করতে পারতেছি না। আমার system service টা provide করতে পারতেছি না। That means আমার end problem, তার মানে এটাকে available হিসাবে count করা যাবে না। আমার service হচ্ছে live আছে, ঠিক আছে, আমার
+11:57
+
+Instructor
+service চলতেছে, কিন্তু service টা যেটা user যেটা expect করতেছে, ওই
+12:04
+
+Instructor
+অনুযায়ি response করতেছে না, so normally যেকোনো service design করলে একটা health endpoint বানাতে হয়,
+12:16
+
+Instructor
+health endpoint বানা রাখতে হয়, এই endpoint টা বানাতে হয় এই কারণে যে আমার service টা live আছে কিনা, এটা test করার জন্য, normally এটা অনেশামে public থাকে, কোনো public কাজে এটা use করা যায়, অথবা যদি internally microservice use করা হয়, তালে ওইটা দিতে হয়, that আপনি যদি Kubernetes একটা orchestration করেন, ওখানে ভিতর ও internally কোন pod healthy আছে কিনা, কোন pod running আছে কিনা, ওইটা বুঝার জন্য এই health endpoint
+12:46
+
+Instructor
+টা use করে ওরা কি করে, নিজেদের মদে communicate করে, কোন pod healthy আছে কিনা। একটা হচ্ছে হেল্থ এনপয়েন্ট, আরেকটা হচ্ছে যেটা হচ্ছে
+12:57
+
+Instructor
+গুড প্র্যাকটিস হচ্ছে দুইটা এনপয়েন্ট রাখা। হেল্থ চেক করার জনো দুইটা এনপয়েন্ট রাখে, হেল্থ একটা, রেডি একটা। হেল্থ এনপয়েন্টটা জাস্ট হচ্ছে মাইক্রো সার্঵িস একটা পোক করে, যে তুমি কি বেচে আছো কিনা। জাস্ট পোক, জাস্ট একটা রাউন ট্রিপ। ঠিক আছে? That say আপনে একটা নোট জেস দিয়ে এনপয়েন্ট লিখলেন, যেটা কিছুই না, যেটা just request পাঠায়, request আসে, response দেয়। ঠিক
+13:17
+
+Instructor
+আছে? Just request আসে, যেটা আসে, এরপর হচ্ছে সে response পাঠায়। তাহলে এটা হচ্ছে একটা হেল্থ এনপয়েন্ট হতে পারে। সে just service টা alive কিনা, সেটা সে response বুঝায়। হচ্ছে হেল্থ এনপয়েন্ট। আর ready এনপয়েন্ট হচ্ছে ready এনপয়েন্টের database involved থাকে। অথাত আপনে যদি চান যে, not only my service, but আমার এই service থ্রতে যে database সে access করতে সে, ওই database টাও alive কিনা। সেটা চেক করার জনো normally ready এনপয়েন্ট করা হয়। তো normally যেটা করা হয়, জখন internally
+13:48
+
+Instructor
+কুবারনেটিসে আমরা জখন
+13:51
+
+Instructor
+... চেক করে, পর যখন চেক করে যে কোনো ক্যুবলেট নামে একটা ইয়ে আসে, একটা এগুলো আনবে, এখন হয়তো একটু অচেনা সব্দা এগুলা,
+14:19
+
+Instructor
+বাট সমস্যা নাই। একটা ছোটো একটা এজেন্ট থাকে, কোবারনেটিস মধে যে চেক করে যে কোনো একটা ...
+14:46
+
+Instructor
+Let's say DV plus, service plus DV, দুইটারি যদি check করার option দিই দিই, তালে যদি এটা fail করে, তালে আমি identify করতে পারবো না, যে আসলে আমার service এ সমস্যা নাকি database এ সমস্যা। এজনো দুইটা আইথোরেটিক রাখে, যাতে বুঝার জনো, যদি health fail করে, তার মানে হচ্ছে যে service এ সমস্যা। আ যদি health 200 দে আমাকে, health যদি let's say আমাকে health endpoint 200 দিলো response এ, but আমার rating endpoint 500 দিলো, অন্য কোনো error করদিলো, তার মানে বুঝা যায় যে আমার service টা healthy আছে, আমার
+15:16
+
+Instructor
+app টা healthy আছে, but আমার database কোনো কারণে break করছে, but database কোনো কারণে আমি reach করতে পারতে সিনা। So, normally দুইটা endpoint দিয়ে হচ্ছে practice করে। আছে যাহে হোক, এটা পরের আলাপ, এটা
+15:34
+
+Speaker 3
+আরো details
+15:41
+
+Instructor
+হবে। আর normally আপনি যদি কোনো framework use করেন, তখন framework এই endpoint টা automatically দিয়ে দেন। যেমন আপনি যদি I guess first API দিয়ে যদি কোনো কিছু লিখেন, first step automatically এই health endpoint টা generate করে দেন।
+15:54
+
+Speaker 3
+আর যদি না করে,
+15:54
+
+Instructor
+তাহলে আপনাকে লিখতে হবে আরকি।
+15:56
+
+Speaker 4
+আচ্ছা ভাই, এটা তো data based এর ক্ষেত্রে বললেন। আমরা যদি ধরেন Redis বা Elasticsearch এই ধরনের জিনিস use করি, তো সেক্ষেত্রে কি সাধারণত আপনি যেটা বলছিলেন, শুরুর দিকে এইভাবে use করতাম? বিশেষ করে Redis বিতরেই সব দিয়ে দিতাম আরকি। সাধারণত এগুলে কি আলাদা আলাদা হয়? যেমন আমার Redis টা ঠিকভাবে চলতেছে কিনা? কারণ দেখা গেছে microservices যখন internet communication এর জন্য Redis পাপসাব use করা হয়, তখন দেখা গেছে অনেক সময় Redis টা যদি কোনো কারণে
+16:26
+
+Speaker 4
+off হয়ে যায়, তাহলে তো communication break হয়ে যায়। সেক্ষেত্রে কি এই Redis মতো আরেকটা route তৈরি করা উচিত হবে যে Redis টা ঠিক মতো কাজ করতেছে কিনা
+16:37
+
+Instructor
+এটা জানার জন্য?
+16:51
+
+Instructor
+সার্ভিস আবার এর ডেটাবেজের উপর ডিপেন্ডেন্সি আছে, তার মানে কি দুইটা পয়েন্ট অফ ফেলিওর আছে এখানে।
+16:56
+
+Speaker 4
+এই জন্য দুইটা সাধারণত ডিপেন্ডেন্স থাকে, তাই না?
+17:00
+
+Instructor
+রেডিসের উপরে থাকে, এটা হচ্ছে রেডিস কার উপর ডিপেন্ডেন্ট?
+17:04
+
+Speaker 4
+রেডিস তো সাধারণত ডিপেন্ডেন্ট না, তাই না? এই তো,
+17:07
+
+Instructor
+তাহলে রেডিস ডিপেন্ডেন্ট না মানে আপনার তাহলে রেডিসের একটা দিয়ে তো আপনি আইরিনপাই করতে পারছেন। মাইক্রোসার্ভিসে যেমন আপনি যদি একটা মাইক্রোসার্ভিস
+17:14
+
+Speaker 4
+একটা
+17:19
+
+Instructor
+ডেটাবেজের উপর ডিপেন্ডেন্ট, তাই না?
+17:22
+
+Speaker 4
+হ্যাঁ,
+17:29
+
+Instructor
+এটা ঠিক আছে। সো ও যদি কার উপর ডিপেন্ডেন্ট হয়, তাহলে ওকে চেক করতে হবে যে সে যার উপর ডিপেন্ডেন্ট সে ও বেচে আছে কিনা? ও হ্যাঁ, হ্যাঁ, বুঝতে পারছি। থেংক ইউ। তখন এটা debug করে বের করা লাগে বা monitoring করে বের করা লাগে যা আসলে problem থা কোন জাগে। আছা, so এখন
+17:56
+
+Instructor
+এই endpoint গুলো let's say 200 return করলো, ধরেন এটাও 200 return করলো,
+18:04
+
+Instructor
+and এটাও 200 return করলো, but still আমার এইটা fail করলো।
+18:12
+
+Instructor
+পোত্তে পারে, internally কোনাকটা কিছু break করতে পারে, অনেক সময় দেখা যায় যে database migration এ কোনো ঝামেলা হলে, especially database migration এ পরে ইধহনে ঝামেলা গুলো বেশি হয়, কোনাকটা column miss চলে যায় বা কোনাকটা জাগার break করলে দেখা যায় যে আমার কোনাকটা data আমার আমি সেজ করতে পারতে সিনা। Okay, relational database এই জিনিষ্টা বেশি হয়। So,
+18:33
+
+Instructor
+কিন্তু technically আমার service তো live আসে, service আমার বেচে আসে, আমার আমি help তো পাছি এবং database তে কাটো run triple করলাম যে এটা আমাকে successful দিছে, but আমি একটা particular request এ আমি কি পাছি 500 error পাছি। তাহলে তখন technically আমার service alive, but আমার operation fail হইছে, এটা operational failure. তার মানে এটাকে available বলা জাবে না, মানে এটা availability মধ্যে পরে না. তো আমি যদি
+19:03
+
+Instructor
+uptime দিয়ে হিসাপ করি, তখন এই calculation আমার কিছুটা ভুল indication পাবো, কারণ আমার service আপ আছে, but আমি ইয়ে পাছি না, response পাছি না, কোন একটা particular input জুনো. এজন্ন আরেক ধরনের calculation করে, availability যে প্রয়জন সেটা হচ্ছে request based availability. So আমরা প্রথম যেটা সেটা হচ্ছে time based availability.
+19:43
+
+Instructor
+Count করে। So let's say যে আমার total
+19:50
+
+Instructor
+eligible request হলো, eligible কেন বলছি? কারণ উহানের মধে এগুলো count করা জাবে না। কারণ এগুলো eligible request না, কারণ এগুলো just check করার জন্ন আমার main user facing request হচ্ছে এগুলা। So total eligible request যদি,
+20:05
+
+Instructor
+let's say, 1 million হয়, and successful
+20:17
+
+Instructor
+request যদি,
+20:33
+
+Instructor
+successful request যদি, let's say, 99,500 successful request, let's say। ঠিক আছে? তাহলে আমার ফেল রিকোয়েস্ট পায়টা, ফেল রিকোয়েস্ট হচ্ছে 500 ফেল রিকোয়েস্ট। 500 রিকোয়েস্ট, অর্থাৎ টোটাল 1 মিলিয়ন রিকোয়েস্টের মধ্যে 500 রিকোয়েস্ট আমার ফেল হইছে। তখন আমার অ্যাভেলিবিলিটি হবে
+20:56
+
+Instructor
+আমার টোটাল যতটা সক্ষেসফুল হইছে,
+21:06
+
+Instructor
+সটকার লিখে 1 মিলিয়ন,
+21:09
+
+Instructor
+তখন আমার অ্যাভেলিবিলিটি হবে 99.95%। এটা হচ্ছে আরেকটা ফর্মুলা, যেটা রিকোয়েস্টের উপর বেশিস করে,
+21:21
+
+Instructor
+ইয়ে করে, অ্যাভেলিবিলিটি বের করে। সো এলিজিবল রিকোয়েস্ট বলতে এখানে
+21:29
+
+Instructor
+কি বজাছে?
+21:37
+
+Instructor
+Let's say, কানে invalid ID রে request করলো, let's say যে আমারপর ID রে request করলো, যেটা exist ই পরে না, তালে সেটা eligible request না, কারণ কাদে database এই নাই, আমার actual যেটা result produce করার মতো request যদি হয়, যেটা failed হয়ছে, তালে সেটা হোছে
+21:53
+
+Instructor
+eligible request র মধ্যে পরে। So, এটা হচে আরেকটা parameter, যেটা
+22:16
+
+Speaker 3
+দিয়ে
+22:21
+
+Instructor
+আমার...
+22:25
+
+Speaker 2
+ভাই, লগগুলা দেখার best way কী? মানে কোন কি আমরা use করি যে লগগুলা কতোটা count হইছে?
+22:32
+
+Instructor
+এখানে হচ্ছে যে বেশ কাক্টা tool আসে আপনার ধরেন matrix গুলার জন্য হচ্ছে আপনার commit uses করে যেটা চাইন series যেটাবে যেটা হচ্ছে পুরা যে লগগুলা আসে সবগুলুকে time series এ store করে পরে ওইটা Grafana type এর dashboard দিয়ে হচ্ছে যে visualize করতে হয় তাবো ওইখান তেকে হচ্ছে যে analyze করে বের করে যে আসলে একটা time period এ let's say এক
+23:01
+
+Instructor
+বসরে তিন মাসে নপ্বই দিনে আসলে কেমন আমি ইয়ে পাছি tool আসে কারণ আপনি largest কেলে যখন যাবেন, যখন million million records হবে, তখন আপনি তো manually গুলু করতে পারেবেন। আপনাকে dedicated tool লাগে। So এই
+23:28
+
+Instructor
+ধরনের dedicated
+23:40
+
+Speaker 3
+tool
+23:44
+
+Instructor
+গুলো আপনার use করা হয় normally production এ। যেকোনো বরো company তে production দেখবেন যে গ্রাফানা, Prometheus, কোনোটা time series যেটা
+24:06
+
+Instructor
+বিভিন্ন জায়গা দেওয়া। Either শিক্ষাচ্ছে দেওয়া হয়, যাতে হচ্ছে যে ওখান থেকে পরে find out করা যায়। Prometheuse এ যায়, metrics type এ database গুলা। ওইখান থেকে তারপর হচ্ছে গুলুকে graph আনায় যায়, যাতে হচ্ছে গুলু visualize করা যায়। Analytics, analytical জিনিসপাতি এখানে apply করা যায়। তো এগুলু ইয়ের ভিতরি, জদি Kubernetes হিসেবে, Kubernetes দের ভিতরি আপনার log হতে থাকে। এবং log আর লিখতে হয়, service দের ভিতর literally log করার জন্য, logging এর জন্য আপনার code লিখতে হবে, যাতে উলু save হয়। পরে log গুলু collect করতে হয়। log
+24:36
+
+Instructor
+collection এটাই self ইজে বিশাল বড়ো asset। কারণ দেখা যায় যে, জমন chat GPT জে open এ, ওদের দেখা যায় যে 24 গন্টায় কয়েক petabyte log generate হয়। ওগুলুকে handle করতে হয়, এতো huge data। log গুলু collect করতে হয়। আপনি যদি log collect না করেন, আপনার পরের
+24:56
+
+Instructor
+কয় কয় সেকেন্ড আপনার পড এক্সপোর্ট করবে। এক্সপোর্ট করবে মানে কী? মানে আপনার ডেটা এত বেশি হয়ে যাবে যে আপনার পড ওই ডেটাটা হল্পত রাখছে না। তার মানে আপনার ওই এটা হওয়ার আগে আপনার লগ গুলো কালেক্ট করে যায় এখালি করে দিতে হবে পডের ভিতর। যাতে নতুন লগ ক্রিয়েট করা যায়। এবং ওই লগ গুলো নিয়ে টাইমলি আপনাকে ড্যাশবোর্ডে তুলতে হবে। তো এটা পুরা একটা পাইপলাইন চলে। যারা ডেওস্টে কাজ করে ওদের কাজই হচ্ছে এই পাইপলাইনটাকে ইয়ে রাখা, সচল রাখা। এখন নতুন একটা আসছে এমল অফ্স। এমল অফ্সে এটা আরো বেশি কমপ্লিকেটেড কেন? কারণ হচ্ছে
+25:25
+
+Instructor
+ইয়ের গুলা ডেওস্টে যারা কাজ করে মানে ডেওস্টে কাজ যদি আমি বলি এটা হচ্ছে একটা লিনিয়ার টাইপের যে ডেটা আসবে মনিটর করতে হবে ওগুলোকে আবার প্রপার ড্যাশবোর্ডে পাঠাতে হবে পাইপলাইন ঠিক রাখতে হবে এগুলা।
+25:39
+
+Instructor
+এমাল হচ্ছে যেটা সমস্যা, সেটা হচ্ছে আপনার model training এর একটা ব্যাপার আছে। So যা data আসছে, ওইখান থেকে আবার classify করে, যেতুকু ওইযাতে আবার model এ fit হয়, মানে আরেক কয়কটা dimension তোইরি হয়ে যে। So এগুলু role ই হচ্ছে এগুলা, যে pipeline টা ঠিক রাখা। Pipeline বলতে আমরা অনেক
+26:03
+
+Instructor
+সময় মন আস আদো 99% পমেন্টমেন লাগতে পারসু কিনা, এটা প্রুফ কোই, এটা প্রুফ হচ্ছে এই যে লগ গুলা, এখান থেকে হচ্ছে আপনার রিপোট জেনারাইট করতে হয়, এবং রিপোট গুলো হচ্ছে যে ডিস্কাস হয়, এর পরে হচ্ছে সার্঵িস যদি সে এক্সটেন্ট করতে এক্সটেন্ট করতে হয়, যদি আমি পমেন্টমেন লাগতে না পারে তাহলো ওকে আমার
+26:32
+
+Instructor
+কোন একটা জিনিস হয় সে চলে
+26:48
+
+Instructor
+জাবে না হয় তাকে আমাকে কিছোটে ক্রেডিট দিতে হয  দেখা যায়, ওভাবে হচ্ছে স্টোর করতে হয়, অথবা ক্লাসিফাই করতে হয়। ক্লাসিফিকেশন এক্সেল বিজে বিজ্য, কারণ লগে তো অনেক ডেটা আছে। সব ডেটা তো সব ক্ষেত্রে না। উখান তেকে
+27:15
+
+Instructor
+বাছাই করে
+27:26
+
+Instructor
+করে
+27:36
+
+Instructor
+যেই যেটা যেখানে, সেই যেটা সেখানে পাঠাতা তো এটা হচ্ছে যে মেন চ্যালেঞ্জ এখন আমাদের জন্য, যারা
+28:06
+
+Instructor
+ডেবলাপার হিসাবে আরো নিজেকে ইম্প্রু঵ করতে চাচ্ছে যারা জিনে। এই চ্যালেঞ্জটা যারা ওবারকাম করতে পারবে, তারা সার্ভাইব করবে, করতে না পারলে তারা সার্ভাইব করবে না। ইভেন আমার জন্যও true. আমি যদি যেভাবে ফাস্ট পেজে আগাছে, ওই পেজের সাথে নিজেকে ধরে রাখতে পারি, শিখতে পারি, মানে আমি AI যেই কাজ করাই নিতে পারি, despite of that যদি আমি সেখার
+28:29
+
+Instructor
+মনো
+28:36
+
+Speaker 4
+বলটা রাখতে পারি, তাহলে আমি সার্ভাইব করবো, নাহলে আমার ও জব থাকবে না সামনে গিয়ে। আ অনেক কিছুই change হয়ে যাচ্ছে। যা আজকে দেখা গেছে ডেভঅপ্সের একটা decision নি, কালকে আইশা দেখিছেন একটা tool
+29:06
+
+Speaker 4
+ওটা easily করে দিচ্ছে। আমরা আবার system লিজে নিয়ে কাজ করতেছি। আবার আপনার একটা ভাই দেখলাম,
+29:15
+
+Speaker 4
+টপ্টালেরে যে ভলে গলাম উনা, 9 বাই, SM 9 বাই, উনি একটা post দিলো যেখানে আপনা দেখা গেছে আমরা জি language নিয়ে কাজ করতেছি, মানে ভবিশ্রতের দিগে language টাই উঠে জাবে, যেতু code AI করতেছে, মানে বিভিন্ন language আস্তেছে, যেটা হয়তা আমরা না ভুঝদে চলবে, মানে এরকম একটা post করছিলো, আমরা আসলে কি করো ভায় আসলে নিজেই ভুঝতেছি না, কুন দিগে জাছি, আমি আবার AI ML এর post টাও নিয়ে ফেললাম, মানে ভুঝতেছি যে সামনে AI ML এর একটা value বাডতেছে, এবের আপনার কি কুনো পরামশ্রসে জিতে
+29:43
+
+Instructor
+ছোট
+29:57
+
+Instructor
+ওরা যাস হচ্ছে পড়ে যাচ্ছে, প্রতিযোগিতা করতে সেকন হলে ওরা জানা না কি হাবে। সো এখন কেও 100% প্রেডিক্ষন দিতে পারবে না যে
+30:08
+
+Instructor
+কি হাবে। হতে পারে সব কারণ সব যদ চলে যাওয়া এটাও একটা
+30:18
+
+Instructor
+কি বলবো?
+30:19
+
+Instructor
+বাস্তবতের সাথে এটি মেচ ইএ করে না কারণ আপনার ক্যাপিটালিস যারা ওদের তখনই ক্যাপিটালিস থাকবে যখন মানুষ পার্চেসিং পাউার থাকে মানুষের মানুষ যখন কিনতে পারবে। মানুষের যদি জব চল যেতে থাকে মানুষের পার্চেসিং পাউার কমে জাবে।
+30:49
+
+Instructor
+আতো লিমিট যে ফোরে শেষ করা যায় না, সারাদিন করলে ও হবে না, সুতুমানো ফেবল টা মনহয় তাতারি শেষ হয়,
+31:06
+
+Instructor
+তু তাতারি বান
+31:18
+
+Instructor
+হয়, কারন ও আজারে কিছু
+31:37
+
+Instructor
+জিনিস বান ও heavy user না, ও free limit এ over হয়ে যায়। আমার মা, বাবা, ওরা তো কোনো heavy user না। actual যারা heavy user, যারা actually token band করো, software developer না। এখন আমার যদি job চলে যায়, তার মানে আমি যদি আমার track change করে ফেলে, let's say আমি এদিক থেকে গিয়ে vocational কোন একটা জিনিশে চলে গেলাম, আমি ধরেন electrical কাজে করতাম, ওদিকে চলে গেলাম, let's say। তার মানে
+32:00
+
+Instructor
+একজন user কমে গেলো, তার মানে আমি তো আর subscription দিবো না ওর। তার মানে তার ওই sale টা কমে গেলো। তো এরকম যদি চলে যেতে থাকে, তাহলে ওদের থেকে কিনবে কে? ওদের subscription use করবে কে? এখন হতে পারে বড়ো company গুলা। এখন let's say Facebook এর কথা বলি। Let's say Facebook ওদের সব developer কে
+32:19
+
+Instructor
+ছাটাই করবে, AI দিয়ে replace করবে, AI consume করবে। এখন ফেস্বুকের ব্যবসা কিসে চলে? ফেস্বুকের ব্যবসা চলে এডের উপর ডিপেন্ড করে, ঠিক আছে? যে ওদের যে যুজারে যেস করে এডের উপর ডিপেন্ড করে। এড কারা দে? এড দে হচ্ছে যে সব সব সময় কি বড় কমপানিগুলা এড দে? এড দে হচ্ছে যে মিডিযাম, স্মাল বা মিডিযাম কমপানিগুলা, ছোট ছোট পেজ, বাংলাদেশে এড কারা দে? পেজগুলা এড দে, যারা হচ্ছে বিভিন্ন খাবার তাবার বেছে, বিভিন্ন প্রডাক্ট বেছে, চাইনা থেকে বিভিন্ন কি জিনিস ইমপোর্ট করে নে বেছে, ওরা এড দে। এখন মানুষ যদি পার্চেসিং পা঵ার
+32:49
+
+Instructor
+কমে যায়, ব্যবসাও আস্তাস্তে অনেক ব্যবসা ধম্স হয়ে জাবে। ব্যবসা ধম্স হয়ে গেলে মানুষ এড দিবে
+32:58
+
+Instructor
+না, এড না দিলে ফেস্বুকের ইনকাম কোত্থেকে আসবে? ব্যালেন্সে চলে আসছে। কিন্তু ডিজাস্টার হয়ে একটা ডিজাস্টার হয়ে দেখা যাবে যে একটা বরো রকমের ডিজাস্টার হয়ে ডিজাস্টার হয়ে আবার দেখা যাবে যে
+33:23
+
+Instructor
+কোনাকটা ব্যালেন্সে চলে আসছে। তো এটা হচ্ছে আমার প্রেডিক্ষন। তো আম এখন এখানে কি করতে হবে এখানে আসলে শেখা শিখতে থাকা থাকা আর কিছু করার নাই। নতুন ট্রেন গুলা ফলো করা আর হচ্ছে শিখতে থাকা। মানে ইন্টারনাল নলেজ দেখতে যদি নাও যায় এটলিস্ট এরা নিজেদের মধ্যে কেমন করে কমিনিকেশন করতে সে সেটা জানা। যেমন আসতে কমপানি গুলা সব জানতা জাছে যে এক্চলি এন
+33:53
+
+Instructor
+টু এন পুরা সিস্টেমটা জানে। সো কারণ ওকে দিয়ে একটা সাপ্সিশন ধরাই দিলে ও পুরা সিস্টেমটা নিয়ে
+34:08
+
+Instructor
+কাজ করতে পারে। কারণ AI, AI যেরকম আপনার যারা লেয়াফ হচ্ছে, let's say ফেস্বুক থেকে লেয়াফ হচ্ছে, ওরা অদেকে বসে আছে, I don't think দারা বসে আছে, ওরা কোনো কোনো কোনো কোম্পানিতে হাইয়ার হচ্ছে। কারণ যতো AI এইয়ে বাটতাছে, যেমন এদিকে বরো বরো কোম্পানিগুলোতে ওরা কাটছাট কোতেছে, আবার অদিকে নতুন নতুন অনেক গুলো কোম্পানি হচ্ছে AI র উপর বেস করে, ওদের তো ডেবলাপার লাগে। So,
+34:38
+
+Instructor
+এটি চলদে থাকবে, জানি না, হয়তো তিন বসর পরে গিয়ে কি হবে, জানি না, but আমার prediction হচ্ছে এটা, যে zero কখনো হবে না, হয়তো এই অনেক কোমে আজবে, job অনেক কোমে আজবে, জামন পাজনের জাগা, হয়তো একজন হাইয়ার করবে, এটা হবে, যে কোম্পানি, যে কোম্পানি আগে একসোজন ডেবলাপার হাইয়কোতো, হয়তো বিজন দিয়ে কাছ ছেরে নিবে, because of AI, এটা true, এটা তো করাই জায়, এটা একদম আমরা চাক্খুল দেখতেছে, but একদম software engineering উঠে জাবে, বা এধরনে কিছু, I guess,
+35:08
+
+Instructor
+at least অদুর ভবিষ্যদ হবে না। পরে গিয়ে, বিশ বছর, দশ বছর পরে গিয়ে কি হয় যায় না? But এখন আসলে আতো বরো prediction আসলে করা possible হয় না. প্রতি বছর বছর নতুন prediction করতে হয়. আমরা তো যেভাবে chat GPT শুরু করছিল, এই বছরের মধে তো software
+35:28
+
+Instructor
+engineering
+35:46
+
+Speaker 3
+শেশ হয় জাওর কথা ছেলো. এখন তো আসে.
+35:59
+
+Speaker 3
+আমি আমার নিজেরি একটা heavy একটা project থাকবে, আমি enough আমার knowledge আছে, আমি জানি কিভাবে একটা enterprise graded application তোইরি করতে হয়, so why not, যে আমার কেন একটা product থাকবে না। এই ধরনের যদি mindset নিয়ে যদি, আস্তে আস্তে সময় দিয়ে, এটা তো রাতা রাতি সম্ভব না, এটা যদি আমি আস্তে আস্তে সময় দিয়ে জিনিসটাকে একটা level পরজন্ত, থাকে না, এখন AI টাইমে এসে মানুষের
+36:29
+
+Instructor
+তো আসলে জ্ঞানের দরজা ...
+36:45
+
+Instructor
+হ্যাঁ, জুবল, এতে বলাম, পরে তেতো আসে অবশ্যই করা আউসিদ। যদি আপনার, কারণ এখানে এখানে আরেকটা বাপার আছে, অবশ্যই সুধু টেকনলেজ না, আপনি নিজে যদি অন্তরপ্রনস্টিপে যেতে হয়, আপনার বিজনেস নলেজ তো ইনপোটন, যেটা সুধু AI দিয়ে পসিবল না, এটা আপনার কিছু জিনেশ কি বলো, ওই ধরনে মানুষের সাথে মিশে, বা ওই ধরনে অনেকে দেখা যায় যে স্টার্টাপে অনেক দিন জপ করার পরে, ওরা মাকেটা বুঝে, ওরা লিংক পিএট করে, এখানে লিংক একটা বরো জিনেশ, কারণ আপনার
+37:15
+
+Instructor
+দান্দা পথ হতো আপনার ইও লাগতে পারে, ইন্঵েস্মন্ট লাগতে পারে, তো লিংক অনেক কিছু আসে,
+37:20
+
+Speaker 3
+human to human link আপনার লিংক পতো বরে হ্যাঁ,
+37:42
+
+Instructor
+মানে এখন, এখন আসলে, এখনের সময়টা এরকম, এরকম যে আপনে, বলছি, এখনের সময়টা এরকম যে আপনার আইডিয়া আসতে বানা ফেলা উচিত, ওইট করা উচিত না, কারণ আপনার তো এখন তুল আসে, আইডিয়া আসলে বানা এসলেবেন, কারণ বানাতে বানাতে অনেক সময় নতুন
+37:56
+
+Speaker 3
+আইডিয়া আসে। বানাতে বানাতে দেখা যায় যে অনেক কিছু আপনি জানতে পারবেন।
+38:32
+
+Speaker 3
+কিছু কিছু জিনিস এমন ভাবে বের করা যায়, যেটা এখনো থাকে না যে সোসাল মিডিযা, এটা জখন সিলো না, তখন তো মানোস মানে এটা নিসিন্তা করতে
+38:55
+
+Speaker 3
+পারতো
+39:08
+
+Instructor
+না,
+39:14
+
+Speaker 3
+কিন্ত
+39:28
+
+Instructor
+So, আমরা ছিলাম হচ্ছে, আছা, availability measurement-এ, যে আমরা আসলে কোন কোন parameter availability measurement-এ use করতে পারি। So, একটা গেল, প্রথম হচ্ছে আমাদের আমরা uptime দি, যে করতে পারি, আর একটা হচ্ছে আমরা request based, কতটা request successful হইছে আমার, সেটার উপর depend করে আমরা হিসাব করতে পারি। আবার অনেক সময় partial outage-ও consideration-এ আনতে হয়, যেমন especially AWS GCP-র মতো বড় বড় company-গুলার, অথবা Netflix,
+39:58
+
+Instructor
+যারা হচ্ছে multiple region ধরে আসে। তো ওদের অনেক সময় দেখা যায়, let's say আমার
+40:05
+
+Instructor
+region A একটা region,
+40:09
+
+Instructor
+তারপর হচ্ছে region B একটা region।
+40:14
+
+Instructor
+এতে দেখা গেছে আমার 95%
+40:18
+
+Instructor
+user properly request ই করতে পারতেছে। ঠিক আছে? আর, and এখানে Except for certain amount of time, আমার 5% result available ছিলো ই করতে পারতিসি. পুনারটের কারণে. So, তালে এখানে আমাকে এটাও consideration রাক্ত হবে. So, এই ধরনের situation আ অনেক কিছু আসে. জমন region consideration রাক্ত হয়, availability জন consideration রাক্ত হয়, আবার endpoint ও consideration রাক্ত হয়.
+40:48
+
+Instructor
+দেখা যায় যে, 20 টা endpoint আসে, তার মধ্যে 19 টা ঠিক মতো কাজ করতে সে, একটাতে সমস্য হচ্ছে. তিকাসে, তাপর customer ও consideration রাক্ত হয়. তো এখানে অনেক গুলু consideration আসে, জমন আমি বলতিসি যেগুলু normally করা হয়, সে region consideration রাক্ত হয়. যে জখন আমি calculate করবো availability, তখন কোন region র বা average আমার জতগুলু region আসে, উখানে আমার availability কেমন, এটা আমার consideration রাক্ত হবে. আর availability জন একটা বেপার আসে, এটা আপরা জখন AWS
+41:19
+
+Instructor
+করবে, তখন এই জিনিসটা বুঝবেন, সেটা হচ্ছে একই ডেটা সেন্টারের মধ্যে ডেটা সেন্টারকে কয়েকটা জোনে ভাগ করে ফেলা হয়, physically, এগুলোকে বলে availability zone. তো দেখা যায় যে তিনটা zone আছে, তার মধ্যে দুইটা ভালো করে কাজ করতেছে, একটাতে সমস্যা. আবার কোনো endpoint এর উপর করা যায়, যে আমার 20টা endpoint আছে, 19টা endpoint কাজ করতেছে, একটাতে problem. customer র উপর base করা যায় করা যায়, particular কোনো customer. Let's say,
+41:43
+
+Instructor
+Netflix কিন্তু Amazon এর একজন client. Netflix কিন্তু Amazon অনেক service use করে, Aurora use করে, AWS এ S3 use করে, অনেক service use করে Netflix. নিজেদেরও আছে, নিজেদের ইনফ্রা আছে, but কিছু বেশ কিছু service, ওরা Netflix এর উপর দিয়ে handle করে. তো তার মানে, Netflix হচ্ছে Amazon এর জন্য একটা special client. তিকাছে? So particular customer র জন্য অনেক সময় availability আলাদা করে হিসাব করতে হয়. কারণ আমি যদি এখন Amazon এ ঢুকে কিছু করি, AWS এ ঢুকে যদি আমি কিছু করি, আমি খুবই ওদের পুরা
+42:13
+
+Instructor
+সমুদ্রের মধ্যে আমি একটা বিন্দুও না, but Netflix huge একটা client, so ওর জন্য দেখা যায়, ওদেরকে কি আলাদা করে availability হিসাব করতে হয়, তাপর request type এ আছে, তাপর geographical location আছে, যে আমি কোন জাগা থেকে request করতে সি, এটা অনেকটা regional মধ্যে পরে, geographical location, তিকাসে, তো এগুলো অনেক consideration আছে, এগুলো একেক company situation উপর depend করে, একেকটা parameter use করে availability consider করো জন্য, আমরা দুটা common জিনিস আলোচনা করসে, একটা
+42:42
+
+Instructor
+হচ্ছে uptime এর উপর depend করে, total, আর হচ্ছে request র উপর depend করে, এখন uptime কিভাবে calculate করো, normally যদি আমার একটা ইয়ে হয়, আমি total uptime calculate করতে পারি, কিন্তে আমাদের যদি uptime calculate করতে হয়, ওর জতগুলো region আছে, সবগুলোকে consider করতে হবে, so এগুলো হচ্ছে বিভিন্ন parameter availability consider করো জন্য, আছা, এখানে আরেকটা ব্যাপার আছে, আমাদের, যেটা মাথা রাক্ত হবে, সেটা হচ্ছে
+43:10
+
+Instructor
+availability versus latency.
+43:14
+
+Instructor
+200 মিলিসেকন্ডে কমপ্লিট হয়েছে, 500 মিলিসেকন্ডে কমপ্লিট হয়েছে, এটা গুড।
+43:48
+
+Instructor
+But আরেকটা 200 দিলো, যেটা হোকতে আমার 5 সেকন্ড লাইগে গেসিনা। So এটা not good। এটা আরো বড় failure, বড় register দিকে নিয়ে যেতে পারে পরে, পরবর্তীতে। তার মানে এটাও আসলে,
+44:19
+
+Instructor
+মানে বেশি latency থাকলে এটাও আমরা depend করে যে client এর সাথে deal কি হচ্ছে। আমি যদি client এর সাথে deal করি, আচ্ছা তারাকে বলে নিই যে 500 দিলে তো এটা
+44:31
+
+Instructor
+failure ই। যদি doesn't matter কতো কম সময় দিচ্ছে। ঠিক আছে? আর যদি time off হয়, এটাও failure। তো এগুলো হচ্ছে failure।
+44:49
+
+Instructor
+আচ্ছা,
+44:52
+
+Instructor
+আমরা বলতেছিলাম latency কোথা। Okay, so পাস সেকেন্ডে এটাও কিন্তু depend করে latency
+45:01
+
+Instructor
+agreement এর উপর। যে let's say আমি client এরকে promise করছি,
+45:06
+
+Instructor
+যে আমি client কে promise করলাম যে আমার P uh, 99, পি 99, 500 মিলিসেকেন্ট, 1000। Okay, এখন পি মানে হচ্ছে এই টার্নটা হচ্ছে percentile বলে এটাকে।
+45:28
+
+Instructor
+ঠিক আছে? percentile সম্পর্কে কারো idea আছে? আমি একটু করে মিট দিসিলাম last class এ, মনে আছে কারো?
+45:45
+
+Instructor
+আছা, no problem। আছা, যখন request এ latency বা এগুলো calculate করা হয়, তখন average এর বদলে percentile calculate করা হয়। তাহলে এটা কেন করা হয়? আসলে একটা ব্রাশ চিন্তা করি।
+46:09
+
+Instructor
+Next এ,
+46:11
+
+Instructor
+দশটা request চাবে, ঠিকাছে?
+46:16
+
+Instructor
+একটা ব্যাপার তো অনেক time চলে জাবে, আমি array দিয়ে দেখাই,
+46:21
+
+Instructor
+simple array দিয়ে দেখাই।
+46:24
+
+Instructor
+তো দশটা request আমার service এ করা হলো, একটা 100,
+46:32
+
+Instructor
+আর একটা 700 millisecond, এগু সবলো millisecond, একটা 1000 millisecond, একটা 200, একটা 300, একটা
+46:55
+
+Instructor
+50, ঠিকাছে?
+47:05
+
+Instructor
+... বেশা, অপরাচো সক্তর,
+47:14
+
+Instructor
+দশটা, ত্রিশো
+47:33
+
+Speaker 2
+সাহত্র,
+47:39
+
+Instructor
+দশ দেভা করলে কতা হয়? কতা বসিলেন, তেত্রিশো সত্তর, তিনশো সাইত্রিশ, দশ দেভা করলে তিনশো সাইত্রিশ, তেস প্রিডি গুড, তিকাসে, বাট এখানটা ঘাপলাস,
+47:53
+
+Instructor
+ঘাপলাটা হচ্ছে,
+47:57
+
+Instructor
+এই মাম্বরগুলো খ্যাল করেন,
+48:00
+
+Instructor
+আমার ঠিক আসে, আমার ... maximum ই এটা নিচে আসে, কিন্তু এটাকে একটা বাই 600 করি, 600 করলে এটা হচ্ছে 300 আর হচ্ছে তার 450। Okay? So, এই number গুলো আমরা যদি খ্যাল করি, তালে দেখেন
+48:19
+
+Instructor
+average looks good, ঠিক আছে? average ভালোই দেখাছে, 300 সাইট, 300, 346 বা সাডি 300 মিলিসাকন্ডের মধ্যে আমার response চলে আসে। Fine। আর যদি খ্যাল করি, এখন তিনটা request এমন আসে, যেটা 500 মিলিসাকন্ড প্রস করে ফলছে।
+48:36
+
+Instructor
+ঠিক আছে? তার মানে দেখেন, 10টা request যদি আমার এখানে আসে,
+48:42
+
+Instructor
+তিনটা request এমন আসে যেটাতে আমার time বেশি লাগতে।
+48:48
+
+Instructor
+So, আমি যদি average দিয়ে এটা calculate আমার quality measure করতে যাই, তাহলে average কিন্তু আমার actual picture টা দিছে না।
+48:57
+
+Instructor
+কারণ আমি এভারেজ ক্যালকুলেটর ওকে ৩৩৬, বাট আমি যদি গ্রাফে পলট করি, দেখা যাবে যে এগুলো অনেক লম্বা লম্বা স্পাইক দিচ্ছে, ৭০০, ১০০০, ৬০০ এগুলো অনেক লম্বা লম্বা স্পাইক দিচ্ছে, তার মানে কি? এখানে আমার টাইম লেটেনসি স্পাইক করতোছে, আমার এগুলোকে বেশি লেটেনসি দিচ্ছে, এবং এগুলো বাকিগুলার চেকিন্তু অনেক বেশি, ১০০ থেকে প্রায় দশ গুন বেশি দিচ্ছে এটা, ১০০ থেকে প্রায় সাত গুন বেশি দিচ্ছে, এটা ৬০০, ঠিক আছে? সো আমি যদি আমার কলাইন্টকে
+49:28
+
+Instructor
+প্রমিস করি, যে আমি এভারেজ
+49:33
+
+Instructor
+আমার লেটেনসি ৫০০ মিলি সেকেন্ডের নিচে রাখবো, আমার এভারেজ কিন্তু এক্চলি ৫০০ মিলি সেকেন্ডের নিচে আছে, কিন্তু এভাবে এগ্রিমেন্ট করে না, এভারেজ দিয়ে কখনো এগ্রিমেন্ট করা জনে, এভারেজ দিয়ে কখনো প্রমিস করা জনে, প্রমিস করতে হয় পার্সেন্টাইল দিয়ে, পার্সেন্টাইল কি? পার্সেন্টাইল হচ্ছে যে আমার সবগুলোকে আমি সাজাবো। Sort করবো, 50, 50 এর পরে আছে maybe একশো, একশোর পরে দেশো,
+50:03
+
+Instructor
+দেশোর পরে আছে হচ্ছে দুইশো, দুইশোর পরে 174 একটা আছে,
+50:10
+
+Instructor
+তার পরে 300 আছে,
+50:15
+
+Instructor
+300 পরে আর আছে 600, 700, 1000. এখানে মাস্টে আমার আর কয় পাসেস, idea হচে আমি সবগুলো sort করে সাজাবো, সাজায়ে, like say একশোটা request যদি হয়, ঠিক আছে, যদি আমার এরকম একশোটা request যদি আমি ভাবে সাজাই,
+50:38
+
+Instructor
+P99 মানে বুঝাবে হচ্ছে যে নিরানপ্বইতমো request টা,
+50:44
+
+Instructor
+তার পরে
+50:46
+
+Instructor
+P95 মানে বুঝাবে হচ্ছে যে
+50:52
+
+Instructor
+95 টামো রিকোস্টটা, যদি আমি 100 টা রিকোস্ট হয়, 100
+51:09
+
+Instructor
+রিকোস্ট করি আমি
+51:16
+
+Instructor
+শোর্টিং এসা জাই, ফরম লোয়ার টু হাইয়ার, তালে P99, P95 এগুলোকে বুঝায় হচ্ছে তততমো, জতআস
+51:40
+
+Instructor
+তততমো, পারসন্টাইল দিয়ে এটা বুঝা
+51:50
+
+Instructor
+তার বদলে যদি এরকম হয় যে,
+51:53
+
+Instructor
+পাস্টার বদলে, তার মানে পাস্টা হচ্ছে 500 মিলিসেকেন্ডে বেশি থাকবে। তার মানে পাস্টা বদলে যদি ছয়টা মিলিস, যদি 500 মিলিসেকেন্ডে বেশি থাকে, তার মানে আমার এ঵েলেবিলিটি, আমি যেটা প্রমিস করছে, ওটা দিতে পারি নি। ঠিক একই ভাবে, let's say আমি যদি এটা প্রমিস করি, যে P99 আমার 500 মিলিসেকেন্ডে নিচে থাকবে। তার মানে হচ্ছে যে, এক্সট্রা রিকোয়েস্ট হলে 99টা, at least 99টা রিকোয়েস্ট আমার 500 মিলিসেকেন্ডে নিচে থাকবে। একটা উপরে থাকতে পারে।
+52:23
+
+Instructor
+এটা হচ্ছে, এটা কলাইন্টে সাথে আমার একটা কলাইনে ডিল হবে। কলাইন্ট এটা কন্সিডার করবে, যে এক্সট্রা রিকোয়েস্ট হলে একটা যদি 500 মিলিসেকেন্ডে বেশি টাইমে আমাকে রেস্পন্স করে, এটা কন্সিডার করবে, আমি ওর সাথে এই এগ্রিমেন্টেই গেছিলাম। But, যদি P99, মানে আমি যদি সবাইকে সট করসা যে 99 কম রিকোয়েস্ট যদি আমার 600 মিলিসেকেন্ড হযে, তার মানে আমি আমি এগ্রিমেন্ট ব্রেক করছি। কারণ নি 99 তম রিকোয়েস্ট আমার কি 500 মিলি সেকেন্ডের নিচে নাই। এজন্য পার্সেন্টাইলটা এই ক্ষেত্রে এবলেবিলিটির ক্ষেত্রে পার্সেন্টাইলটা
+52:53
+
+Instructor
+মেটার করে। এখানে এবারেজ মেটার করে না। এখানে মেটার করে হচ্ছে যে জতগুলো রিকোয়েস্ট আতে সবাইকে আমি ছোটো থেকে বরো সাজাবো এবং আমি কতো তম রিকোয়েস্ট গিয়ে আমি হচ্ছে যে ডিলটা গোসে ওটার উপর ডিপেন করবেন। আমি যদি একশ্রোটা রিকোয়েস্ট আয় একশ্রোটা রিকোয়েস্ট ছোটো থেকে বরো সাজাইছি আমি ওকে যদি প্রমিস করি যে P99 মানে নিরানব্বই তম রিকোয়েস্ট আটলিস পার্থমেল সেকানে নিচে হবে তার মানে পাস্যমেল সেকানে নিচে হোতে হবে। নিরানব্বই তম রিকোয়েস্ট যদি
+53:17
+
+Instructor
+700 মিলি সেকান্টে হোয়ে
+53:29
+
+Instructor
+জাই তার মানে এটা
+53:39
+
+Instructor
+আমার এগ্রিমেন ব্রেক করসে। এখন আমরা আসলাম কি request যদি successful হওয়া হবে না, আমার যদি এরকম agreement হয় যে আমি 99 percentile 500 millisecond নিচে রাখবো, তারমানে এটা যদি break হয়, 100 র request র মধ্যে পাঠালে যদি একটার বেশি request যদি 500 millisecond র বেশি time নেয়, তো ওইটাও কি unavailable র মধ্যে ফেলতে হবে, তখন এই তখন unsuccessful request র মধ্যে ওইটাকেও calculate করতে হবে। So আমার এই যে
+54:09
+
+Instructor
+200 millisecond 5 second এ দিতে এটা আমি unsuccessful র মধ্যে আমাকে এটা calculate করতে হবে যদি আমার এটা agreement break করে। ... আমার agreement যেটার উপর হোইসে যে আমি 99% agreement করতে সি, নাকি 95% agreement করতে সি,
+54:39
+
+Instructor
+নাকি 50% agreement করতে সি, অনে সময় কয়ক level হয়, অনে সময় এভাবে হয়, যে আমি এমন service দেবো আপনাকে যে 50% থাকবে হোছে 200 millisecond নিচে,
+54:52
+
+Instructor
+80% থাকবে হোছে
+54:55
+
+Instructor
+200 millisecond নিচে, এবং 100 millisecond নিচে, অনে সময় এবায় multiple breakdown হোয়ো agreement হয়, client আর service provider
+55:18
+
+Instructor
+মধ্
+55:28
+
+Instructor
+যেটা, যেটা 500 মিলিসেকন্ডের নিচে থাকবে না, ওইটার একটা আমাকে লিমিট সেট করতে হবে, যে যেটা যেমন P100 যেটা, let's say P100টা 500 মিলিসেকন্ডের নিচে থাকবে না, এর বেশি হতে পারে, that means, that doesn't mean যেটা 100 সেকন্ড ধরে চলে থাকবে, কারণ ওটার একটা লিমিট অনেক সময় সেট করা হয়, তেছু দুই সেকন্ড, দুই সেকন্ডের মধ্যে, যেটা আমার লিমিটের বাইরে চলে যাবে, ওটা at least দুই সেকন্ডের মধ্যে কমপ্লিট হবে।
+55:52
+
+Speaker 3
+আচ্ছা, ভাই এইখানে যে আপনি commitment এর বা promise এর যে ব্যাপার স্যাপার গুলা বলতেছেন, so ভালো system design করলে কে আদো এই জিনির গুলা accept করা possible? কারন এই জিনির গুলা তো অনেক কিসুই আমাদের হাতে থাকে না, like মনা করেন server level এ কি হচ্ছে না হচ্ছে সেটা না হয় আমি দেখলাম, কিন্তু internet এর মধ্যে কি হচ্ছে সেটা অনেক কারনে দেখা গালো এই latency টা বারতে পারে,
+56:22
+
+Instructor
+so এই জিনির গুলা
+56:29
+
+Instructor
+আসলে কি হাবে? ঠিক আছে? আমি ও আমাকে প্রমিস করলো যে আমাক আপনাকেই আতো আপন দিবে। এখন আমার বাসায় সামহল ধরেন আগুন লাগলো। উপরানা করু।
+56:59
+
+Instructor
+এটা তো ওর হাতে না। তামনি এইটা আমার প্রস থাক্তা But recovery আপনি কত fast করতেছেন? এটাও কিন্তু system designer মধ্যে পরেন। আচ্ছা
+57:28
+
+Speaker 3
+ভাই, আরেকটা ছোট করে করছেন। সেটা হচ্ছে এই যে request গুলার উধারণ দেখাচ্ছেন এখানে। এখানে আমরা normally কি জানি? আমরা get request এর ক্ষেত্রে খুব fast আর response পাওয়া যায়। কিন্তু দেখাল right operation এর ক্ষেত্রে ওই যে আগের দিনে আমরা যেরকমটা শিখলাম যে main যে database যে master database এ write করা হয়। এজন্য একটু slow perform করে। So এখানে right operation এর জন্য তো আমার latency টা
+57:58
+
+Speaker 3
+আচ্ছা এখানে তো latency মানে আমার request আসলে কতক্ষণ লাগতেছে server এর কাছে যাইতে? এটা depend
+58:04
+
+Instructor
+করে আপনি কিভাবে handle করে। যদি আপনি ধরেন strict consistency handle করেন তার মানে হচ্ছে এটা আপনাকে time latency বেশি লাগবে। কারণ
+58:16
+
+Instructor
+এটা এক্চলি ডিপেন্ড করে আপনি কতক্ষণ পরজন্ত ওইট করেন। Let's say অনেক সময় হয়ে যায় কি, যে ফেস্বুক যেটা করে, আপনি একটা পোস্ট করলেন না, ধরেন একটা ঵িডিও আপলোড করলেন।
+58:24
+
+Speaker 3
+঵িডিও
+58:24
+
+Instructor
+আপলোড করার পরে ফেস্বুক কিন্তু আপনাকে বলে দেয়, যে আপনার ঵িডিও আপলোড হচ্ছে, যখন আপলোড করা হবে, আপনাকে নোটিফাই করা হবে।
+58:31
+
+Instructor
+হ্যাঁ, হ্যাঁ। So, এই কিন্তু আপনাকে fast response দিয়েছে কিন্তু।
+58:34
+
+Speaker 3
+আপনাকে
+58:34
+
+Instructor
+সাথে সাথে জানা দিছে যে আপনার video upload করা হচ্ছে। কিন্তু তখনো কিন্তু video time জানা আসেনি। সে background এ কাজ করতে থাকে, যখন ready হবে তখন চলে আসবে। So, write operation গুলো, অনেক সময় যেগুলো write heavy system থাকে যেখানে অনেক data write হচ্ছে
+58:47
+
+Speaker 3
+এবং
+58:53
+
+Instructor
+অনেক সময় handle করে। client কে আমার যাই
+58:59
+
+Instructor
+করি না কেন, client কে আমার acknowledge করতে হবে। এবং আপনি এখানে বাইট, ওকে আপনার যেগুলো ইভেঞ্চুয়াল যেগুলো যেকোনো ইয়েতে ওকে আপনার কি দিতে হবে, একটা ফিডব্যাক দিতে হবে। পাস আরলি ফিডব্যাক দিতে হবে, যে ব্যাকগ্রাউন্ডে স্পেশালি যে জিনিসগুলো চলে। বা ধরেন আপনার যখন মনে হবে যে এই রাইটটাতে টাইম বেশি লাগবে,
+59:18
+
+Speaker 3
+তখন
+59:19
+
+Instructor
+ওই রাইটের জন্য টাইমকো ওয়েট করানো কোনো মানে হয় না। আপনার আরলি
+59:23
+
+Speaker 3
+ফিডব্যাক
+59:34
+
+Instructor
+দিয়ে দেবেন। পরে আপনার ব্যাকগ্রাউন্ডে ওসে রাইট করেন।
+59:51
+
+Instructor
+প্রথম বসে measure, availability measure করে কিভাবে? company গুলা কিভাবে এই জিনিসটা measure করে? তিকাছে? So ওদের বরো বরো company গুলোর observability system থাকে, তিকাছে? তো সেখানের মধ্য ওরা অনেক কিছু রাখে। So যেমন, প্রথমে তারা অছে application এর metrics গুলা,
+1:00:11
+
+Instructor
+metrics মানে হচে এই জে কতো time লাগতেছে, না লাগতেছে, তিকাছে? তাপর load balancer এর, load balancer টামি short কাটে LB লিকি। LB অথবা API gateway, API gateway হচ্ছে যে আপনার W যখন পরবেন তখন এটা আজবে। API gateway মানে হচ্ছে আপনার যদি micro service থাকে, multiple micro service কে আপনার বাইরের user র যে request করতেছে, ওগুলো আপনাকে request টাকে distribute করতে হবে। যে ধরেন slash আপনার তিনটা service আছে, slash A, slash B, slash C, তো কোন service র request আসলে কোন service র যাবে, এইগুলো normally
+1:00:41
+
+Instructor
+API gateway দিয়ে handle করা হয়। তো ওখানের কিছু metrics থাকতে পারে, তিকাছে? metrics মানে data সুঝা কথা, logs থাকতে পারে। তারপর test থাকতে পারে, তারপর
+1:00:53
+
+Instructor
+আরেকটা জিনিস যেটা করে সেটা হচ্ছে synthetic monitoring করে।
+1:00:58
+
+Instructor
+আপনারা যদি AI নিয়ে কাজ করে থাকেন, synthetic data অনেক শুনে থাকবেন। synthetic monitoring মানে হচ্ছে যে dummy data produce করে, but dummy একটা situation produce করে monitoring করে। অর্থাৎ real life, real user দের data না। just test করার জন্য একটা কিছু mock data generate করা হয়। তারপর finally যেটা সবচেয়ে reliable যেটা real user traffic যেটা সেটা দিয়ে ওরা monitor করে।
+1:01:20
+
+Instructor
+এখন একটা typical
+1:01:24
+
+Instructor
+pipeline যেভাবে build হয় সেটা হচ্ছে যে
+1:01:30
+
+Instructor
+normally user যদি use করে আমার application, ঠিক আছে?
+1:01:37
+
+Instructor
+তো application থেকে কয়টা জিনিস আসবে সেটা হচ্ছে
+1:01:43
+
+Instructor
+first of all matrix generate হবে। তারপরে হচ্ছে,
+1:01:50
+
+Instructor
+লগ জেনেরেট হবে,
+1:01:55
+
+Instructor
+তারপরে হচ্ছে, ফ্রেসেজ জেনেরেট হবে।
+1:01:59
+
+Instructor
+এগু সবগুল ডেটা, যেগুল আমাদের হেল্প করবে আমাদের অভেলেবিলিটি মেজার করার জন্য।
+1:02:30
+
+Instructor
+আছা, তো এখান থেকে আমার এগুলোকে কোন একটা observability, what উচ্চারে বলতে আমার একটা সমস্যা হয়, sorry, আমার fumble হয়, observability platform এ এটা আমাকে পাঠাতে হবে। তো এই প্ল্যাটফর্মগুলা বিভিন্ন টুল দিয়ে কন্ট্রোল করা হয়। যেমন আমার মেট্রিক্স যেগুলা আছে, ওগুলো হ্যান্ডল করার জন্য প্রমেথিউস যুজ করা হয়। ইউজ্যুলি কোনাকটা টাইম সিরিজ জেটাবেস যুজ করা হয়, যেটার মধ্যে
+1:02:57
+
+Instructor
+প্রমেথিউস
+1:03:06
+
+Instructor
+অনেক পোপলার। টাইম ওয়াইজ স্টোর করতে পারে। অর্থাৎ যদি আমার এমন কোন সিচুয়েশন হয় যে এখানে হচ্ছে আমি টাইম ওয়াইজ ডেটা স্টোর করতে হবে যেমন আবহাওয়া, ওয়েদারের ডেটা, এটাকে টাইম ওয়াইজ এই ডেটাটা অনেক ডেটা প্রডিউস হচ্ছে গুলুকে স্টোর করতে হবে। তো এগুলু এখানে ইয়ে করা যায়। নকি একটা আসে আরেকটা টুল টাইম সিরিজ ডেটা বেজের মধ্যে। সো এরা এই ধরনের ডেটা যেগুলু হচ্ছে যে টাইম এর সাথে সাথে জেনেরেট হয়, এই ডেটাগুলু স্টোর করতে খুব হেল্পফুল। এবং
+1:03:36
+
+Instructor
+এগুলু এদের কিছু বশিষ্ট থাকে এগুলু দিয়ে এগ্রিগেট করা যায়। আপনি ধরেন খুব তিন মাশে ডেটা যাচ্ছেন, খুব ফাস্ট ডেটা নিয়ে আসা যায়। তারপোর এক বছরে ডেটা যাচ্ছেন, খুব ফাস্ট ডেটা এগ্রিগেট
+1:03:52
+
+Instructor
+করে নিয়ে আসা যায়।
+1:04:06
+
+Instructor
+মেট্রিস গুলো আসতে হলে আপনি ভিজয়ালে করবেন, তো সেখেতে গ্রাফানা ইউস্করা হয়, তাপর লকি আসে, অথবা এলকে আসে, এটা একটা টুল, যেটাছে লগ গুলা স্করপারাজন ইস্করা হয়, টেমপো আসে, তাপর জেগার আসে,
+1:04:26
+
+Instructor
+তাপর alert service আসে একটা, alert manager,
+1:04:31
+
+Instructor
+তো কোনো unusual কিছু হলে সে alert করে, so এগুলো হচে ভিভিনো
+1:04:37
+
+Instructor
+টুলার কি, আছা, so
+1:04:42
+
+Instructor
+এই গুলা দিয়ে mainly যেটা করা হয়, সেটা হচে SLI,
+1:04:50
+
+Instructor
+service
+1:04:52
+
+Instructor
+level indicator.
+1:04:57
+
+Instructor
+SLI কি? SLI মানে হচ্ছে আমার সিস্টেম এখন কোন অবস্থায় আছে? আমার সিস্টেমের পারফরমেন্স, বাইবিলিবিলিটি, তো আমি আমার সিস্টেমের মেট্রিক্স গুলো এখন কোন জাগে আছে? অ্যাকচুয়ালি আমার সিস্টেম কি
+1:05:07
+
+Speaker 3
+দিছে?
+1:05:14
+
+Instructor
+ফাক্ট, এটা হচ্ছে
+1:05:40
+
+Instructor
+SLI.
+1:05:46
+
+Instructor
+Basically, এর কাজ হচ্ছে, যে SLI, just একটা term, যেটা দিয়ে basically indicate করা হয়, যে আমার service গুল, আমার total service টা, বা আমার total distribution system টা এখন কোন position এ আছে, বা কি offer করতেছে, actually সে কি offer করতেছে। ঠিক আছে?
+1:06:01
+
+Instructor
+So,
+1:06:03
+
+Instructor
+so SLI যেমন, যদি আমি calculate করতে চাই SLI, তালে SLI হচ্ছে,
+1:06:13
+
+Instructor
+basically rate of, অর্থাৎ যে year rate, successful request গুলো আছে, ওই request গুলা, ঠিক আছে? Divided by
+1:06:27
+
+Instructor
+আমার
+1:06:29
+
+Instructor
+successful request plus
+1:06:33
+
+Instructor
+500 request। ঠিক আছে? এটা হচ্ছে একটা SLI formula, যে আমি আমার successful request যেটা সেটাকে যদি আমি total request, total request র মধ্যে কাকে কালকুলেট করতেছি, কারণ এখানে আমি একে কালকুলেট করবনা, 400 কে কালকুলেট করবনা, কারণ এটা user-এর ended ভুল। ঠিকাছে, এখানে আমার সবচেয়ে জিতা উতবে যে successful request র মধ্যে 200 গুলাকে ধরবো। 200 request জতগুলা আসেছে, এবং 500 request জতগুলা আসেছে, সবার যোগ করে
+1:07:04
+
+Instructor
+200 কে যদি এটা দিই ভাগ করি, তাহলে যে ratio টা আমরা পাবো, সেটা হচ্ছে আমাদের SLI। অর্থাৎ আমরা এখন এটাই achieve করতে পারি। ঠিকাছে, তো যদি ধরেন
+1:07:14
+
+Instructor
+কোন একটা mathematical number যদি আপনে ধরেন এক ফোটা request র মধ্যে
+1:07:19
+
+Instructor
+90 টা আপনার 200, আপনার হচ্ছে, তালে আপনার SLI হবে 0.9। ঠিকাছে, এটা হচ্ছে SLI calculation। আমি কি achieve করতে পারছি? তো এখানে মনে রাখবেন সবসময় কালকুলেট করা হচ্ছে total তার মধ্যে সবসময় 200 request গুলা, যেগুলো 200 response দিচ্ছে, আ, ওগুলা, আর 500 ওগুলো job solve, ওটাকে, ওটা দিয়ে ভাগ করতে হবে কাকে? actual যেগুলো 200, ওগুলোকে, success যেগুলা, success গুলাকে ভাগ করতে হবে। তালে আপনি SLI পাবেন।
+1:07:50
+
+Instructor
+আছে, so এটা SLI নিয়ে পরে আরো আস্তেছে, এটার সাথে SLI, SLO, এবং SLA, এই তিনটার একটা comparison আজবে সামনে। তখন আরো clear হবে। আছে, এখন একটা common একটা term আপনাদের আজবে, সেটা হচ্ছে
+1:08:07
+
+Instructor
+the nines।
+1:08:10
+
+Instructor
+the nines হচ্ছে just আমার service এর availability indicate করার জন্য একটা
+1:08:17
+
+Instructor
+কিছু number। ঠিক আছে?
+1:08:21
+
+Instructor
+তো আমরা যদি বলি, যে let's say আমার service 99%
+1:08:28
+
+Instructor
+টার্ম গুলে সরগে ৯৯% availability দে, তার মানে এটাকে এটা হচ্ছে টু নাইন্স। আমরা যদি বলি ৯৯.৯% availability দে, তালে এটা হচ্ছে থ্রি নাইন্স। সোটা easier way বলার, ঠিক আছে? Let's say ৯৯% বা এটা দিয়ে ইয়ে করা যায়, খুব সহজে identify করা যায়, four নাইন্স। তারপর ৯৯.৯৯৯ five নাইন্স।
+1:08:53
+
+Instructor
+৯৯.৯৯৯ এটা হচ্ছে six নাইন্স।
+1:09:14
+
+Instructor
+তো normally যখন কোনো একটা discussion হবে, কোনো কিছু express করা হয়, তো আমার system ৯৯.৯৯৯ available এটা বলার চেই easier হচ্ছে, আমার system এর availability হচ্ছে six নাইন্স। 6 nights বললে এই number টে indicate করে, 5 nights বললে এই number টে indicate করে, 4 nights বললে এটা, 3 nights বললে এটা, আর 2 nights বললে এটা।
+1:09:37
+
+Instructor
+আছে, so normally দেখলে,
+1:09:42
+
+Instructor
+normally দেখলে খুব একটা difference মনে হয় না, যে কত 0.09 difference, 0.09 difference একটা check টা, right? পদ্দুরার বেশি হবে, but আপনে যদি এটা পুরা yearly compare করেন, তাহলে আমরা একটু দেখি আসলে কি আসে। So আমার system 99.9, 99% অর্থাৎ 2 nights available, মানে
+1:10:12
+
+Instructor
+আমার system এর downtime, approximate downtime হচ্ছে 3.65 days,
+1:10:19
+
+Instructor
+মানে পুরা yearly এক বছরে। এক বছরে আমার সিস্টেম, overall যদি আমি যোগ করি, কত সময় down ছিল, সেটা হচ্ছে allowed downtime হচ্ছে 3.65 days. অর্থাৎ আমি যদি আমার client কে promise করি যে আমার system 99% available থাকবে, that means overall এক বছর শেষে সে 3.65 day downtime allow করবে. অর্থাৎ downtime যদি এটা কম থাকে, তার মানে সে কোনো ঝামেলা করবে না. 3.65 day
+1:10:49
+
+Instructor
+এক টানানা. overall, ধরুন কোনোদিন 5 মিনিট downtime গেল, কোনোদিন 10 মিনিট গেল, কোনোদিন half an hour গেল, কোনোদিন 2 মিনিট গেল, এভাবে করে এক বছরের period টা যদি একসাথে করি, তালে total যে time টা সেটা, এটার কম থাকলে সে আমাকে ঝামেলা করবেন. আর যদি 396, তাহলে দেখেন 8.1 বছরের এতো hour, অর্থাৎ প্রায় 9 ঘন্টার মতো downtime সে আমাকে allow করবে. তাহলে দেখেন, just 0.9 এর
+1:11:21
+
+Instructor
+difference এ আমার allow downtime কত কমে গেলো দেখেন। আমার যখন 99% আমি promise করবো তখন সে আমাকে allow করবে 3.65 দিন। প্রায় 4 দিন। ঠিক আছে? প্রায় 3.5 দিন। But যখন 99.9 হয়ে যাবে তখন সে আমাকে allow করবে মাত্র 9 ঘন্টা। Around 9 ঘন্টা।
+1:11:45
+
+Instructor
+এইজন্ন যত্ত বাড়তে থাকে ততোটা কঠিন হতে থাকে। কারণ এটা কোনো ব্যাপারই না। যদি আপনে 365 দিন হিসাব করেন এক মিনিট দুই মিনিট এক মিনিট দুই মিনিট হিসাব করলে 8 ঘন্টা হয়ে যায়। তারপর যদি 496 তাহলে
+1:12:08
+
+Instructor
+downtime allow করবে 55.56 মিনিট।
+1:12:16
+
+Instructor
+আর যদি 5.9, এটাও তাও এচিবে করো, জমন AWS এটা প্রমিস করে, এটা AWS 4.9 প্রমিস করে, যে yearly তার downtime থাকে 52.56 এর কম, এতো মিনিটের কম, মানে এক ঘন্টার ও কম থাকে তার downtime, yearly পুরা বছরে.
+1:12:37
+
+Instructor
+5.9 very tough, 5.9 মানে হচ্ছে around
+1:13:05
+
+Instructor
+5.26 মিনিট. দশ ভাগ, দশ ভাগ কমতাছে, অর্থাৎ আপনি যদি এটাকে দশ দিয়ে ভাগ করেন, এটা পাবেন, এটাকে দশ দিয়ে ভাগ করেন, এটা পাবেন, এটাকে দশ দিয়ে ভাগ করেন, এটা পাবেন, এটাকে দশ দিয়ে ভাগ করেন, কারণ এখানে দশ গুন, দশ গুন করে, মানে এক ঘর, এক ঘর এদিকে বাটতাছে, এদিকে আপনার দশ গুন, দশ গুন করে কমতাছে, available by allowed downtime. ঠিক আছে? So এই number টা, এটা just, এটা এজনলে দেখানো যে just 0.9 এর,
+1:13:35
+
+Instructor
+0.009, 0.009 এই তুকু difference এ আমার যে allowed downtime, এটা কতো বরাকটা effect চুলে আছে, যে আমি যদি আমার এজনো client কে promise করার সময়, এগুলো measure করে promise করতে হয়, অর্থাৎ আমার পুরা জিনিসটাই যে এগুলো সবগুলো measure করে, measure করার পর, আমি total যে availability আছে, ওই availability measure করার পরে আমি client কে commit করতে পারবো যে আমি 4.9 commit করবো, নাকি
+1:14:04
+
+Instructor
+3.9 commit করবো, 5.9 তো possible ইনা, 4.9 তাও খুব high available system গুলো সম্যান্ড, commit কর। ঠিক আছে? So, এই commitment টা আপনি তখনি করতে পারবেন যখন আপনি measure করতে পারবেন যে আপনার system আসলে
+1:14:21
+
+Speaker 3
+কি পরিমাণে আলাদা হচ্ছে। এইখানে available availability কথা বললেন, এটা আসলে কোন availability কথা আসলে পারছেন? অনেক গুলো আমরা দেখলাম।
+1:14:33
+
+Instructor
+এটা depend করে client আপনে আর client এর মধ্যে কোনটা ইয়ে হচ্ছে, কোনটা decide হচ্ছে।
+1:14:41
+
+Instructor
+normally request আ যে এই যে SLI যেটা calculate করে এটা ধরে কাজ করে যে আমার successful request আমি কয়টা দিতে পারতেছি।
+1:14:50
+
+Instructor
+But এখানে এগুলো calculate করতে অনেক গুলো factor বিবেচানা করতে হয়। region, তারপর হচ্ছে
+1:14:56
+
+Instructor
+availability zone, ঠিক আছে? এগুলো অনেক গুলো factor আছে এগুলো calculation এ। আছে।
+1:15:06
+
+Instructor
+So,
+1:15:09
+
+Instructor
+okay। ... below, আছা। তো আমরা SLI বসি, ওকে?
+1:15:19
+
+Instructor
+আর দুইটা term আছে, সেটা হচ্ছে SLO,
+1:15:24
+
+Instructor
+এটা হচ্ছে Service Level
+1:15:28
+
+Instructor
+Objective, আর এটা হচ্ছে SLA, Service Level Agreement। আর উপরেটা বসিলাম SLI, এটা হচ্ছে Service Level
+1:15:46
+
+Instructor
+Indicator।
+1:15:48
+
+Instructor
+Indicator না indication এটা ভুলে গেছি, but I guess indicator। আছে।
+1:15:55
+
+Instructor
+So, তিনটার পার্থক্যটা কী?
+1:15:59
+
+Instructor
+মনে রাখবেন, objective হচ্ছে যেটা আমি achieve করতে চাই। আপনা আমরা অনেক সময় রিপোর্ট লেখা সময় বারসে দেতে
+1:16:14
+
+Instructor
+আমরা অবজেক্টিপ দেখিনা যে এই রিপোর্টে বা এই
+1:16:38
+
+Instructor
+এক্স্পেরিমেন্টে
+1:16:48
+
+Instructor
+আমরা এক্স্পেরিমেন্ট করার রিপোর্ট লেখা সময় এই এক্স এটা আসল agreement, এটা ক্লাইন্টের সাথে আমার deal হবে। এই promise টা হচ্ছে SLA।
+1:17:05
+
+Instructor
+So, company গুলা কি করে? নিজেদের একটা SLO থাকে, একটা objective থাকে, তারপর নিজেরা measure করে SLI তা বের করে যে তাদের আসলে indicator কী দিচ্ছে, ওটার উপর depend করে তারা agreement এ যায়। ঠিক আছে? Let's say আমার objective হচ্ছে এটা।
+1:17:25
+
+Instructor
+ঠিক আছে?
+1:17:27
+
+Instructor
+আমি চাচ্ছি এটা।
+1:17:31
+
+Instructor
+For some reason, আমার system আমাকে 5 nights দিল।
+1:17:38
+
+Instructor
+অর্থাৎ, আমি যেটা আমার SLO এর চেয়ে আমি better পাচ্ছি আমার ইয়ে। আমার SLI ছোটো পাচ্ছি।
+1:17:49
+
+Instructor
+I better পাচ্ছে, মানে আমার ইটা কম আস্তাছে, downtime আমার allow, availability বেশি আস্তাছে, তো এটা আমি উল্টা লিক্তি, sorry, এটা তো availability তে calculate করা হয়, তার
+1:18:11
+
+Instructor
+মানে আমার এটা বেশি আস্তাছে, SLA, এছলো অচ্ছে, objective জেটা আমি আসি কোতে
+1:18:40
+
+Instructor
+আছি
+1:18:45
+
+Instructor
+বেশি বাই, কম বাই করতে পারি। অর্থাৎ দেখা যাবে যে আমি আমি ট্রাই করব ক্লাইনকে এটা প্রমিস করতে।
+1:18:51
+
+Instructor
+৩ নাইস প্রমিস করতে। আমার অবজেক্টিভ এটা আমি অ্যাচিভ করছি এটা, বেটার অ্যাচিভ করছি, বাট আমি চেষ্টা করব এটা পুষ করতে। যাতে আমার কাছে ডাউনটাইম সময় বেশি থাকে। আমি এটা যত বেশি বাই করতে পারব, ডাউনটাইম যত বেশি বাই করতে পারব এক্রিমেন্টে আমি এক্সপেরিমেন্ট করার তত সুজক পাবো। আমি তত বেশি আমার একটু ফ্রি ব্রিদিং স্পেস থাকবে। আমি যদি ক্লাইনকে এটা প্রমিস যেটা এসলাই পাইসি, ওইটা যদি প্রমিস করে ফেলি ৫.২৬ মিনিটস, এয়ারলি, তার মানে আমার কোনো ব্রিদিং
+1:19:21
+
+Instructor
+স্পেস নাই, আমার মার্জিন অফ এরর খুবই কমে গেছে। আমি ভুলি করতে পারব না। এটা অনেক বড় একটা মেন্টাল প্রেশার উপরে পরে যাবে। ডে঵লাপাররাও, পুরা কোম্পানি।
+1:19:31
+
+Instructor
+সো এগুলো হচ্ছে যে ডিজিটাল মেকিং এর ব্যাপার। এগুলো হচ্ছে যে হাইর যারা থাকে, ওরা মে যারা সিটিও লেভেলের থাকে, ওরাই জিনিসগুলো ডিসাইড করে যে আমি আসলে কট্টুক প্রমিস করব, কট্টুক না করব। ঠিক আছে? সো এই term দিতে হচ্ছে যে এভাবে related, যে SLO হচ্ছে যেটা আমি achieve করতে চাচ্ছি, SLI হচ্ছে যেটা আমি achieve করছি, আর SLI হচ্ছে যেটা আমি promise করব যে আমি achieve করতে পারি. So doesn't mean যে আমি যেটা SLI যায় পারছি তাই আমি promise করব, এটা mean করে না.
+1:20:02
+
+Instructor
+So এখান একটা term চলে আসে, সেটা হচ্ছে error budget. ঠিক আছে? Error budget এর formula হচ্ছে 100% minus SLO.
+1:20:17
+
+Instructor
+So let's say আমার SLO হচ্ছে,
+1:20:26
+
+Instructor
+let's say 99%. Just তালে আমার error budget তো 1%, তার মানে ওই 1% যে time টা আছে, সেই time আমি আমার system down রাখতে পারবো, অর্থাৎ আমার যত গুল আছে, যত ঝামেলা আছে, যত ইয়ে আছে, সবগুলো এই time মধো আমাকে fix করতে হবে। ঠিক আছে? তো একটা example দেখি, যে let's say আমার team এর
+1:20:54
+
+Instructor
+error budget হচ্ছে 99.99%, sorry, এটা availability target, আমার team এর availability target,
+1:21:07
+
+Instructor
+যতাকে shortcut এ,
+1:21:09
+
+Instructor
+availability target, বা A,
+1:21:14
+
+Instructor
+তো সেখেত্রে আমার budget কতো হবে, error budget কতো হবে? তো এই যে 99.99 এর জন্য error budget হচ্ছে এটা, 52.56,
+1:21:24
+
+Instructor
+তালে আমার error budget হচ্ছে 52.6 বা 56। মিনিট, এত মিনিট মানে ইয়ারলি, এত ডাউনটাইম, এলাও করবে। তো এবার বাজেট কেন বলতেছে, কারণ এখানের মধ্যে আমার যতো ইন্সিডেন্ট আছে, ব্যাড ইন্সিডেন্ট আছে, সবগুলো এখানে ফিট করতে হবে। তারেছে আমার ডেটাবেজ ইন্সিডেন্ট হতে পারে। ওবারল।
+1:21:44
+
+Instructor
+যাসে ওবারল ইয়ারলি বিশ মিনিট আমার ডেটাবেজ ইন্সিডেন্টের জনো গেলো।
+1:21:49
+
+Instructor
+তারপর কোনো ডেপলাইমেন্ট বাজে, ডেপলাইমেন্ট হইসে, যেটা আমাকে রোল ব্যাক করতে হচ্ছে। তো ইটা কারণে ডাউনটাইম গেছে। সো দেখায়লো হনে দশ মিনিট গেলো।
+1:22:00
+
+Instructor
+তিকাসে, তাপর নেট঵ারক ইন্সিডেন্ট হতে পারে।
+1:22:06
+
+Instructor
+ইন্সিডেন্ট। তো ইখানে গেলো দারেন পাছ মিনিটের মতো।
+1:22:14
+
+Instructor
+সো ওবারল টোটাল হচ্ছে আমার পঞ্চিস মিনিট।
+1:22:19
+
+Instructor
+আর আমার হাতে থাকলো যদি বাদ দিই, কতো থাকে আরেবে সতরো মিনিটের মতো থাকে। অপ্রক্সিমেটলি সতরো মিনিট।
+1:22:29
+
+Instructor
+17.6 মিনিট অপ্রক্সিমেটলি বাকি থাক।
+1:22:33
+
+Instructor
+ঠিক আছে? তাহলে আমার এই ঘটনাগুলোতে 3.25 মিনিট কনজিউম করে ফেলছে, 25 মিনিট খরচ করে ফেলছে। ঠিক আছে? আর আমার কাছে আছে 17.6 মিনিট।
+1:22:48
+
+Instructor
+তার মানে এই 17.6 মিনিটে আমার বাকি জিনিসগুলা অ্যাকোমোরেট করতে হবে। আমার যদি নতুন কোনো পিচার রিলিজ হয়, ওটার যদি কোনো ফেলিয়র হয়, সেটা আমাকে অ্যাকোমোরেট করতে হবে। কোনো এক্সপেরিমেন্ট করতে চাইলে, ওটার যদি কোনো ফেলিয়র হয়, ওটা আমাকে করতে হবে। আমার অপরেশনাল কোনো রিস্ক থাকতে পারে,
+1:23:06
+
+Instructor
+সেটা আমাকে করতে হবে। ঠিক আছে? সো এটাকে বলো হচ্ছে বাজেটিং, এরর বাজেটিং। যে আমার যতটুকু ডাউনটাইম আমার এলাউট ডাউনটাইম যতটুকু, আমি যতটুকু ডাউনটাইম আমাকে এলাউ করা হচ্ছে, ওই ডাউনটাইমের কতটুকু আমি কোন সিচুয়েশনের জন্য খরচ করতেছি। এটাকে বলো হচ্ছে এরর বাজেট।
+1:23:27
+
+Instructor
+ঠিক আছে? So, error budgeting বের করা হচ্ছে আমার SLO, আমার 100% থেকে যদি আমি SLO বাদ দিই, উটা থেকে যেই time তা থাকে, এটা হচ্ছে আমার error budgeting আমি accommodate করবো.
+1:23:42
+
+Instructor
+Okay, so
+1:23:44
+
+Instructor
+SLA পড়ছি, তার পরে
+1:23:48
+
+Instructor
+হচ্ছে...
+1:23:49
+
+Speaker 6
+SLA আর SLA মতে পার্থকো কি বা? কোনটা কি?
+1:23:54
+
+Instructor
+SLA হচ্ছে যেটা আমি achieve করতে চাচ্ছি, যেটা আমাদের goal. আর SLA হচ্ছে যেটা আমি আমার client কে promise করছি, agreement. এইজে agreement দেখলে বুঝবেন, যেটা client এর সাথে আমার deal. আর ও হচ্ছে যেটা আমি internally আমার organization আমি achieve করতে চাচ্ছি. এটার সাথে এটা client জানবে না.
+1:24:13
+
+Instructor
+এটা আমার organization internal ব্যাপার, যে আমি এটা achieve করতে চাচ্ছি. আমি 100 achieve করতে চাচ্ছি. আমি
+1:24:23
+
+Instructor
+99 achieve করলাম. আমি কলাইন্টকে বলবো আমি তোমাকে
+1:24:27
+
+Speaker 6
+98 দিবো।
+1:24:32
+
+Instructor
+আমি এক্সো আচিফ করতে জাছে এটা হচ্ছে আমার অবজেক্টিফ। আমি 99 আচিফ করলাম এটা আমার ইন্ডিকেটর এসল আই। আমি কলাইন্টকে বলবো আমি তোমাকে
+1:24:42
+
+Instructor
+98 পোজন্ত
+1:25:11
+
+Instructor
+100% থেকে বাদ দিলে, যে percentage থাকে, ওইটা time-এ convert করে, যে time-টা থাকে, এটাই আমাদের error budget, আমার যত error আছে, এটার মধ্যে আমার কি করতে হবে, আমাকে fit করতে হবে। আমি কখনোই SLI-কে calculate করতে পারব না, কারণ SLI তো আমার indicator দিচ্ছে that doesn't mean, যে এটাই, এটা আমার best case। এটা, it can be my best case, যেটা আমার SLI-এ পাইসি। So, এটাকে আমি রাখতে পারব না। আমার objective-টাকে আমি সবসময়, objective-এর around-এই আমি SLI decide করব, objective-এর around-এই আমি SLA decide করব।
+1:25:42
+
+Instructor
+আচ্ছা, so,
+1:25:45
+
+Instructor
+এটাই SLI-র calculation already আমরা দেখসি, এটা হচ্ছে SLI-র calculation। So, যদি আমি একটা plain language-এ লিখি, তাহলে SLI হচ্ছে
+1:25:53
+
+Instructor
+আমার
+1:25:55
+
+Instructor
+total, যে successful request,
+1:26:01
+
+Instructor
+divided by eligible request। eligible request-র মধ্যে, আমি usually 200 request-গুলা রাখব, আর 500 request-গুলা রাখব। ওগুলো যোগফল হচ্ছে এলে যেগুলো রিকোয়েস্ট, সাক্সেস নমাছে
+1:26:30
+
+Instructor
+200 গুলা।
+1:26:34
+
+Instructor
+আর তালে এটা ছে একটা এসলাই এর ইয়ে, কমন এসলাই গুলো মধে একটা, আরেকটা হতে পারে লেটেনসি, যে আমি লেটেনসিতে
+1:27:00
+
+Instructor
+কতো এসলাই করতে ছি। এটা হচ্ছে আমার users, user থাকবে, user রা কি করবে? user আমার application use করবে. user, user হচ্ছে আমার application use করবে.
+1:27:22
+
+Instructor
+ঠিক
+1:27:25
+
+Instructor
+আছে? এখন এই application টা user পরে application এর যেই এগুলো আছে, যেই data গুলো আছে,
+1:27:41
+
+Instructor
+ওগুলো metrics গুলা from it use দিয়ে আমরা track করবো, store করবো.
+1:27:51
+
+Instructor
+তারপরে
+1:27:55
+
+Instructor
+যে logs গুলো আছে, ওগুলো আমরা log কি use করে store করতে পারবো? এবং retrace গুলা আছে, সেগুলা আমরা tempo use করতে পারবো.
+1:28:06
+
+Instructor
+এগুলো lab আছে সামনে, এগুলো নিয়ে tension করেন, just টান গুলো মাথায় রাখেন, তাইলে হবে।
+1:28:15
+
+Instructor
+So এই যে app যে data গুলো generate করতেছে,
+1:28:19
+
+Instructor
+user app, user কারণে যে huge data ইয়ে হচ্ছে, উগুলোকে আমাদেরকে collect করতে হবে। এবার করার পরে আমরা এই পুরা তিনটা জিনিশ নিয়ে আমরা কি করবো, আমরা SLI calculate করবো।
+1:28:33
+
+Instructor
+Yes?
+1:28:37
+
+Instructor
+And calculation এ কিকি parameter আনবো, এটা organization to organization ready করে। Usually availability টা একটা one of the most important
+1:28:46
+
+Instructor
+parameter। Yes? এবং finally যতো আসে, let's say আসলাম 99.97 এটাছে আমার SLI।
+1:28:56
+
+Instructor
+So এই আর SLI source অনেক জাগাতে আপনার load balancer এ যদি কোন একটা blogger বসে দেনা load balancer থেকে যদি আপনি request করা test করেন সেখান থেকে পাবেন কারণ load balancer তো সবকিছুতে load balancer হয়েই যাচ্ছে. And load balancer কি সেটাও আজবে আর একটা হচ্ছে synthetic monitoring এর কথা বলছে না? synthetic monitoring মানে হচ্ছে যে dummy data produce করা. যে এটা really user এর বদলে আমি dummy data produce করে করে দেখবো. But reliable হচ্ছে সবচেয়ে real user real life যেটা আর synthetic টা
+1:29:26
+
+Instructor
+just test করার জন্য use করা হবো.
+1:29:31
+
+Instructor
+আছা. So SLI গেলো আমরা SLO করছি এরপর এর topic হচ্ছে SLO error budget এটাও গেলো.
+1:29:50
+
+Instructor
+আমি একটা slide করছিলাম এটা আপনাদেরকে দিয়ে দেবো. এখানে আপনারা কিছু internal example দেখতে পাবেন. একগুলার উপিয়ে রনে।
+1:30:04
+
+Instructor
+Okay.
+1:30:08
+
+Instructor
+আছে, so এটি এটি কি SLI, SLI আরে সলোর মন্তে পাথকো যে SLI হচ্ছে আমার, আমি যদি one line এ বলে SLI হচ্ছে আমার reality measure করে।
+1:30:18
+
+Instructor
+SLI হচ্ছে এটা আমার reality কি measures, actually আমার system কি করতে সে।
+1:30:28
+
+Instructor
+আর SLI হচ্ছে আমার target
+1:30:35
+
+Instructor
+objective টাকি, আর SLI হচ্ছে commitment, আমি যে commitment আ দিছি।
+1:30:44
+
+Instructor
+আমি আমার target কে hook করে commitment দিতে পারব না কখনো। আমাকে আগে দেখতে হবে যে আমি ওই target টা achieve করতে পারতেছি কিনা। So আমার objective set করে SLI দিয়ে measure করতে হবে আমি কতটুক পোঝেতে পারতেছি। ওটার উপর depend করে আমার commitment করতে হবে, like given করতে হবে।
+1:31:00
+
+Instructor
+আছে। এরপর দুইটা term নিয়ে একটু কথা বলব। দুইটা এই দুইটা term আমাদের system এই যে আমরা যে availability চিন্তা করতেছি, error budgeting করতেছি, ঠিক আছে SLO, SLI এগুলো করতেছি। তো এই যে availability let's say এটা আমরা বারান জন্য
+1:31:19
+
+Instructor
+বা এটা আমরা properly handle করার জন্য বা এটা properly measure করার জন্য দুইটা term আছে যে এই দুইটা matrix বা এই দুইটা কি বলবো এই দুইটা parameter use করলে কিছু calculation easy হয়ে যায়। So তার মধ্যে একটা হচ্ছে
+1:31:42
+
+Instructor
+MT
+1:31:44
+
+Instructor
+এমটিবি ফুল ফাম হচ্ছে মিন টাইম বিট্টিন
+1:31:51
+
+Instructor
+পেলিয়োস।
+1:32:01
+
+Instructor
+ওকে?
+1:32:03
+
+Instructor
+সো লেট সে আমার আন্ড্রেড আওয়ার সিস্টেম চালু ছিল আমার।
+1:32:13
+
+Instructor
+এর পরে একটা পেলিয়ো হইসে। এর পর আবার টু হন্ড্রেড আওয়ার চালু ছিল। এর পর একটা পেলিয়ো হইসে। 450 hour operation, operate করছে আমার system টা।
+1:32:43
+
+Instructor
+আছে? আর আমার failure হোইসে তিন বার।
+1:32:47
+
+Instructor
+Three failures।
+1:32:50
+
+Instructor
+তাহলে এখানে আমার MTBF হবে বা mean time between failure হবে average করলে 450 ভাগ
+1:33:01
+
+Instructor
+তিন তার মানে হচ্ছে 150 hour। আছে? So কখনো যদি খুনে থাকেন যে MTBF তার মানে হচ্ছে the average interval between failure।
+1:33:14
+
+Instructor
+Okay? So আমি এটা যতো বাডাতে পারবো তার মানে আমার system ততো improve করবে। মানে যে দুইটা failure মধে interval যতো বাডাতে পারবো।
+1:33:24
+
+Instructor
+So আমার 100 বদলে যদি 200 hour পরে আমার failure হয় তার মানে আমার interval বাডতেছে। So
+1:33:32
+
+Instructor
+এটার আরেকটা calculation হচ্ছে। মানে already আমাতো করছে তাহলে এটার যদি আমি লিখি।
+1:33:39
+
+Instructor
+আমি, time মানে লোজেটিক দেখি, total operating time
+1:33:47
+
+Instructor
+divided by number of failures. তাই কোন একটা period এ, কোন একটা time span এ, যতক্ষণ operate করছে, ওই time span যতক্ষণ failure করছে, যেটা যদি ভাগ করি, তালে যে result আ পাবো, সেটা হচ্ছে MTBF. আরেকটা term আছে, সেটা হচ্ছে,
+1:34:13
+
+Instructor
+নেগুলো frequently শুনবেন, যদি আপনারা এইজে system design এর, কোকনিটার না কোনো team এ কাজ করেন। একটা হচ্ছে mean time
+1:34:27
+
+Instructor
+to repair.
+1:34:32
+
+Instructor
+So let's say এখনে তিনটা failure হইসলো না?
+1:34:38
+
+Instructor
+এই তিনটা failure-র মধ্যে, প্রথম failure-টা let's say repair করতে আপনার team-এর 30 মিনিট লাগলো।
+1:34:47
+
+Instructor
+তারপরে, second failure-টা repair করতে আপনার team-এর 10 মিনিট লাগলো। তারপরে, third data আছে সেটা repair করতে 20 মিনিট লাগলো।
+1:34:58
+
+Instructor
+তাহলে এই ক্ষেত্রে আমার MTTR হবে
+1:35:04
+
+Instructor
+30 + 10 + 20 divided by 10,
+1:35:14
+
+Instructor
+20 minutes।
+1:35:24
+
+Instructor
+আচ্ছা। এখন, এই ক্ষেত্রে আপনার target হবে MTTR কমানো। তো আপনার system availability তত্ত্ব বাড়বে। আপনি MTBF যত বাড়াবেন আর MTTR যত কমাবেন।
+1:35:43
+
+Instructor
+ঠিকাছে? So ফর্মুলাটা হচ্ছে, এখানে আরেকটা availability আরেকটা formula এই দুটা থেকে আসে। এটা আরো accurate formula।
+1:35:56
+
+Instructor
+সেটা হচ্ছে
+1:35:59
+
+Instructor
+MTB, MTBF divided by MTBF plus MTTR। তো এই দুটা যোগফল, এটাকে এটা দিয়ে যদি আপনি MTBF অর্থাৎ total
+1:36:16
+
+Instructor
+time between failure কে যদি আপনি ভাগ করেন, তাহলে আপনি availability পাবেন।
+1:36:23
+
+Instructor
+Okay, so আপনার যত faster আপনি recover করতে পারবেন, অর্থাৎ আপনি যদি recovery time টা কমাই আনতে পারেন, তাহলে দেখবেন যে automatically availability টা বেড়ে গেছে। এটা আপনার একটা homework হিসাবে করে দেখতে পারেন, যে আপনি বিভিন্ন scenario তে চিন্তা করবেন, একটা scenario create করবেন, যে thousand hour একটা scenario, সেখানের মধ্যে আপনি different different failure দিয়ে চিন্তা করবেন। আপনি দেখবেন যে যত আপনি এটা কমাবেন, আপনার recovery time টা, আপনি দেখবেন availability তত বাড়তেছে। So,
+1:36:53
+
+Instructor
+the most important thing is যে আপনার system কতটুকু up আছে, শুধু এটাই important না। আপনার system down হওয়ার পরে, ওইটাকে আবার up করতে, recover করতে, কত কম সময় লাগে, এটাও important। তো অনেক সময় just এই recovery time টাই কমাইয়ে availability অনেক বাড়া ফেলা যায়।
+1:37:18
+
+Instructor
+এখন ধরেন আপনার আপনি দেখারছে ফেলিয়র হোছে আপনার কোনো না কোনো পাথত আগা তবে আপনার ফেলিয়র টা আপনার অভেলিবিলিটি
+1:37:45
+
+Instructor
+বারানোর জন্য। সো একটা হোছে
+1:37:59
+
+Instructor
+আপনার দুইটা ফেলিয়র
+1:38:14
+
+Instructor
+কোন জায়গায় জামেলা এবং রিকভারি টাইম ব্যাপক ফাস্ট হবে।
+1:38:22
+
+Instructor
+ওকে, সো এই দুইটা
+1:38:27
+
+Instructor
+ইম্প্রুভ করার জন্য যে আমি যদি
+1:38:31
+
+Instructor
+MTBF এটাকে যদি আমি ইম্প্রুভ করতে চাই, তালে আমার কি করতে পারি?
+1:38:36
+
+Instructor
+সো প্রথম যেটা সেটা হচ্ছে যে সিংগেল পয়েন্ট অফ ফেলিয়র রাখা যাবে না। MTBF মানে কি? আমি ফেলিয়র, দুইটা ফেলিয়র মধ্যে গ্যাপ কমাবো। অথবা ফেলিয়র কমাবো, সেকন একটা কিছু করবো। তালে সিংগেল পয়েন্ট অফ ফেলিয়র রাখা যাবে না আমার সিস্টেমের মধ্যে। অথাত এমন কোনো কম্পনেন্ট রাখা যাবে না যেটা ফেল করলে পুরা কম্পনেন্ট ফল করতে পারে আর পুরা সিস্টেম ফল করতে পারে। যেমন ধরেন সিংগেল ডেটাবেস রাখলাম। ডেটাবেস ফেল করলে আমার পুরা সিস্টেম ফেল করবে। তালে আমার কি রাখতে হবে? রেপলিকেশন
+1:39:06
+
+Instructor
+সিস্টেম রাখতে হবে। তারপর ধরেন একটা মাত্র সার্঵িস রাখলাম একটা পার্টিকুলার ইয়ের জন্য। লোই সার্ভিসটা ফেল করলে আমার সিস্টেম চোক করবে। তার আমায় কি করতে হবে? মাল্টিপল রেপলিকেশন রাখতে হবে সেই সার্ভিস আথাথ ফরেজন্ট স্কেলিং করতে হবে, ভার্টিকল স্কেলিং না। যে
+1:39:21
+
+Speaker 3
+আমার
+1:39:36
+
+Instructor
+একি সিস্টেমের,
+1:39:49
+
+Instructor
+একি
+1:39:51
+
+Instructor
+সার্ভিসের মাল্টিপল কপি রাখতে হবে।
+1:40:13
+
+Instructor
+বারতে চান।
+1:40:15
+
+Instructor
+তারপর হচ্ছে testing pipeline ইন্টুক করতে হবে।
+1:40:25
+
+Instructor
+বিভিন্ন ধরনের testing use করতে হবে, end-to-end testing, load testing, ঠিকাছে? তারপর deployment গুলো check করতে হবে। অর্থাৎ, deployment টা solid রাখতে হবে। যেমন অনেকে
+1:40:38
+
+Instructor
+আপনি deployment pipeline এই হচ্ছে যে testing রাখে বিভিন্ন যে যাতে এগুলো pass করে। তারপরে
+1:40:46
+
+Instructor
+অনেক malicious library থাকে কোনো কোনো app এ। ওগুলোকে detect করে যাতে ওগুলো production এ কোনো problem create করতে না পারে। তো deployment pipeline এ আপনি এটাকে যথে strong করবেন। ঠিকাছে? তারপর আরেকটা আছে blue green deployment আছে যেটা হচ্ছে বড় বড় company গুলো follow করে। যে তারা দুই ধরনের deployment করে, দুইটা এইতে deployment করে, blue, green.
+1:41:16
+
+Instructor
+So let's say এখন যেটা user রা যেটা চলতাছে, এটাছে blue pipeline চলতাছে, অথাত তাদের blue থেকে serve হচ্ছে. তারা একটা deployment করবে যেটা এখনো user র কাছে মুক্ত হলো, এটাকে বলে green deployment. তো এরপর deploy হবার পরে, তারপর proper testing করবে, সবকিছু ঠিক আছে দেখবে, তারপর just কি করবে, user দেরকে redirect করে, অথাত প্রথমে let's say এটা হচ্ছে আমার user base, অথবা এটা ধরেন আমার gateway,
+1:41:41
+
+Instructor
+বা API gateway.
+1:41:53
+
+Instructor
+তো এটা হচ্ছে প্রথমে এদিকে indicate করা থাকবে. green environment এ দিলে দিবে করতে হবে। সব user সোতে গিয়ে এটা থেকে পাবে। তো যখন ওদের জন্য এটা ready হয়ে জাবে testing testing করে এবং just কিচ্ছু না just user দেরকে redirect করে এটাতে পাঠায় দিবে। তারপর এটাকে ওরা discard করে দিবে বা অথবা অন্য কোন environment use করলে করলো। so এটাকে বলা হচ্ছে blue green deployment।
+1:42:15
+
+Instructor
+বরো বরো company গুলা যেখানে high user traffic থাকে ওরা এটা follow করে। নাহলে দেখা যায় যে যদি আমার কোনো deployment এ ঝামেলা হয় পুরা user যারা এখন use করতে সে ওরা পুলটা পালটাই এ করে। তারপর হচ্ছে capacity planning যে আমার system টা আমার run হবে system এ
+1:42:33
+
+Instructor
+যে resource গুলো দেবো এই resource তে proper planning করতে হবে। এই proper planning এর topic আসবে next নাম্বার সুনোনন একটা process আপনাদের যে আপনি কিশের উপর base করে user base উপর আপনি resource কি ভাবে allocate করবেন সেটা।
+1:42:48
+
+Instructor
+so আরেকটা হচ্ছে fault isolation। fault isolation মানে হচ্ছে
+1:42:54
+
+Instructor
+একটা সিস্টেম ফেইল হলে, ওটার কারণে আরো চার-পাছটা সিস্টেম ক্যাস্কেডিং ফেইল এটা করা যাবে না. ওই সিস্টেম ফেইলের যাতে বাকি সিস্টেমগুলো কম থাকে, এটা আমাকে এনশ্যর করতে হবে. তাহলে এটা যতো বেশি করতে পারবো, আমার সিস্টেমের অ্যাভেলেবিলিটি আমি ততো বাড়বে. তো আমার যদি একম হয় যে একটা সিস্টেমের ফেইলের কারণে আরো চার-পাছটা সিস্টেম ফেইল করছে, সেই ক্ষেত্রে আমার ওটা অ্যাভেলেবিলিটি আরো কমবে. আছে, এটা গেলো হচ্ছে MTBF ইন্প্রুভ করার জন্য. আর আমি যদি MTTR ইন্প্রুভ করতে চাই, মানে হচ্ছে আমি
+1:43:24
+
+Instructor
+যদি রিকোবারি টাইম পাছটা করতে চাই,
+1:43:27
+
+Instructor
+আমি চাই যে আমার সিস্টেম তাড়াতাড়ি রিকোবার করুক. সেই ক্ষেত্রে কী করা যায়? সেই ক্ষেত্রে আমার মনিটরিং স্ট্রঙ্গ হতো হবে. মনিটরিং সার্ভিস গুলা খুব স্ট্রঙ্গ হতো হবে যাতে তাড়াতাড়ি ডিটেক্ট করতে পারা আমি ফেইল
+1:43:50
+
+Instructor
+রোলব্যাক মানে হচ্ছে কোনো কারণে যদি কোনো ডেপলাইমেন্টের ঝামেলা হয়, তাড়াতাড়ি যাতে আমি PBS ভার্শনে ফেরত চলে যেতে পারি। ফাস্ট যাতে যেতে পারি, যাদের দেরি না হয়। যদি আমি জতো তাড়াতাড়ি করতে পারবো, আমার ঠিক আছে আমার ফিচার আমি আবার রোলব্যাক করলাম, সমস্যা নেই। এটলিস যুজারেরা সার্঵িস পাবে, বেক করবে না। ভাঙা ফিচার দেয়ারছে, ফিচার না দেয়া বেটার। তার পরে এইতো, অটমেশন, জতো তুকু পারাজে অটমেশন রাখলে হচ্ছে, এগুলু ফাস্ট করা যায় আরকে।
+1:44:19
+
+Instructor
+তো এটা হচ্ছে আপনার এই দুইটা MTBF আর
+1:44:24
+
+Instructor
+MTBF ইম্প্রুভ্মেন্ট মানে হচ্ছে কম ফেল করা আর NTTIর ইম্প্রুভ্মেন্ট মানে হচ্ছে ফাস্টার রিকোবারি করা।
+1:44:49
+
+Instructor
+How often
+1:44:51
+
+Instructor
+can users
+1:44:55
+
+Instructor
+successfully
+1:44:58
+
+Instructor
+use their service?
+1:45:01
+
+Instructor
+It was summer availability.
+1:45:06
+
+Instructor
+এরপরে SLA হচ্ছে যে what actually happened?
+1:45:16
+
+Instructor
+What actually happened? তারপর SLA হচ্ছে
+1:45:27
+
+Instructor
+what
+1:45:29
+
+Instructor
+do we want? আমরা কি চাই?
+1:45:32
+
+Instructor
+কি আচি কোত চাই? Error budget হচ্ছে how much Failure,
+1:45:46
+
+Instructor
+can we tolerate? আমরা কতটুকু failure tolerate করতে পারবো? আছে কতটুকু fail করা allow, এটা হচ্ছে error budget. আর SLA হচ্ছে,
+1:46:00
+
+Instructor
+what,
+1:46:04
+
+Instructor
+what do we formally, SLA হচ্ছে formally আমাকে কি করতে হবে, customer কে promise করতে হবে. আপা যেটা actually agreement এ যায়, deal sign হয় যেটা. So, আমি formally customer কে কট্টু promise করতে পারবো. এটা হচ্ছে আমার SLA.
+1:46:30
+
+Instructor
+Okay? So, এইগুলো হচ্ছে mainly mental, এটা হচ্ছে main mental model.
+1:46:38
+
+Instructor
+So, আমি যে slide টা দিবো, ওখানে কিছু example আছে, আপনারা example গুলো দেখে একটু নিজেরা practice করলে, আপনাদের আরো better idea হবে। So, এটা হচ্ছে আজকের মতো class এখানেই, আপনারা একটু slide টা গোছো করবেন, আমি এটার info দিদেবো। এটা basically আমি slide টা থেকেই পড়াইসি, so slide টা দেখলে আপনারা better idea হবে।
+1:46:59
+
+Instructor
+And আপনাদের lab, maybe আরো একটা lab হোয়ে জাবার পথা আপলো। আমি last class আমরা যেগুলো পড়াইসি,
+1:47:12
+
+Instructor
+ওটা নিয়ে একটা lab আকটা দেয়ার পথা। দেখি দেখান দিসে কিনো দেখি। দিয়ে, রেডিস কন্টেনার দিয়ে একটা এক্সাম্পল দেখাইছে। এখানে বিতরে জিনিসপাতি না বুঝলো সমস্যা নাই, এগুলো পরে বুঝবেন। জাস্ট আপনাদের দেখা, মানে পুঝার জন্য যে
+1:47:42
+
+Instructor
+দুই ধরনের কন্সিসেন্সি কি ভাবে কাজ করে, এই যে এই মেট্রিক্স গুলা মেইনলি বুঝার জন্য। কেও বুঝতে পালে ভালো, AI হেল্প নিয়ে যদি আপনার লাইন বাই লাইন কোথাই কি কোতেছে, জাস্ট পুরা জিনিসটা না বুঝলো, এক্টিস কোন পোর্শনটা কি কোতেছে, এক্টিলি আমরা এখানে কি কোতেছে, এটা বুঝার ট্রাই করলে, that's enough ডাইগ্রামটা। So, জারা রেডিস শুনের নাই, এখানে রেডিস কে জাস্ট একটা স্টোরেজ হিসাবে যুস করা হোতেছে, একটা পি ঵েলো স্টোরেজ হিসাবে যুস করা হোতেছে, এবং দুইটা রেডিসের ইনস্টান্স রাক্সে, একটা
+1:48:12
+
+Instructor
+ছে মাস্টার, আরটা ছে রেপলিকা। তো এই দুইটা রেডি ইনস্টান্স দিয়েই এই দুইটা সিচোয়াশন কে ইএকার ট্রাই করছে, একটা হচে ই঵েঞ্চুয়াল, ই঵েঞ্চুয়াল মানে হচে জে আস্তাস্তে রেপলিকাতে জাবে, ক্লাইন কে এটা বদার করা জাকার নেই, ক্লাইন জাসে তাই দেখে, স্টেল ডেটা থাকলে স্টেল ডেটা দেখে সমস্যা নেই। আর আপনি wait for replica, অথচ যতক্ষণ না পরিন্তো replicাতে write হচ্ছে, ততক্ষণ পরিন্তো client দেখবে না. যখন finish হবে, write হয়ে, replicাতে জাবে, তারপরি হচ্ছে ইবা দেখবে.
+1:48:43
+
+Instructor
+এই দুটা situation কেই এখানে
+1:48:47
+
+Instructor
+just
+1:49:00
+
+Instructor
+একটা code এর sequence দিয়ে, node.js code দিয়ে হচ্ছে, simulate করা আগিসে. বোটেক যেটা, back of the envelope
+1:49:30
+
+Instructor
+calculation, ওইটা করতে হলে আপনাদের বিভিন্ন component-এ কেমনে কতো time লাগে request, একটা round trip-এ network round trip-এ হোক বা data round trip-এ হোক, কেমন time লাগে এটা read হতে লাগতে, এটার idea থাকতে হবে. So, এটার উপর base করে হচ্ছে normally back of the envelope calculation করা হয়, যে আপনাকে ধরেন কোন একটা interview-তে বলা হলো যে আপনার User base এত, আপনার এক million user আছে, এক million user, daily active user এক million, আপনার তারা
+1:50:01
+
+Instructor
+ধরেন প্রত্তেকে এক MB করে data store করে, এক MB করে data store করার পরে প্রত্তেকে read করে এতো MB করে, তো এই data গুলোর উপর ভিত্তি করে আপনাকে calculate করতে হবে যে আপনার কেমন resource লাগবে, আপনার কট্টুক CPU লাগবে, আপনার কট্টুক RAM লাগবে, আপনার কট্টুক space লাগবে, আপনার bandwidth কেমন লাগবে, তো এগুলো করতে গেলে আপনাকে ওই number গুলো জানতে হবে, যে আপনার আপনি এক terabyte data transfer হতে কত time লাগবে, এটা যখনই জানবেন, ধরেন RAM থেকে, ধরেন SSD থেকে এক terabyte data, বা এক simple
+1:50:30
+
+Instructor
+আসেন, এক MB data read করবেন, SSD থেকে read করে CPU তে নেবেন এক MB, so আপনার এক MB কত time লাগবে ওইটা জানতে পারলে, আপনি এক্ষো এমবি কত time লাগবে ওইটাও জানতে পারবেন। So এগুলো ছোটো ছোটো ছোটো unit গুলা জখন আপনি একসাথে করবেন, আপনি overall একটা picture করতে পারবেন যে আপনার let's say database space কতো লাগবে, এক million user এর জন্য জারা তরন এক্ষো কেবি করে ছবি রাখতে সে। তো এই calculation গুলা, এগুলু কখনো accurate পাইনা, এটা just একটা approximation, একটা ইয়ে করা,
+1:51:01
+
+Instructor
+back of, এজনে এটাকে back of the envelope calculation বলে যে, just envelope পিছনে আমরা just রাফ করি না, এই রাফ calculation তাই বের করা। যদিও interview তো ছুক্ষো রাফ calculation করা লাগে না, overall একটা idea হলে হয়, তো ওই জিনিস গুলা আমরা বিশ্ 
+1:51:29
+
+Instructor
+আইডিয়া দেওয়ার জন্য যে ভিজুয়ালাইজ করার জন্য ল্যাব গুলো করা হয়েছে। অ্যাকচুয়াল ল্যাব হচ্ছে আপনাদের মেইনলি মাস্টন টু থেকে শুরু হবে যেখানে আপনারা রিয়েল ওয়ার্ল্ডের একটা সার্ভিস বিল্ট করবেন। আর এগুলো কিছু একটু কয়েকটা থিওরেটিক্যাল ল্যাব দেয়া আছে। এগুলো আপনারা আলরেডি কেউ কেউ পোষতেন কিনা জানি না। আমি তো ক্লাস নিসিলাম একটা এটার উপর। আর মার্কেট্রি আপাতত কেউ কেউ চাইলে করতে পারবেন বাট আপাতত ধরার দরকার নেই। এটাও আপাতত ধরার দরকার নেই। আপনারা সোফার আপনি এই দুইটা মানে এগুলোর সাথে সাথে এটা কমপ্লিট করতে পারার ট্রাই করবেন।
+1:51:59
+
+Instructor
+এগুলো আমাদের পরের টপিক মাইক্রোসার্ভিসের টপিকটা থেকে আসলে তখন দেখতে পাবেন। তখন এটা নেটওয়ার্ক নেমস্পেস এখানে কিছু টপিক আছে যেগুলো হয়তো নতুন লাগতে পারে। ঠিক আছে? এই যে ইড্রেস গ্রাফিক, নেটওয়ার্ক নেমস্পেস, ঠিক আছে? এগুলো যা সিমিলেশন। সো নতুন লাগতে পারে এইজন্যে আপাতত এগুলোর দিকে যাওয়ার দরকার নেই। আপনারা এই মিনি নেট দিয়ে যে নেটওয়ার্ক ফান্ডামেন্টাল আছে এটা এটা নিয়ে যারা করতে পারেন। এই ল্যাবগুলার বাইরে।
+1:52:24
+
+Instructor
+Okay, so already আগাটা বেজে গেছে. আজকের মতো এখনে close করে আমরা hopefully next probably বাই. তোবা সাথে আবার দেখা হচ্ছে. Okay, so ভালো থাকবেন.
